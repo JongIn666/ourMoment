@@ -23,6 +23,7 @@ help:
 	@echo "  make web           Start Expo web"
 	@echo "  make go            Start Expo Go fallback"
 	@echo "  make tunnel		Start Expo through tunnel"
+	@echo "  make tunnel-ngrok  Start Expo through tunnel, using Ngrok for server"
 	@echo "  make migrate       Run Django migrations"
 	@echo "  make makemigrations Make new Django migrations"
 	@echo "  make check         Run Expo, TypeScript, Django, and database checks"
@@ -75,6 +76,9 @@ go:
 
 tunnel:
 	npm run start:tunnel
+
+tunnel-ngrok:
+	npm run start:ngrok
 
 migrate:
 	$(MANAGE) migrate

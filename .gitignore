@@ -41,6 +41,7 @@ backend/staticfiles/
 backend/db.sqlite3
 backend/**/__pycache__/
 backend/**/*.pyc
+backend/media
 
 # typescript
 *.tsbuildinfo

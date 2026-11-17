@@ -122,9 +122,9 @@ To route the backend through Ngrok:
 make ngrok
 ```
 
-To start Expo through the tunnel:
+To start Expo through the tunnel, using the Ngrok tunnel for the backend:
 ```bash
-make tunnel
+make tunnel-ngrok
 ```
 
 ### Database
