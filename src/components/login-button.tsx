@@ -1,4 +1,4 @@
-import { Colors } from '@/constants/theme';
+import { useTheme } from '@/hooks/use-theme';
 import {
     Keyboard,
     Pressable,
@@ -18,11 +18,12 @@ export type ButtonProps = PressableProps & {
 export type LoginButtonProps = ButtonProps;
 
 export function LoginButton({ text, type, style, labelStyle, onPress, ...rest }: LoginButtonProps) {
+  const Colors = useTheme();
   return (
     <Pressable
       style={(state) => [
         styles.button,
-        type === 'primary' ? styles.primaryButton : styles.secondaryButton,
+        type === 'primary' ? [styles.primaryButton, { backgroundColor: Colors.button.primary.color, borderColor: Colors.button.primary.border }] : [styles.secondaryButton, { backgroundColor: Colors.button.secondary.color, borderColor: Colors.button.secondary.border }],
         rest.disabled && styles.disabled,
         typeof style === 'function' ? style(state) : style,
       ]}
@@ -32,7 +33,7 @@ export function LoginButton({ text, type, style, labelStyle, onPress, ...rest }:
         onPress?.(event);
       }}
     >
-      <Text style={[styles.label, type === 'primary' ? styles.primaryLabel : styles.secondaryLabel, labelStyle]}>
+      <Text style={[styles.label, type === 'primary' ? [styles.primaryLabel, { color: Colors.button.primary.label }] : [styles.secondaryLabel, { color: Colors.button.secondary.label }], labelStyle]}>
         {text}
       </Text>
     </Pressable>
@@ -40,11 +41,12 @@ export function LoginButton({ text, type, style, labelStyle, onPress, ...rest }:
 }
 
 export function DangerButton({ text, style, labelStyle, onPress, ...rest }: ButtonProps) {
+  const Colors = useTheme();
   return (
     <Pressable
       style={(state) => [
         styles.button,
-        styles.dangerButton,
+        [styles.dangerButton, { backgroundColor: Colors.button.danger.color, borderColor: Colors.button.danger.border }],
         rest.disabled && styles.disabled,
         typeof style === 'function' ? style(state) : style,
       ]}
@@ -54,7 +56,7 @@ export function DangerButton({ text, style, labelStyle, onPress, ...rest }: Butt
         onPress?.(event);
       }}
     >
-      <Text style={[styles.label, styles.dangerLabel, labelStyle]}>{text}</Text>
+      <Text style={[styles.label, [styles.dangerLabel, { color: Colors.button.danger.label }], labelStyle]}>{text}</Text>
     </Pressable>
   );
 }
@@ -70,27 +72,12 @@ const styles = StyleSheet.create({
     margin: 'auto',
     fontSize: 28,
   },
-  primaryButton: {
-    backgroundColor: Colors.mintyMemories.button.primary.color,
-    borderColor: Colors.mintyMemories.button.primary.border,
-  },
-  primaryLabel: {
-    color: Colors.mintyMemories.button.primary.label,
-  },
-  secondaryButton: {
-    backgroundColor: Colors.mintyMemories.button.secondary.color,
-    borderColor: Colors.mintyMemories.button.secondary.border,
-  },
-  secondaryLabel: {
-    color: Colors.mintyMemories.button.secondary.label,
-  },
-  dangerButton: {
-    backgroundColor: Colors.mintyMemories.button.danger.color,
-    borderColor: Colors.mintyMemories.button.danger.border,
-  },
-  dangerLabel: {
-    color: Colors.mintyMemories.button.danger.label,
-  },
+  primaryButton: {},
+  primaryLabel: {},
+  secondaryButton: {},
+  secondaryLabel: {},
+  dangerButton: {},
+  dangerLabel: {},
   disabled: {
     opacity: 0.5,
   },

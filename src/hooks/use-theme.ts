@@ -2,6 +2,6 @@ import { Colors } from '@/constants/theme';
 import { useState } from 'react';
 
 export function useTheme() { 
-    const [theme, setTheme] = useState('testPalette');
+    const [theme, setTheme] = useState<keyof typeof Colors>('testPalette');
     return Colors[theme];
 }

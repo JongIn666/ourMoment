@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 
-import { Colors } from '@/constants/theme';
+import { useTheme } from '@/hooks/use-theme';
 import { getWeatherOption, WEATHER_OPTIONS, type WeatherValue } from '@/lib/weather';
 
 type WeatherMenuProps = {
@@ -11,6 +11,7 @@ type WeatherMenuProps = {
 };
 
 export function WeatherMenu({ value, onChange, disabled = false }: WeatherMenuProps) {
+  const Colors = useTheme();
   const [isOpen, setIsOpen] = useState(false);
   const selected = getWeatherOption(value);
 
@@ -21,15 +22,15 @@ export function WeatherMenu({ value, onChange, disabled = false }: WeatherMenuPr
         accessibilityLabel="Choose weather"
         disabled={disabled}
         onPress={() => setIsOpen((open) => !open)}
-        style={[styles.trigger, disabled && styles.disabled]}
+        style={[[styles.trigger, { borderColor: Colors.box.border, backgroundColor: Colors.interface.box }], disabled && styles.disabled]}
       >
-        <Text style={styles.triggerText}>
+        <Text style={[styles.triggerText, { color: Colors.interface.text }]}>
           {selected.value ? `${selected.emoji} ${selected.label}` : 'Choose weather'}
         </Text>
-        <Text style={styles.chevron}>{isOpen ? '⌃' : '⌄'}</Text>
+        <Text style={[styles.chevron, { color: Colors.interface.text }]}>{isOpen ? '⌃' : '⌄'}</Text>
       </Pressable>
       {isOpen && !disabled && (
-        <View style={styles.menu}>
+        <View style={[styles.menu, { borderColor: Colors.box.border, backgroundColor: Colors.box.background }]}>
           {WEATHER_OPTIONS.map((option) => (
             <Pressable
               key={option.value || 'none'}
@@ -38,12 +39,12 @@ export function WeatherMenu({ value, onChange, disabled = false }: WeatherMenuPr
                 onChange(option.value);
                 setIsOpen(false);
               }}
-              style={[styles.option, option.value === value && styles.selectedOption]}
+              style={[styles.option, option.value === value && [styles.selectedOption, { backgroundColor: Colors.interface.box }]]}
             >
-              <Text style={styles.optionText}>
+              <Text style={[styles.optionText, { color: Colors.interface.text }]}>
                 {option.emoji ? `${option.emoji} ${option.label}` : option.label}
               </Text>
-              {option.value === value && <Text style={styles.check}>✓</Text>}
+              {option.value === value && <Text style={[styles.check, { color: Colors.textLink }]}>✓</Text>}
             </Pressable>
           ))}
         </View>
@@ -68,29 +69,20 @@ const styles = StyleSheet.create({
     paddingHorizontal: 12,
     paddingVertical: 8,
     borderWidth: 1,
-    borderColor: Colors.mintyMemories.box.border,
-    backgroundColor: Colors.mintyMemories.interface.box,
   },
   disabled: {
     opacity: 0.55,
   },
-  triggerText: {
-    color: Colors.mintyMemories.interface.text,
-    fontSize: 15,
+  triggerText: {fontSize: 15,
   },
-  chevron: {
-    color: Colors.mintyMemories.interface.text,
-    fontSize: 16,
+  chevron: {fontSize: 16,
   },
   menu: {
     position: 'absolute',
     top: '100%',
     left: 0,
     width: 220,
-    borderWidth: 1,
-    borderColor: Colors.mintyMemories.box.border,
-    backgroundColor: Colors.mintyMemories.box.background,
-    zIndex: 11,
+    borderWidth: 1, zIndex: 11,
     elevation: 11,
   },
   option: {
@@ -101,15 +93,9 @@ const styles = StyleSheet.create({
     paddingHorizontal: 12,
     paddingVertical: 8,
   },
-  selectedOption: {
-    backgroundColor: Colors.mintyMemories.interface.box,
+  selectedOption: {},
+  optionText: {fontSize: 14,
   },
-  optionText: {
-    color: Colors.mintyMemories.interface.text,
-    fontSize: 14,
-  },
-  check: {
-    color: Colors.mintyMemories.textLink,
-    fontWeight: '700',
+  check: {fontWeight: '700',
   },
 });

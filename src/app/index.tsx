@@ -6,10 +6,11 @@ import { SafeAreaProvider } from 'react-native-safe-area-context';
 import { GoogleLoginButton } from '@/components/google-login-button';
 import { LoginButton } from '@/components/login-button';
 import { SafeAreaViewThemed } from '@/components/safe-area-themed';
-import { Colors } from '@/constants/theme';
+import { useTheme } from '@/hooks/use-theme';
 import { useAuth } from '@/context/auth';
 
 export default function LoggedOut() {
+    const Colors = useTheme();
     const auth = useAuth();
     const router = useRouter(); 
 
@@ -23,7 +24,7 @@ export default function LoggedOut() {
         return (
             <SafeAreaProvider>
                 <SafeAreaViewThemed style={styles.loading}>
-                    <ActivityIndicator color={Colors.mintyMemories.heading} />
+                    <ActivityIndicator color={Colors.heading} />
                 </SafeAreaViewThemed>
             </SafeAreaProvider>
         );

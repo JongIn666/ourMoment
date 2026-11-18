@@ -12,7 +12,7 @@ import {
 } from "react-native";
 import { SafeAreaProvider } from "react-native-safe-area-context";
 
-import { Colors } from "@/constants/theme";
+import { useTheme } from '@/hooks/use-theme';
 import { faCalendar } from "@fortawesome/free-solid-svg-icons/faCalendar";
 import { faFilter } from "@fortawesome/free-solid-svg-icons/faFilter";
 import { faUserGroup } from "@fortawesome/free-solid-svg-icons/faUserGroup";
@@ -43,6 +43,7 @@ import { faPalette } from "@fortawesome/free-solid-svg-icons/faPalette";
 import { faTag } from "@fortawesome/free-solid-svg-icons/faTag";
 
 export default function Group() {
+  const Colors = useTheme();
   const router = useRouter();
   const { groupId } = useLocalSearchParams<{ groupId?: string }>();
   const { token, user } = useAuth();
@@ -124,7 +125,7 @@ export default function Group() {
               <FontAwesomeIcon
                 icon={faTag}
                 size={32}
-                color={Colors.mintyMemories.icon.darkLime}
+                color={Colors.icon.darkLime}
               />
             </Pressable>
             <Pressable
@@ -135,7 +136,7 @@ export default function Group() {
               <FontAwesomeIcon
                 icon={faPalette}
                 size={32}
-                color={Colors.mintyMemories.icon.darkLime}
+                color={Colors.icon.darkLime}
               />
             </Pressable>
             <Pressable
@@ -161,7 +162,7 @@ export default function Group() {
               <FontAwesomeIcon
                 icon={faCalendar}
                 size={32}
-                color={isCalendarView ? Colors.mintyMemories.button.primary.color : Colors.mintyMemories.icon.darkLime}
+                color={isCalendarView ? Colors.button.primary.color : Colors.icon.darkLime}
               />
             </Pressable>
 
@@ -175,8 +176,8 @@ export default function Group() {
                 size={32}
                 color={
                   hasActiveFilters(filters)
-                    ? Colors.mintyMemories.button.primary.color
-                    : Colors.mintyMemories.icon.darkLime
+                    ? Colors.button.primary.color
+                    : Colors.icon.darkLime
                 }
               />
             </Pressable>
@@ -195,7 +196,7 @@ export default function Group() {
               <FontAwesomeIcon
                 icon={faUserGroup}
                 size={32}
-                color={Colors.mintyMemories.icon.darkLime}
+                color={Colors.icon.darkLime}
               />
             </Pressable>
           </View>
@@ -203,10 +204,10 @@ export default function Group() {
 
         {isLoading ? (
           <View style={styles.groupStatus}>
-            <ActivityIndicator color={Colors.mintyMemories.heading} />
+            <ActivityIndicator color={Colors.heading} />
           </View>
         ) : error ? (
-          <Text style={styles.groupError}>{error}</Text>
+          <Text style={[styles.groupError, { color: Colors.interface.text }]}>{error}</Text>
         ) : group ? (
           <HomeEntry
             imageSrc={require("@/assets/images/placeholder/chao-tales.jpg")}
@@ -235,14 +236,14 @@ export default function Group() {
           <View style={styles.postsContain}>
             {isLoading ? (
               <View style={styles.postsState}>
-                <ActivityIndicator color={Colors.mintyMemories.heading} />
+                <ActivityIndicator color={Colors.heading} />
               </View>
             ) : error ? (
-              <Text style={styles.postsEmpty}>{error}</Text>
+              <Text style={[styles.postsEmpty, { color: Colors.interface.text }]}>{error}</Text>
             ) : posts.length === 0 ? (
-              <Text style={styles.postsEmpty}>No posts in this group yet.</Text>
+              <Text style={[styles.postsEmpty, { color: Colors.interface.text }]}>No posts in this group yet.</Text>
             ) : visiblePosts.length === 0 ? (
-              <Text style={styles.postsEmpty}>
+              <Text style={[styles.postsEmpty, { color: Colors.interface.text }]}>
                 No posts match these filters.
               </Text>
             ) : isCalendarView ? (
@@ -345,9 +346,9 @@ export default function Group() {
                   params: { groupId: String(group.id) },
                 })
               }
-              style={styles.draftsButton}
+              style={[styles.draftsButton, { borderColor: Colors.box.border, backgroundColor: Colors.box.background }]}
             >
-              <Text style={styles.draftsButtonText}>Drafts</Text>
+              <Text style={[styles.draftsButtonText, { color: Colors.interface.text }]}>Drafts</Text>
             </Pressable>
             <AddButton
               accessibilityLabel="Create post"
@@ -438,12 +439,8 @@ const styles = StyleSheet.create({
     alignItems: "center",
     paddingHorizontal: 12,
     borderWidth: 2,
-    borderColor: Colors.mintyMemories.box.border,
-    backgroundColor: Colors.mintyMemories.box.background,
   },
-  draftsButtonText: {
-    color: Colors.mintyMemories.interface.text,
-    fontSize: 14,
+  draftsButtonText: {fontSize: 14,
     fontWeight: "600",
   },
   mainContainer: {
@@ -467,9 +464,7 @@ const styles = StyleSheet.create({
     alignItems: "center",
     paddingVertical: 20,
   },
-  postsEmpty: {
-    color: Colors.mintyMemories.interface.text,
-    padding: 16,
+  postsEmpty: {padding: 16,
     textAlign: "center",
   },
   groupStatus: {
@@ -477,8 +472,6 @@ const styles = StyleSheet.create({
     paddingVertical: 18,
   },
   groupError: {
-    alignSelf: "stretch",
-    color: Colors.mintyMemories.interface.text,
-    textAlign: "center",
+    alignSelf: "stretch", textAlign: "center",
   },
 });

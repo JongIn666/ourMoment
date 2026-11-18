@@ -8,11 +8,12 @@ import { LoginButton } from '@/components/login-button';
 import { LoginError, LoginPanel } from '@/components/other-login-ui';
 import { SafeAreaViewThemed } from '@/components/safe-area-themed';
 import { TextInputThemed } from '@/components/text-input-themed';
-import { Colors } from '@/constants/theme';
+import { useTheme } from '@/hooks/use-theme';
 import { useAuth } from '@/context/auth';
 import * as authApi from '@/lib/auth-api';
 
 export default function JoinGroup() {
+  const Colors = useTheme();
   const router = useRouter();
   const { token } = useAuth();
   const [inviteCode, setInviteCode] = useState('');
@@ -44,7 +45,7 @@ export default function JoinGroup() {
       <KeyboardAvoidingView behavior={Platform.OS === 'ios' ? 'padding' : 'padding'} style={styles.keyboardView}>
         <SafeAreaViewThemed style={styles.container}>
           <BackButtonView />
-          <Text style={styles.heading}>Join from invite code</Text>
+          <Text style={[styles.heading, { color: Colors.heading }]}>Join from invite code</Text>
 
           <LoginPanel>
             <TextInputThemed
@@ -81,8 +82,6 @@ const styles = StyleSheet.create({
     flex: 1,
   },
   heading: {
-    alignSelf: 'flex-start',
-    color: Colors.mintyMemories.heading,
-    fontSize: 24,
+    alignSelf: 'flex-start', fontSize: 24,
   },
 });

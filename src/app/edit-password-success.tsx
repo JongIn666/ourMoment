@@ -4,15 +4,16 @@ import { SafeAreaProvider } from 'react-native-safe-area-context';
 
 import { LoginButton } from '@/components/login-button';
 import { SafeAreaViewThemed } from '@/components/safe-area-themed';
-import { Colors } from '@/constants/theme';
+import { useTheme } from '@/hooks/use-theme';
 
 export default function EditPasswordSuccess() {
+    const Colors = useTheme();
     const router = useRouter();
 
     return (
         <SafeAreaProvider>
             <SafeAreaViewThemed style={styles.container}>
-                <Text style={styles.heading}>
+                <Text style={[styles.heading, { color: Colors.heading }]}>
                     Changed successfully
                 </Text>
 
@@ -31,9 +32,7 @@ const styles = StyleSheet.create({
         gap: 24,
         justifyContent: 'center'
     },
-    heading: {
-        color: Colors.mintyMemories.heading,
-        fontSize: 28,
+    heading: {fontSize: 28,
         textAlign: 'center'
     }
 });

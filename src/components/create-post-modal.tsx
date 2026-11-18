@@ -18,7 +18,7 @@ import { TagPicker } from "@/components/tag-picker";
 import { TextInputThemed } from "@/components/text-input-themed";
 import { WeatherMenu } from "@/components/weather-menu";
 import { WhiteBox } from "@/components/white-box";
-import { Colors } from "@/constants/theme";
+import { useTheme } from '@/hooks/use-theme';
 import { useAuth } from "@/context/auth";
 import { usePostMedia } from "@/hooks/use-post-media";
 import * as authApi from "@/lib/auth-api";
@@ -39,6 +39,7 @@ export function CreatePostModal({
   tags,
   onCreated,
 }: CreatePostModalProps) {
+  const Colors = useTheme();
   const { token } = useAuth();
   const [content, setContent] = useState("");
   const [link, setLink] = useState("");
@@ -111,7 +112,7 @@ export function CreatePostModal({
               contentContainerStyle={styles.form}
               keyboardShouldPersistTaps="handled"
             >
-              <Text style={styles.title}>Create post</Text>
+              <Text style={[styles.title, { color: Colors.heading }]}>Create post</Text>
               <LoginButton
                 text={isPicking ? "Selecting…" : "Upload images / video"}
                 type="secondary"
@@ -143,7 +144,7 @@ export function CreatePostModal({
                   }
                 />
               )}
-              <Text style={styles.label}>Caption</Text>
+              <Text style={[styles.label, { color: Colors.heading }]}>Caption</Text>
               <TextInputThemed
                 editable={!isSaving && !isPicking}
                 maxLength={100}
@@ -154,7 +155,7 @@ export function CreatePostModal({
                 textAlignVertical="top"
                 value={content}
               />
-              <Text style={styles.label}>Link</Text>
+              <Text style={[styles.label, { color: Colors.heading }]}>Link</Text>
               <TextInputThemed
                 accessibilityLabel="External link"
                 autoCapitalize="none"
@@ -167,7 +168,7 @@ export function CreatePostModal({
                 value={link}
               />
               <View style={styles.section}>
-                <Text style={styles.label}>Weather</Text>
+                <Text style={[styles.label, { color: Colors.heading }]}>Weather</Text>
                 <WeatherMenu
                   value={weather}
                   onChange={setWeather}
@@ -175,7 +176,7 @@ export function CreatePostModal({
                 />
               </View>
               <View style={styles.tagSection}>
-                <Text style={styles.label}>Tags</Text>
+                <Text style={[styles.label, { color: Colors.heading }]}>Tags</Text>
                 <TagPicker
                   tags={tags}
                   selectedIds={tagIds}
@@ -184,7 +185,7 @@ export function CreatePostModal({
                 />
               </View>
               <View style={styles.section}>
-                <Text style={styles.label}>Post time</Text>
+                <Text style={[styles.label, { color: Colors.heading }]}>Post time</Text>
                 <DateTimeFields value={postDate} onChange={setPostDate} />
               </View>
               {error && (
@@ -242,14 +243,10 @@ const styles = StyleSheet.create({
     paddingBottom: 8,
   },
   title: {
-    alignSelf: "flex-start",
-    color: Colors.mintyMemories.heading,
-    fontSize: 24,
+    alignSelf: "flex-start", fontSize: 24,
     fontWeight: "700",
   },
-  label: {
-    color: Colors.mintyMemories.heading,
-    fontSize: 15,
+  label: {fontSize: 15,
     fontWeight: "600",
   },
   contentInput: {

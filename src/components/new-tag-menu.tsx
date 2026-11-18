@@ -2,7 +2,7 @@ import { useState } from "react";
 import { Modal, Pressable, StyleSheet, Text, View } from "react-native";
 
 import { TextInputThemed } from "@/components/text-input-themed";
-import { Colors } from "@/constants/theme";
+import { useTheme } from '@/hooks/use-theme';
 
 type NewTagMenuProps = {
   visible: boolean;
@@ -11,6 +11,7 @@ type NewTagMenuProps = {
 };
 
 export function NewTagMenu({ visible, onClose, onCreate }: NewTagMenuProps) {
+  const Colors = useTheme();
   const [name, setName] = useState("");
   const [error, setError] = useState<string | null>(null);
   const [isSaving, setIsSaving] = useState(false);
@@ -51,8 +52,8 @@ export function NewTagMenu({ visible, onClose, onCreate }: NewTagMenuProps) {
       onRequestClose={close}
     >
       <View style={styles.overlay}>
-        <View style={styles.dialog}>
-          <Text style={styles.title}>New tag</Text>
+        <View style={[styles.dialog, { backgroundColor: Colors.box.background }]}>
+          <Text style={[styles.title, { color: Colors.heading }]}>New tag</Text>
           <TextInputThemed
             autoFocus
             maxLength={30}
@@ -73,15 +74,15 @@ export function NewTagMenu({ visible, onClose, onCreate }: NewTagMenuProps) {
               onPress={close}
               style={styles.actionButton}
             >
-              <Text style={styles.cancelText}>Cancel</Text>
+              <Text style={[styles.cancelText, { color: Colors.interface.text }]}>Cancel</Text>
             </Pressable>
             <Pressable
               accessibilityRole="button"
               disabled={isSaving}
               onPress={handleCreate}
-              style={styles.createButton}
+              style={[styles.createButton, { backgroundColor: Colors.button.primary.color }]}
             >
-              <Text style={styles.createText}>
+              <Text style={[styles.createText, { color: Colors.button.primary.label }]}>
                 {isSaving ? "Creating…" : "Create"}
               </Text>
             </Pressable>
@@ -106,11 +107,8 @@ const styles = StyleSheet.create({
     gap: 14,
     padding: 22,
     borderRadius: 12,
-    backgroundColor: Colors.mintyMemories.box.background,
   },
-  title: {
-    color: Colors.mintyMemories.heading,
-    fontSize: 20,
+  title: {fontSize: 20,
     fontWeight: "700",
   },
   error: {
@@ -127,18 +125,13 @@ const styles = StyleSheet.create({
     paddingHorizontal: 10,
     paddingVertical: 8,
   },
-  cancelText: {
-    color: Colors.mintyMemories.interface.text,
-    fontWeight: "600",
+  cancelText: {fontWeight: "600",
   },
   createButton: {
     paddingHorizontal: 14,
     paddingVertical: 10,
     borderRadius: 6,
-    backgroundColor: Colors.mintyMemories.button.primary.color,
   },
-  createText: {
-    color: Colors.mintyMemories.button.primary.label,
-    fontWeight: "700",
+  createText: {fontWeight: "700",
   },
 });

@@ -8,7 +8,7 @@ import {
     View,
 } from "react-native";
 
-import { Colors } from "@/constants/theme";
+import { useTheme } from '@/hooks/use-theme';
 import type { Tag } from "@/lib/auth-api";
 
 export const TAG_COLORS = [
@@ -35,6 +35,7 @@ export function TagColorMenu({
   onClose,
   onColorChange,
 }: TagColorMenuProps) {
+  const Colors = useTheme();
   const [editingTagId, setEditingTagId] = useState<number | null>(null);
   const [error, setError] = useState<string | null>(null);
 
@@ -60,11 +61,11 @@ export function TagColorMenu({
       onRequestClose={onClose}
     >
       <View style={styles.overlay}>
-        <View style={styles.dialog}>
-          <Text style={styles.title}>Tag colors</Text>
+        <View style={[styles.dialog, { backgroundColor: Colors.box.background }]}>
+          <Text style={[styles.title, { color: Colors.heading }]}>Tag colors</Text>
 
           {tags.length === 0 ? (
-            <Text style={styles.empty}>
+            <Text style={[styles.empty, { color: Colors.interface.text }]}>
               No tags yet. Create one with the tag icon.
             </Text>
           ) : (
@@ -82,11 +83,11 @@ export function TagColorMenu({
                     }
                     style={styles.tagRow}
                   >
-                    <Text style={styles.tagName}>#{tag.name}</Text>
+                    <Text style={[styles.tagName, { color: Colors.interface.text }]}>#{tag.name}</Text>
                     <View
                       style={[
-                        styles.swatch,
-                        { backgroundColor: tag.color || Colors.mintyMemories.box.background },
+                        [styles.swatch, { borderColor: Colors.box.border }],
+                        { backgroundColor: tag.color || Colors.box.background },
                       ]}
                     />
                   </Pressable>
@@ -100,9 +101,9 @@ export function TagColorMenu({
                           accessibilityLabel={`Use color ${color}`}
                           onPress={() => chooseColor(tag, color)}
                           style={[
-                            styles.swatch,
+                            [styles.swatch, { borderColor: Colors.box.border }],
                             { backgroundColor: color },
-                            tag.color === color && styles.swatchSelected,
+                            tag.color === color && [styles.swatchSelected, { borderColor: Colors.heading }],
                           ]}
                         />
                       ))}
@@ -111,7 +112,7 @@ export function TagColorMenu({
                         onPress={() => chooseColor(tag, "")}
                         style={styles.noneButton}
                       >
-                        <Text style={styles.noneText}>None</Text>
+                        <Text style={[styles.noneText, { color: Colors.interface.text }]}>None</Text>
                       </Pressable>
                     </View>
                   )}
@@ -130,9 +131,9 @@ export function TagColorMenu({
             <Pressable
               accessibilityRole="button"
               onPress={onClose}
-              style={styles.doneButton}
+              style={[styles.doneButton, { backgroundColor: Colors.button.primary.color }]}
             >
-              <Text style={styles.doneText}>Done</Text>
+              <Text style={[styles.doneText, { color: Colors.button.primary.label }]}>Done</Text>
             </Pressable>
           </View>
         </View>
@@ -156,16 +157,11 @@ const styles = StyleSheet.create({
     gap: 14,
     padding: 22,
     borderRadius: 12,
-    backgroundColor: Colors.mintyMemories.box.background,
   },
-  title: {
-    color: Colors.mintyMemories.heading,
-    fontSize: 20,
+  title: {fontSize: 20,
     fontWeight: "700",
   },
-  empty: {
-    color: Colors.mintyMemories.interface.text,
-  },
+  empty: {},
   scroll: {
     flexShrink: 1,
   },
@@ -180,9 +176,7 @@ const styles = StyleSheet.create({
     justifyContent: "space-between",
     alignItems: "center",
   },
-  tagName: {
-    color: Colors.mintyMemories.interface.text,
-    fontSize: 16,
+  tagName: {fontSize: 16,
   },
   palette: {
     flexDirection: "row",
@@ -195,19 +189,15 @@ const styles = StyleSheet.create({
     height: 28,
     borderRadius: 14,
     borderWidth: 2,
-    borderColor: Colors.mintyMemories.box.border,
   },
   swatchSelected: {
     borderWidth: 3,
-    borderColor: Colors.mintyMemories.heading,
   },
   noneButton: {
     paddingHorizontal: 10,
     paddingVertical: 4,
   },
-  noneText: {
-    color: Colors.mintyMemories.interface.text,
-  },
+  noneText: {},
   error: {
     color: "#9B2C2C",
     fontSize: 14,
@@ -220,10 +210,7 @@ const styles = StyleSheet.create({
     paddingHorizontal: 14,
     paddingVertical: 10,
     borderRadius: 6,
-    backgroundColor: Colors.mintyMemories.button.primary.color,
   },
-  doneText: {
-    color: Colors.mintyMemories.button.primary.label,
-    fontWeight: "700",
+  doneText: {fontWeight: "700",
   },
 });

@@ -8,7 +8,7 @@ import { LoginButton } from '@/components/login-button';
 import { LoginError, LoginPanel } from '@/components/other-login-ui';
 import { SafeAreaViewThemed } from '@/components/safe-area-themed';
 import { TextInputThemed } from '@/components/text-input-themed';
-import { Colors } from '@/constants/theme';
+import { useTheme } from '@/hooks/use-theme';
 import { useAuth } from '@/context/auth';
 import * as authApi from '@/lib/auth-api';
 
@@ -28,6 +28,7 @@ function checkPassword(password: string, confirmPassword: string) {
 }
 
 export default function EditPassword() {
+    const Colors = useTheme();
     const auth = useAuth();
     const router = useRouter();
 
@@ -65,7 +66,7 @@ export default function EditPassword() {
                 <SafeAreaViewThemed style={styles.container}>
                     <BackButtonView/>
 
-                    <Text style={styles.heading}>
+                    <Text style={[styles.heading, { color: Colors.heading }]}>
                         Edit password
                     </Text>
 
@@ -95,7 +96,7 @@ export default function EditPassword() {
                             </LoginError>
                         )}
 
-                        <Text style={styles.hint}>
+                        <Text style={[styles.hint, { color: Colors.interface.text }]}>
                             At least {PASSWORD_MIN_LENGTH} characters, different from your current password.
                         </Text>
                     </LoginPanel>
@@ -122,13 +123,9 @@ const styles = StyleSheet.create({
         alignItems: 'center'
     },
     heading: {
-        alignSelf: 'flex-start',
-        color: Colors.mintyMemories.heading,
-        fontSize: 24
+        alignSelf: 'flex-start', fontSize: 24
     },
     hint: {
-        alignSelf: 'flex-start',
-        color: Colors.mintyMemories.interface.text,
-        fontSize: 14
+        alignSelf: 'flex-start', fontSize: 14
     }
 });

@@ -19,13 +19,14 @@ import { SafeAreaViewThemed } from "@/components/safe-area-themed";
 import { TagPicker } from "@/components/tag-picker";
 import { TextInputThemed } from "@/components/text-input-themed";
 import { WeatherMenu } from "@/components/weather-menu";
-import { Colors } from "@/constants/theme";
+import { useTheme } from '@/hooks/use-theme';
 import { useAuth } from "@/context/auth";
 import { usePostMedia } from "@/hooks/use-post-media";
 import * as authApi from "@/lib/auth-api";
 import { parsePostLink } from "@/lib/post-link";
 
 export default function EditPost() {
+  const Colors = useTheme();
   const router = useRouter();
   const {
     postId,
@@ -160,8 +161,8 @@ export default function EditPost() {
       <SafeAreaViewThemed style={styles.screen}>
         <BackButtonView />
         <View style={styles.heading}>
-          <Text style={styles.eyebrow}>YOUR MOMENT</Text>
-          <Text style={styles.title}>Edit post</Text>
+          <Text style={[styles.eyebrow, { color: Colors.heading }]}>YOUR MOMENT</Text>
+          <Text style={[styles.title, { color: Colors.heading }]}>Edit post</Text>
         </View>
 
         <KeyboardAvoidingView
@@ -180,7 +181,7 @@ export default function EditPost() {
               style={styles.uploadButton}
               labelStyle={styles.uploadLabel}
             />
-            {!post && !error && <ActivityIndicator color={Colors.mintyMemories.heading} />}
+            {!post && !error && <ActivityIndicator color={Colors.heading} />}
             {mediaError && (
               <Text accessibilityRole="alert" style={styles.error}>
                 {mediaError}
@@ -206,7 +207,7 @@ export default function EditPost() {
               />
             )}
 
-            <Text style={styles.label}>caption</Text>
+            <Text style={[styles.label, { color: Colors.heading }]}>caption</Text>
             <TextInputThemed
               autoFocus
               editable={!!post && !isSaving}
@@ -218,7 +219,7 @@ export default function EditPost() {
               textAlignVertical="top"
               value={content}
             />
-            <Text style={styles.label}>link</Text>
+            <Text style={[styles.label, { color: Colors.heading }]}>link</Text>
             <TextInputThemed
               accessibilityLabel="External link"
               autoCapitalize="none"
@@ -233,7 +234,7 @@ export default function EditPost() {
             />
 
             <View style={styles.weatherSection}>
-              <Text style={styles.label}>Weather</Text>
+              <Text style={[styles.label, { color: Colors.heading }]}>Weather</Text>
               <WeatherMenu
                 value={weather}
                 onChange={setWeather}
@@ -243,7 +244,7 @@ export default function EditPost() {
 
             {post?.group ? (
               <View style={styles.tagSection}>
-                <Text style={styles.label}>Tags</Text>
+                <Text style={[styles.label, { color: Colors.heading }]}>Tags</Text>
                 <TagPicker
                   tags={tags}
                   selectedIds={tagIds}
@@ -254,7 +255,7 @@ export default function EditPost() {
             ) : null}
 
             <View style={styles.dateTimeSection}>
-              <Text style={styles.label}>Post time</Text>
+              <Text style={[styles.label, { color: Colors.heading }]}>Post time</Text>
               <DateTimeFields value={postDate} onChange={setPostDate} />
             </View>
 
@@ -288,14 +289,10 @@ const styles = StyleSheet.create({
     gap: 2,
     paddingBottom: 8,
   },
-  eyebrow: {
-    color: Colors.mintyMemories.heading,
-    fontSize: 12,
+  eyebrow: {fontSize: 12,
     fontWeight: "700",
   },
-  title: {
-    color: Colors.mintyMemories.heading,
-    fontSize: 28,
+  title: {fontSize: 28,
     fontWeight: "700",
   },
   formArea: {
@@ -305,9 +302,7 @@ const styles = StyleSheet.create({
     gap: 12,
     paddingBottom: 20,
   },
-  label: {
-    color: Colors.mintyMemories.heading,
-    fontSize: 16,
+  label: {fontSize: 16,
     fontWeight: "600",
   },
   contentInput: {

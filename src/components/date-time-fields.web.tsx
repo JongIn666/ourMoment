@@ -1,7 +1,7 @@
 import { createElement, type CSSProperties, type ChangeEvent } from 'react';
-import { View } from 'react-native';
+import { View, type ViewStyle } from 'react-native';
 
-import { Colors } from '@/constants/theme';
+import { useTheme } from '@/hooks/use-theme';
 
 type DateTimeFieldsProps = {
   value: Date;
@@ -22,6 +22,8 @@ function formatTime(value: Date) {
 }
 
 export function DateTimeFields({ value, onChange }: DateTimeFieldsProps) {
+  const Colors = useTheme();
+
   function changeDate(event: ChangeEvent<HTMLInputElement>) {
     const dateValue = event.currentTarget.value;
     if (!dateValue) return;
@@ -45,25 +47,30 @@ export function DateTimeFields({ value, onChange }: DateTimeFieldsProps) {
     type: 'date',
     value: formatDate(value),
     onChange: changeDate,
-    style: styles.input,
+    style: { ...styles.input, color: Colors.heading },
   });
   const timeInput = createElement('input', {
     'aria-label': 'Post time',
     type: 'time',
     value: formatTime(value),
     onChange: changeTime,
-    style: styles.input,
+    style: { ...styles.input, color: Colors.heading },
   });
 
   return (
     <View style={styles.fields}>
-      {createElement('label', { style: styles.field }, createElement('span', { style: styles.label }, 'Date'), dateInput)}
-      {createElement('label', { style: styles.field }, createElement('span', { style: styles.label }, 'Time'), timeInput)}
+      {createElement('label', { style: { ...styles.field, borderColor: Colors.interface.border, backgroundColor: Colors.box.background } }, createElement('span', { style: { ...styles.label, color: Colors.interface.text } }, 'Date'), dateInput)}
+      {createElement('label', { style: { ...styles.field, borderColor: Colors.interface.border, backgroundColor: Colors.box.background } }, createElement('span', { style: { ...styles.label, color: Colors.interface.text } }, 'Time'), timeInput)}
     </View>
   );
 }
 
-const styles: Record<string, CSSProperties> = {
+const styles: {
+  fields: ViewStyle;
+  field: CSSProperties;
+  label: CSSProperties;
+  input: CSSProperties;
+} = {
   fields: {
     flexDirection: 'row',
     gap: 10,
@@ -75,14 +82,10 @@ const styles: Record<string, CSSProperties> = {
     justifyContent: 'center',
     minHeight: 64,
     gap: 4,
-    paddingHorizontal: 14,
-    paddingVertical: 8,
+    padding: '8px 14px',
     borderWidth: 1,
-    borderColor: Colors.mintyMemories.interface.border,
-    backgroundColor: Colors.mintyMemories.box.background,
   },
   label: {
-    color: Colors.mintyMemories.interface.text,
     fontSize: 12,
   },
   input: {
@@ -90,7 +93,6 @@ const styles: Record<string, CSSProperties> = {
     boxSizing: 'border-box',
     borderWidth: 0,
     padding: 0,
-    color: Colors.mintyMemories.heading,
     backgroundColor: 'transparent',
     fontSize: 16,
     fontWeight: 600,

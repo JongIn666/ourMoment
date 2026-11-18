@@ -9,13 +9,14 @@ import { SafeAreaProvider } from 'react-native-safe-area-context';
 
 import { AddButton } from '@/components/add-button';
 import { HomeEntry } from '@/components/home-entry';
-import { Colors } from '@/constants/theme';
+import { useTheme } from '@/hooks/use-theme';
 
 import { CreateGroupModal } from '@/components/create-group-modal';
 import { useAuth } from '@/context/auth';
 import * as authApi from '@/lib/auth-api';
 
 export default function Home() {
+    const Colors = useTheme();
     const auth = useAuth();
     const router = useRouter();
     const [groups, setGroups] = useState<authApi.UserGroup[]>([]);
@@ -64,7 +65,7 @@ export default function Home() {
         return (
             <SafeAreaProvider>
                 <SafeAreaViewThemed style={styles.loading}>
-                    <ActivityIndicator color={Colors.mintyMemories.heading} />
+                    <ActivityIndicator color={Colors.heading} />
                 </SafeAreaViewThemed>
             </SafeAreaProvider>
         );
@@ -85,7 +86,7 @@ export default function Home() {
                             style={styles.settingButton}
                             onPress={() => router.navigate('/settings')}
                         >
-                            <FontAwesomeIcon icon={faGear} size={32} color={Colors.mintyMemories.icon.darkLime} />
+                            <FontAwesomeIcon icon={faGear} size={32} color={Colors.icon.darkLime} />
                         </Pressable>
                     </View>
 
@@ -93,18 +94,18 @@ export default function Home() {
                         <ScrollView contentContainerStyle={styles.groupContainer}>
                             {isLoadingGroups && groups.length === 0 ? (
                                 <View style={styles.stateMessage}>
-                                    <ActivityIndicator color={Colors.mintyMemories.heading} />
-                                    <Text style={styles.stateText}>Loading your groups…</Text>
+                                    <ActivityIndicator color={Colors.heading} />
+                                    <Text style={[styles.stateText, { color: Colors.error }]}>Loading your groups…</Text>
                                 </View>
                             ) : groupsError ? (
                                 <View style={styles.stateMessage}>
-                                    <Text style={styles.stateText}>{groupsError}</Text>
+                                    <Text style={[styles.stateText, { color: Colors.error }]}>{groupsError}</Text>
                                     <Pressable onPress={loadHome}>
-                                        <Text style={styles.retryText}>Try again</Text>
+                                        <Text style={[styles.retryText, { color: Colors.textLink }]}>Try again</Text>
                                     </Pressable>
                                 </View>
                             ) : groups.length === 0 ? (
-                                <Text style={styles.stateText}>No groups yet. Create one to get started.</Text>
+                                <Text style={[styles.stateText, { color: Colors.error }]}>No groups yet. Create one to get started.</Text>
                             ) : groups.map((group) => (
                                 <HomeEntry
                                     key={group.id}
@@ -184,14 +185,10 @@ const styles = StyleSheet.create({
         gap: 10,
         paddingVertical: 20,
     },
-    stateText: {
-        color: Colors.mintyMemories.error,
-        fontSize: 16,
+    stateText: {fontSize: 16,
         textAlign: 'center',
     },
-    retryText: {
-        color: Colors.mintyMemories.textLink,
-        fontSize: 16,
+    retryText: {fontSize: 16,
         fontWeight: '700',
     },
   addGroupButton: {

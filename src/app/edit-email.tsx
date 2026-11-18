@@ -8,7 +8,7 @@ import { LoginButton } from '@/components/login-button';
 import { LoginError, LoginPanel } from '@/components/other-login-ui';
 import { SafeAreaViewThemed } from '@/components/safe-area-themed';
 import { TextInputThemed } from '@/components/text-input-themed';
-import { Colors } from '@/constants/theme';
+import { useTheme } from '@/hooks/use-theme';
 import { useAuth } from '@/context/auth';
 import * as authApi from '@/lib/auth-api';
 
@@ -21,6 +21,7 @@ function validateEmail(email: string) {
 }
 
 export default function EditEmail() {
+  const Colors = useTheme();
   const auth = useAuth();
   const router = useRouter();
   const [email, setEmail] = useState('');
@@ -84,7 +85,7 @@ export default function EditEmail() {
     return (
       <SafeAreaProvider>
         <SafeAreaViewThemed style={styles.loading}>
-          <ActivityIndicator color={Colors.mintyMemories.heading} />
+          <ActivityIndicator color={Colors.heading} />
         </SafeAreaViewThemed>
       </SafeAreaProvider>
     );
@@ -98,7 +99,7 @@ export default function EditEmail() {
       >
         <SafeAreaViewThemed style={styles.container}>
           <BackButtonView />
-          <Text style={styles.heading}>Edit email</Text>
+          <Text style={[styles.heading, { color: Colors.heading }]}>Edit email</Text>
           <LoginPanel>
             <TextInputThemed
               autoCapitalize="none"
@@ -110,7 +111,7 @@ export default function EditEmail() {
               value={email}
             />
             {error && <LoginError accessibilityRole="alert">{error}</LoginError>}
-            <Text style={styles.hint}>A welcome email will be sent to the new address.</Text>
+            <Text style={[styles.hint, { color: Colors.interface.text }]}>A welcome email will be sent to the new address.</Text>
           </LoginPanel>
           <LoginButton
             text={isSubmitting ? 'Saving…' : 'Save email'}
@@ -136,13 +137,9 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
   },
   heading: {
-    alignSelf: 'flex-start',
-    color: Colors.mintyMemories.heading,
-    fontSize: 24,
+    alignSelf: 'flex-start', fontSize: 24,
   },
   hint: {
-    alignSelf: 'flex-start',
-    color: Colors.mintyMemories.interface.text,
-    fontSize: 14,
+    alignSelf: 'flex-start', fontSize: 14,
   },
 });

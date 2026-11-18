@@ -22,7 +22,7 @@ import { BackButtonView } from "@/components/back-button-view";
 import { Timeline } from "@/components/timeline";
 import { TimelinePost } from "@/components/timeline-post";
 import { WhiteBox } from "@/components/white-box";
-import { Colors } from "@/constants/theme";
+import { useTheme } from '@/hooks/use-theme';
 import { useAuth } from "@/context/auth";
 import * as authApi from "@/lib/auth-api";
 
@@ -35,6 +35,7 @@ import {
 } from "@/lib/post-filters";
 
 export default function Profile() {
+  const Colors = useTheme();
   const router = useRouter();
   const { token, user } = useAuth();
   const [profile, setProfile] = useState<authApi.Profile | null>(null);
@@ -127,7 +128,7 @@ export default function Profile() {
               <FontAwesomeIcon
                 icon={faCalendar}
                 size={32}
-                color={Colors.mintyMemories.icon.darkLime}
+                color={Colors.icon.darkLime}
               />
             </Pressable>
             <Pressable
@@ -140,8 +141,8 @@ export default function Profile() {
                 size={32}
                 color={
                   hasActiveFilters(filters)
-                    ? Colors.mintyMemories.button.primary.color
-                    : Colors.mintyMemories.icon.darkLime
+                    ? Colors.button.primary.color
+                    : Colors.icon.darkLime
                 }
               />
             </Pressable>
@@ -155,7 +156,7 @@ export default function Profile() {
                 ? { uri: profile.profilePicUrl }
                 : require("@/assets/images/placeholder/jet-the-hmmmawk.png")
             }
-            style={styles.userIcon}
+            style={[styles.userIcon, { borderColor: Colors.box.border }]}
           />
 
           <View style={styles.basicInfo}>
@@ -166,7 +167,7 @@ export default function Profile() {
                   user?.username ||
                   "Your profile"}
               </Text>
-              <Text style={styles.usernameLabel}>
+              <Text style={[styles.usernameLabel, { color: Colors.interface.text }]}>
                 @{profile?.username || user?.username || ""}
               </Text>
             </View>
@@ -175,16 +176,16 @@ export default function Profile() {
               <View style={styles.profileDetail}>
                 <FontAwesomeIcon
                   icon={faCakeCandles}
-                  color={Colors.mintyMemories.interface.text}
+                  color={Colors.interface.text}
                   size={16}
                 />
-                <Text style={styles.happyBirthday}>{birthday}</Text>
+                <Text style={[styles.happyBirthday, { color: Colors.interface.text }]}>{birthday}</Text>
               </View>
             )}
             {profile?.showAge && age !== null && ageEmoji && (
               <View style={styles.profileDetail}>
                 <Text style={styles.ageEmoji}>{ageEmoji}</Text>
-                <Text style={styles.happyBirthday}>{age} years old</Text>
+                <Text style={[styles.happyBirthday, { color: Colors.interface.text }]}>{age} years old</Text>
               </View>
             )}
           </View>
@@ -197,13 +198,13 @@ export default function Profile() {
           >
             <FontAwesomeIcon
               icon={faGear}
-              color={Colors.mintyMemories.interface.text}
+              color={Colors.interface.text}
               size={24}
             />
           </Pressable>
         </WhiteBox>
 
-        <Text style={styles.theirMomentsHeading}>theirMoments</Text>
+        <Text style={[styles.theirMomentsHeading, { color: Colors.heading }]}>theirMoments</Text>
 
         <ScrollView
           contentContainerStyle={styles.timelineContainer}
@@ -214,14 +215,14 @@ export default function Profile() {
           <View style={styles.postsContain}>
             {isLoadingPosts ? (
               <View style={styles.postsState}>
-                <ActivityIndicator color={Colors.mintyMemories.heading} />
+                <ActivityIndicator color={Colors.heading} />
               </View>
             ) : postsError ? (
-              <Text style={styles.postsEmpty}>{postsError}</Text>
+              <Text style={[styles.postsEmpty, { color: Colors.interface.text }]}>{postsError}</Text>
             ) : posts.length === 0 ? (
-              <Text style={styles.postsEmpty}>No moments yet.</Text>
+              <Text style={[styles.postsEmpty, { color: Colors.interface.text }]}>No moments yet.</Text>
             ) : visiblePosts.length === 0 ? (
-              <Text style={styles.postsEmpty}>
+              <Text style={[styles.postsEmpty, { color: Colors.interface.text }]}>
                 No moments match these filters.
               </Text>
             ) : (
@@ -320,7 +321,6 @@ const styles = StyleSheet.create({
     width: 70,
     height: 70,
     borderWidth: 2,
-    borderColor: Colors.mintyMemories.box.border,
   },
   basicInfo: {
     gap: 5,
@@ -330,7 +330,6 @@ const styles = StyleSheet.create({
   },
   usernameLabel: {
     fontSize: 14,
-    color: Colors.mintyMemories.interface.text,
   },
   profileDetail: {
     flexDirection: "row",
@@ -339,18 +338,14 @@ const styles = StyleSheet.create({
   ageEmoji: {
     fontSize: 15,
   },
-  happyBirthday: {
-    color: Colors.mintyMemories.interface.text,
-  },
+  happyBirthday: {},
   settingButton: {
     position: "absolute",
     top: 11,
     right: 11,
   },
   theirMomentsHeading: {
-    alignSelf: "flex-start",
-    color: Colors.mintyMemories.heading,
-    fontSize: 24,
+    alignSelf: "flex-start", fontSize: 24,
   },
   timelineContainer: {
     flexDirection: "row",
@@ -369,9 +364,7 @@ const styles = StyleSheet.create({
     alignItems: "center",
     paddingVertical: 20,
   },
-  postsEmpty: {
-    color: Colors.mintyMemories.interface.text,
-    padding: 16,
+  postsEmpty: {padding: 16,
     textAlign: "center",
   },
   buttonHeader: {

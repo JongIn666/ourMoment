@@ -1,6 +1,6 @@
 import { PostVideo } from "@/components/post-media";
 import { API_URL } from "@/constants/api";
-import { Colors } from "@/constants/theme";
+import { useTheme } from '@/hooks/use-theme';
 import { useAuth } from "@/context/auth";
 import type { UserPost } from "@/lib/auth-api";
 import { Image, Pressable, StyleSheet, Text, View } from "react-native";
@@ -9,6 +9,7 @@ export function MonthlyMedia({ posts, onPostPress }: {
   posts: UserPost[];
   onPostPress: (postId: number) => void;
 }) {
+  const Colors = useTheme();
   const { token } = useAuth();
   const months = new Map<string, { label: string; posts: UserPost[] }>();
 
@@ -30,14 +31,14 @@ export function MonthlyMedia({ posts, onPostPress }: {
   }
 
   if (months.size === 0) {
-    return <Text style={styles.empty}>No images or videos to display.</Text>;
+    return <Text style={[styles.empty, { color: Colors.interface.text }]}>No images or videos to display.</Text>;
   }
 
   return (
     <View style={styles.months}>
       {Array.from(months, ([key, month]) => (
         <View key={key} style={styles.month}>
-          <Text accessibilityRole="header" style={styles.heading}>{month.label}</Text>
+          <Text accessibilityRole="header" style={[styles.heading, { color: Colors.heading }]}>{month.label}</Text>
           <View style={styles.grid}>
             {month.posts.flatMap((post) => post.media.map((media) => {
               const source = {
@@ -80,9 +81,7 @@ const styles = StyleSheet.create({
   month: {
     gap: 10,
   },
-  heading: {
-    color: Colors.mintyMemories.heading,
-    fontSize: 20,
+  heading: {fontSize: 20,
     fontWeight: "700",
   },
   grid: {
@@ -101,9 +100,7 @@ const styles = StyleSheet.create({
     width: "100%",
     height: "100%",
   },
-  empty: {
-    color: Colors.mintyMemories.interface.text,
-    padding: 16,
+  empty: {padding: 16,
     textAlign: "center",
   },
 });

@@ -4,7 +4,7 @@ import { useRef, useState } from 'react';
 import { Image, Platform, Pressable, ScrollView, StyleSheet, Text, View, type StyleProp, type ViewStyle } from 'react-native';
 
 import { API_URL } from '@/constants/api';
-import { Colors } from '@/constants/theme';
+import { useTheme } from '@/hooks/use-theme';
 import { useAuth } from '@/context/auth';
 
 type MediaItem = {
@@ -88,6 +88,7 @@ export function PostMedia({ media, onRemove, compact = false }: {
   onRemove?: (id: string | number) => void;
   compact?: boolean;
 }) {
+  const Colors = useTheme();
   const { token } = useAuth();
 
   const items = media.map((item) => {
@@ -107,7 +108,7 @@ export function PostMedia({ media, onRemove, compact = false }: {
         )}
         {onRemove && (
           <Pressable accessibilityLabel="Remove attachment" onPress={() => onRemove(item.id)}>
-            <Text style={styles.remove}>Remove</Text>
+            <Text style={[styles.remove, { color: Colors.textLink }]}>Remove</Text>
           </Pressable>
         )}
       </View>
@@ -177,8 +178,6 @@ const styles = StyleSheet.create({
     fontSize: 42,
   },
   remove: {
-    alignSelf: 'flex-end',
-    color: Colors.mintyMemories.textLink,
-    padding: 6,
+    alignSelf: 'flex-end', padding: 6,
   },
 });

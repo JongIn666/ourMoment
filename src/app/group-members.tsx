@@ -6,11 +6,12 @@ import { SafeAreaProvider } from 'react-native-safe-area-context';
 import { BackButtonView } from '@/components/back-button-view';
 import { SafeAreaViewThemed } from '@/components/safe-area-themed';
 import { WhiteBox } from '@/components/white-box';
-import { Colors } from '@/constants/theme';
+import { useTheme } from '@/hooks/use-theme';
 import { useAuth } from '@/context/auth';
 import * as authApi from '@/lib/auth-api';
 
 export default function GroupMembers() {
+  const Colors = useTheme();
   const { groupId } = useLocalSearchParams<{ groupId?: string }>();
   const { token } = useAuth();
   const [group, setGroup] = useState<authApi.UserGroup | null>(null);
@@ -57,15 +58,15 @@ export default function GroupMembers() {
 
         {!isLoading && !error && group && (
           <WhiteBox style={styles.inviteBox}>
-            <Text style={styles.eyebrow}>INVITE CODE</Text>
-            <Text selectable style={styles.inviteCode}>{group.inviteCode}</Text>
+            <Text style={[styles.eyebrow, { color: Colors.heading }]}>INVITE CODE</Text>
+            <Text selectable style={[styles.inviteCode, { color: Colors.heading }]}>{group.inviteCode}</Text>
           </WhiteBox>
         )}
 
         {isLoading ? (
-          <ActivityIndicator color={Colors.mintyMemories.heading} />
+          <ActivityIndicator color={Colors.heading} />
         ) : error ? (
-          <Text style={styles.stateText}>{error}</Text>
+          <Text style={[styles.stateText, { color: Colors.interface.text }]}>{error}</Text>
         ) : group?.members.length ? (
           <ScrollView contentContainerStyle={styles.memberList}>
             {group.members.map((member) => {
@@ -83,24 +84,24 @@ export default function GroupMembers() {
                     source={member.profile.profilePicUrl
                       ? { uri: member.profile.profilePicUrl }
                       : require('@/assets/images/placeholder/jet-the-hmmmawk.png')}
-                    style={styles.avatar}
+                    style={[styles.avatar, { borderColor: Colors.box.border }]}
                   />
                   <View style={styles.memberInfo}>
                     <Text style={styles.displayName} numberOfLines={1}>
                       {member.profile.displayName}
                     </Text>
-                    <Text style={styles.username} numberOfLines={1}>@{member.username}</Text>
+                    <Text style={[styles.username, { color: Colors.interface.text }]} numberOfLines={1}>@{member.username}</Text>
                     {member.profile.bio.trim().length > 0 && (
-                      <Text style={styles.bio}>{member.profile.bio}</Text>
+                      <Text style={[styles.bio, { color: Colors.interface.text }]}>{member.profile.bio}</Text>
                     )}
-                    {details.length > 0 && <Text style={styles.birthday}>{details.join(' · ')}</Text>}
+                    {details.length > 0 && <Text style={[styles.birthday, { color: Colors.interface.text }]}>{details.join(' · ')}</Text>}
                   </View>
                 </WhiteBox>
               );
             })}
           </ScrollView>
         ) : (
-          <Text style={styles.stateText}>No members found.</Text>
+          <Text style={[styles.stateText, { color: Colors.interface.text }]}>No members found.</Text>
         )}
       </SafeAreaViewThemed>
     </SafeAreaProvider>
@@ -138,14 +139,10 @@ const styles = StyleSheet.create({
     gap: 3,
     paddingBottom: 4,
   },
-  eyebrow: {
-    color: Colors.mintyMemories.heading,
-    fontSize: 12,
+  eyebrow: {fontSize: 12,
     fontWeight: '700',
   },
-  title: {
-    color: Colors.mintyMemories.heading,
-    fontSize: 26,
+  title: {fontSize: 26,
     fontWeight: '700',
   },
   memberList: {
@@ -159,9 +156,7 @@ const styles = StyleSheet.create({
     padding: 12,
     gap: 4,
   },
-  inviteCode: {
-    color: Colors.mintyMemories.heading,
-    fontSize: 26,
+  inviteCode: {fontSize: 26,
     fontWeight: '700',
     letterSpacing: 2,
   },
@@ -178,7 +173,6 @@ const styles = StyleSheet.create({
     width: 56,
     height: 56,
     borderWidth: 2,
-    borderColor: Colors.mintyMemories.box.border,
   },
   memberInfo: {
     flex: 1,
@@ -187,23 +181,15 @@ const styles = StyleSheet.create({
   displayName: {
     fontSize: 20,
   },
-  username: {
-    color: Colors.mintyMemories.interface.text,
-    fontSize: 14,
+  username: {fontSize: 14,
   },
-  bio: {
-    color: Colors.mintyMemories.interface.text,
-    fontSize: 14,
+  bio: {fontSize: 14,
     marginTop: 4,
   },
-  birthday: {
-    color: Colors.mintyMemories.interface.text,
-    fontSize: 13,
+  birthday: {fontSize: 13,
     marginTop: 2,
   },
   stateText: {
-    alignSelf: 'stretch',
-    color: Colors.mintyMemories.interface.text,
-    textAlign: 'center',
+    alignSelf: 'stretch', textAlign: 'center',
   },
 });

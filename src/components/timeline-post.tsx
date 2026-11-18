@@ -1,7 +1,7 @@
 import { PostMedia } from "@/components/post-media";
 import { ReactionMenu } from "@/components/reaction-menu";
 import { WhiteBox } from "@/components/white-box";
-import { Colors } from "@/constants/theme";
+import { useTheme } from '@/hooks/use-theme';
 import type { Media, Tag } from "@/lib/auth-api";
 import { getWeatherOption } from "@/lib/weather";
 import { useState } from "react";
@@ -61,6 +61,7 @@ export function TimelinePost({
   myReactions = [],
   onReact,
 }: TimelinePostProps) {
+  const Colors = useTheme();
   const [showMoreActions, setShowMoreActions] = useState(false);
   const [showDeleteConfirmation, setShowDeleteConfirmation] = useState(false);
   const [isDeleting, setIsDeleting] = useState(false);
@@ -98,17 +99,17 @@ export function TimelinePost({
       <View style={styles.timeLabelContain}>
         {startOfDate && (
           <View style={styles.dateAndTimeLabel}>
-            <Text style={styles.dateLabel} numberOfLines={1}>
+            <Text style={[styles.dateLabel, { color: Colors.label }]} numberOfLines={1}>
               {dateLabel}
             </Text>
-            <Text style={styles.timeLabel}>{timeLabel}</Text>
+            <Text style={[styles.timeLabel, { color: Colors.label }]}>{timeLabel}</Text>
           </View>
         )}
 
-        {!startOfDate && <Text style={styles.timeLabel}>{timeLabel}</Text>}
+        {!startOfDate && <Text style={[styles.timeLabel, { color: Colors.label }]}>{timeLabel}</Text>}
 
         <View style={styles.timeCircleContain}>
-          <View style={styles.timeCircle} />
+          <View style={[styles.timeCircle, { backgroundColor: Colors.timeCircle }]} />
         </View>
       </View>
       <WhiteBox
@@ -122,9 +123,9 @@ export function TimelinePost({
             onPress={onOpenPress}
             style={styles.postIdentity}
           >
-            <Image source={userIcon} style={styles.postUserIcon} />
+            <Image source={userIcon} style={[styles.postUserIcon, { borderColor: Colors.box.border }]} />
             <Text style={styles.postText}>
-              <Text style={styles.posterName}>{posterName}</Text>
+              <Text style={[styles.posterName, { color: Colors.heading }]}>{posterName}</Text>
               {postContent ? `\n${postContent}` : ""}
             </Text>
           </Pressable>
@@ -137,7 +138,7 @@ export function TimelinePost({
               onPress={() => setShowMoreActions((visible) => !visible)}
               style={styles.moreButton}
             >
-              <Text style={styles.moreButtonText}>
+              <Text style={[styles.moreButtonText, { color: Colors.textLink }]}>
                 {showMoreActions ? "Less" : "More"}
               </Text>
             </Pressable>
@@ -154,7 +155,7 @@ export function TimelinePost({
                 }}
                 style={styles.moreButton}
               >
-                <Text style={styles.moreButtonText}>Edit</Text>
+                <Text style={[styles.moreButtonText, { color: Colors.textLink }]}>Edit</Text>
               </Pressable>
             )}
             {onDelete && (
@@ -175,7 +176,7 @@ export function TimelinePost({
         {tags.length > 0 && (
           <View style={styles.postRowTags}>
             {tags.map((tag) => (
-              <Text key={tag.id} style={styles.postTag}>
+              <Text key={tag.id} style={[styles.postTag, { color: Colors.interface.text }]}>
                 #{tag.name}
               </Text>
             ))}
@@ -192,7 +193,7 @@ export function TimelinePost({
               }
             }}
           >
-            <Text numberOfLines={2} style={styles.postLink}>
+            <Text numberOfLines={2} style={[styles.postLink, { color: Colors.textLink }]}>
               {link}
             </Text>
           </Pressable>
@@ -222,8 +223,8 @@ export function TimelinePost({
                 accessibilityLabel={`${emoji}, ${count} reactions`}
                 onPress={() => handleReactionSelect(emoji)}
                 style={[
-                  styles.reactionCount,
-                  myReactions.includes(emoji) && styles.selectedReaction,
+                  [styles.reactionCount, { backgroundColor: Colors.interface.box }],
+                  myReactions.includes(emoji) && [styles.selectedReaction, { borderColor: Colors.button.primary.border }],
                 ]}
               >
                 <Text style={styles.reactionCountText}>
@@ -253,9 +254,9 @@ export function TimelinePost({
         }}
       >
         <View style={styles.confirmationOverlay}>
-          <View accessibilityRole="alert" style={styles.confirmationDialog}>
-            <Text style={styles.confirmationTitle}>Delete this post?</Text>
-            <Text style={styles.confirmationMessage}>
+          <View accessibilityRole="alert" style={[styles.confirmationDialog, { backgroundColor: Colors.box.background }]}>
+            <Text style={[styles.confirmationTitle, { color: Colors.heading }]}>Delete this post?</Text>
+            <Text style={[styles.confirmationMessage, { color: Colors.interface.text }]}>
               This post will be permanently deleted.
             </Text>
             {deleteError && (
@@ -270,7 +271,7 @@ export function TimelinePost({
                 onPress={() => setShowDeleteConfirmation(false)}
                 style={styles.cancelButton}
               >
-                <Text style={styles.cancelButtonText}>Cancel</Text>
+                <Text style={[styles.cancelButtonText, { color: Colors.interface.text }]}>Cancel</Text>
               </Pressable>
               <Pressable
                 accessibilityRole="button"
@@ -322,13 +323,9 @@ const styles = StyleSheet.create({
     bottom: 7,
     alignItems: "center",
   },
-  dateLabel: {
-    color: Colors.mintyMemories.label,
-    fontSize: 16,
+  dateLabel: {fontSize: 16,
   },
-  timeLabel: {
-    color: Colors.mintyMemories.label,
-    fontSize: 10,
+  timeLabel: {fontSize: 10,
   },
   timeCircleContain: {
     width: 30,
@@ -337,9 +334,7 @@ const styles = StyleSheet.create({
     alignItems: "center",
     justifyContent: "center",
   },
-  timeCircle: {
-    backgroundColor: Colors.mintyMemories.timeCircle,
-    width: 8,
+  timeCircle: {width: 8,
     height: 8,
     borderRadius: 100,
   },
@@ -374,9 +369,7 @@ const styles = StyleSheet.create({
     paddingHorizontal: 10,
     paddingVertical: 5,
   },
-  moreButtonText: {
-    color: Colors.mintyMemories.textLink,
-    fontSize: 13,
+  moreButtonText: {fontSize: 13,
     fontWeight: "600",
   },
   deleteButton: {
@@ -401,16 +394,11 @@ const styles = StyleSheet.create({
     gap: 12,
     padding: 22,
     borderRadius: 12,
-    backgroundColor: Colors.mintyMemories.box.background,
   },
-  confirmationTitle: {
-    color: Colors.mintyMemories.heading,
-    fontSize: 20,
+  confirmationTitle: {fontSize: 20,
     fontWeight: "700",
   },
-  confirmationMessage: {
-    color: Colors.mintyMemories.interface.text,
-    fontSize: 15,
+  confirmationMessage: {fontSize: 15,
   },
   deleteError: {
     color: "#9B2C2C",
@@ -426,9 +414,7 @@ const styles = StyleSheet.create({
     paddingHorizontal: 14,
     paddingVertical: 10,
   },
-  cancelButtonText: {
-    color: Colors.mintyMemories.interface.text,
-    fontWeight: "600",
+  cancelButtonText: {fontWeight: "600",
   },
   confirmDeleteButton: {
     paddingHorizontal: 14,
@@ -444,27 +430,20 @@ const styles = StyleSheet.create({
     fontSize: 14,
     flex: 1,
   },
-  posterName: {
-    color: Colors.mintyMemories.heading,
-    fontWeight: "700",
+  posterName: {fontWeight: "700",
   },
   postUserIcon: {
     width: 32,
     height: 32,
     borderWidth: 2,
-    borderColor: Colors.mintyMemories.box.border,
   },
   postRowTags: {
     flexDirection: "row",
     flexWrap: "wrap",
     gap: 4,
   },
-  postTag: {
-    color: Colors.mintyMemories.interface.text,
-  },
-  postLink: {
-    color: Colors.mintyMemories.textLink,
-    fontSize: 14,
+  postTag: {},
+  postLink: {fontSize: 14,
     textDecorationLine: "underline",
   },
   weather: {
@@ -482,11 +461,9 @@ const styles = StyleSheet.create({
     justifyContent: "center",
     paddingHorizontal: 8,
     borderRadius: 16,
-    backgroundColor: Colors.mintyMemories.interface.box,
   },
   selectedReaction: {
     borderWidth: 1,
-    borderColor: Colors.mintyMemories.button.primary.border,
   },
   reactionCountText: {
     fontSize: 14,

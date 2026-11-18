@@ -19,13 +19,14 @@ import { SafeAreaViewThemed } from "@/components/safe-area-themed";
 import { TagPicker } from "@/components/tag-picker";
 import { TextInputThemed } from "@/components/text-input-themed";
 import { WeatherMenu } from "@/components/weather-menu";
-import { Colors } from "@/constants/theme";
+import { useTheme } from '@/hooks/use-theme';
 import { useAuth } from "@/context/auth";
 import { usePostMedia } from "@/hooks/use-post-media";
 import * as authApi from "@/lib/auth-api";
 import { parsePostLink } from "@/lib/post-link";
 
 export default function CreatePost() {
+  const Colors = useTheme();
   const router = useRouter();
   const { groupId, draftId } = useLocalSearchParams<{
     groupId?: string;
@@ -208,8 +209,8 @@ export default function CreatePost() {
       <SafeAreaViewThemed style={styles.screen}>
         <BackButtonView />
         <View style={styles.heading}>
-          <Text style={styles.eyebrow}>{draftId ? "DRAFT" : "NEW MOMENT"}</Text>
-          <Text style={styles.title}>
+          <Text style={[styles.eyebrow, { color: Colors.heading }]}>{draftId ? "DRAFT" : "NEW MOMENT"}</Text>
+          <Text style={[styles.title, { color: Colors.heading }]}>
             {draftId ? "Continue draft" : "Create post"}
           </Text>
         </View>
@@ -235,7 +236,7 @@ export default function CreatePost() {
                 {mediaError}
               </Text>
             )}
-            {isLoadingDraft && <ActivityIndicator color={Colors.mintyMemories.heading} />}
+            {isLoadingDraft && <ActivityIndicator color={Colors.heading} />}
             {attachments.length > 0 && (
               <PostMedia
                 compact
@@ -256,7 +257,7 @@ export default function CreatePost() {
               />
             )}
 
-            <Text style={styles.label}>caption</Text>
+            <Text style={[styles.label, { color: Colors.heading }]}>caption</Text>
             <TextInputThemed
               autoFocus
               editable={!isLoadingDraft && !isSaving}
@@ -268,7 +269,7 @@ export default function CreatePost() {
               textAlignVertical="top"
               value={content}
             />
-            <Text style={styles.label}>link</Text>
+            <Text style={[styles.label, { color: Colors.heading }]}>link</Text>
             <TextInputThemed
               accessibilityLabel="External link"
               autoCapitalize="none"
@@ -283,7 +284,7 @@ export default function CreatePost() {
             />
 
             <View style={styles.weatherSection}>
-              <Text style={styles.label}>Weather</Text>
+              <Text style={[styles.label, { color: Colors.heading }]}>Weather</Text>
               <WeatherMenu
                 value={weather}
                 onChange={setWeather}
@@ -292,7 +293,7 @@ export default function CreatePost() {
             </View>
 
             <View style={styles.tagSection}>
-              <Text style={styles.label}>Tags</Text>
+              <Text style={[styles.label, { color: Colors.heading }]}>Tags</Text>
               <TagPicker
                 tags={tags}
                 selectedIds={tagIds}
@@ -302,7 +303,7 @@ export default function CreatePost() {
             </View>
 
             <View style={styles.dateTimeSection}>
-              <Text style={styles.label}>Post time</Text>
+              <Text style={[styles.label, { color: Colors.heading }]}>Post time</Text>
               <DateTimeFields value={postDate} onChange={setPostDate} />
             </View>
 
@@ -354,14 +355,10 @@ const styles = StyleSheet.create({
     gap: 2,
     paddingBottom: 8,
   },
-  eyebrow: {
-    color: Colors.mintyMemories.heading,
-    fontSize: 12,
+  eyebrow: {fontSize: 12,
     fontWeight: "700",
   },
-  title: {
-    color: Colors.mintyMemories.heading,
-    fontSize: 28,
+  title: {fontSize: 28,
     fontWeight: "700",
   },
   formArea: {
@@ -371,9 +368,7 @@ const styles = StyleSheet.create({
     gap: 12,
     paddingBottom: 20,
   },
-  label: {
-    color: Colors.mintyMemories.heading,
-    fontSize: 16,
+  label: {fontSize: 16,
     fontWeight: "600",
   },
   contentInput: {

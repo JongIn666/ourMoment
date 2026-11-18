@@ -17,7 +17,11 @@ const mintyMemoriesPalette = {
 
 const testPalette = {
     red: '#FF0000',
-    lightRed: '#ff8080'
+    lightRed: '#ff8080',
+    green: '#00FF00',
+    lightGreen: '#b3ffb3',
+    blue: '#0000FF',
+    lightBlue: '#b3b3ff'
 }
 
 export const Colors = {
@@ -62,41 +66,41 @@ export const Colors = {
         modalBG: mintyMemoriesPalette.veryDarkLimeTranslucent
     },
     testPalette: {
-        background: mintyMemoriesPalette.lightLime,
+        background: testPalette.lightBlue,
         box: {
             background: testPalette.red,
             border: testPalette.lightRed
         },
         interface: {
-            border: mintyMemoriesPalette.midDarkGray,
-            text: mintyMemoriesPalette.darkGray,
-            box: mintyMemoriesPalette.midLightGray
+            border: testPalette.lightGreen,
+            text: testPalette.green,
+            box: testPalette.lightGreen
         },
         button: {
             primary: {
-                color: mintyMemoriesPalette.midLime,
-                border: mintyMemoriesPalette.darkLime,
+                color: testPalette.red,
+                border: testPalette.lightRed,
                 label: mintyMemoriesPalette.white
             },
             secondary: {
-                color: mintyMemoriesPalette.lightLime,
-                border: mintyMemoriesPalette.midLime,
-                label: mintyMemoriesPalette.midLime
+                color: testPalette.blue,
+                border: testPalette.lightBlue,
+                label: mintyMemoriesPalette.white
             },
             danger: {
-                color: mintyMemoriesPalette.midRed,
-                border: mintyMemoriesPalette.darkRed,
+                color: testPalette.green,
+                border: testPalette.lightGreen,
                 label: mintyMemoriesPalette.white
             }
         },
         icon: {
             white: mintyMemoriesPalette.white,
-            darkLime: mintyMemoriesPalette.darkLime
+            darkLime: testPalette.green
         },
-        label: mintyMemoriesPalette.darkLime,
-        heading: mintyMemoriesPalette.darkLime,
-        timeLine: mintyMemoriesPalette.midLime,
-        timeCircle: mintyMemoriesPalette.midLightLime,
+        label: testPalette.red,
+        heading: testPalette.blue,
+        timeLine: testPalette.blue,
+        timeCircle: testPalette.lightBlue,
         error: mintyMemoriesPalette.darkGray,
         textLink: mintyMemoriesPalette.darkLime,
         modalBG: mintyMemoriesPalette.veryDarkLimeTranslucent

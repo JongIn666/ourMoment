@@ -1,7 +1,7 @@
 import { StyleSheet, Text, type TextProps, type ViewProps } from 'react-native';
 
 import { WhiteBox } from '@/components/white-box';
-import { Colors } from '@/constants/theme';
+import { useTheme } from '@/hooks/use-theme';
 
 export type LoginHeaderProps = ViewProps & {
   text: string
@@ -24,8 +24,9 @@ export function LoginPanel({ ...rest }: ViewProps) {
 }
 
 export function LoginError({ ...rest } : TextProps) {
+    const Colors = useTheme();
     return (
-        <Text style={styles.loginError} {...rest}/>
+        <Text style={[styles.loginError, { color: Colors.interface.text }]} {...rest}/>
     )
 }
 
@@ -43,7 +44,6 @@ const styles = StyleSheet.create({
         padding: 24
     },
     loginError: {
-        fontSize: 16,
-        color: Colors.mintyMemories.interface.text
+        fontSize: 16
     }
 })
