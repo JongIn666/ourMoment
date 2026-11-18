@@ -66,20 +66,20 @@ const styles = StyleSheet.create({
     paddingVertical: 6,
     borderWidth: 2,
     borderRadius: 16,
-    borderColor: Colors.box.border,
+    borderColor: Colors.mintyMemories.box.border,
   },
   tagSelected: {
-    backgroundColor: Colors.button.primary.color,
-    borderColor: Colors.button.primary.border,
+    backgroundColor: Colors.mintyMemories.button.primary.color,
+    borderColor: Colors.mintyMemories.button.primary.border,
   },
   tagText: {
-    color: Colors.interface.text,
+    color: Colors.mintyMemories.interface.text,
   },
   tagTextSelected: {
-    color: Colors.button.primary.label,
+    color: Colors.mintyMemories.button.primary.label,
     fontWeight: "700",
   },
   empty: {
-    color: Colors.interface.text,
+    color: Colors.mintyMemories.interface.text,
   },
 });

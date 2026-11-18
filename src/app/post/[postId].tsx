@@ -9,16 +9,16 @@ import { getWeatherOption } from "@/lib/weather";
 import { useFocusEffect, useLocalSearchParams } from "expo-router";
 import { useCallback, useState } from "react";
 import {
-  ActivityIndicator,
-  Image,
-  Linking,
-  Modal,
-  Pressable,
-  ScrollView,
-  StyleSheet,
-  Text,
-  View,
-  useWindowDimensions,
+    ActivityIndicator,
+    Image,
+    Linking,
+    Modal,
+    Pressable,
+    ScrollView,
+    StyleSheet,
+    Text,
+    View,
+    useWindowDimensions,
 } from "react-native";
 import { SafeAreaProvider } from "react-native-safe-area-context";
 
@@ -96,7 +96,7 @@ export default function PostDetail() {
         </View>
 
         {isLoading ? (
-          <ActivityIndicator color={Colors.heading} style={styles.status} />
+          <ActivityIndicator color={Colors.mintyMemories.heading} style={styles.status} />
         ) : error || !post ? (
           <Text accessibilityRole="alert" style={styles.message}>
             {error ?? "This post could not be found."}
@@ -254,7 +254,7 @@ const styles = StyleSheet.create({
     alignSelf: "stretch",
   },
   heading: {
-    color: Colors.heading,
+    color: Colors.mintyMemories.heading,
     fontSize: 22,
     fontWeight: "700",
   },
@@ -270,7 +270,7 @@ const styles = StyleSheet.create({
     width: "100%",
   },
   message: {
-    color: Colors.interface.text,
+    color: Colors.mintyMemories.interface.text,
     padding: 18,
   },
   content: {
@@ -280,8 +280,8 @@ const styles = StyleSheet.create({
     padding: 14,
     paddingBottom: 32,
     borderWidth: 2,
-    borderColor: Colors.box.border,
-    backgroundColor: Colors.box.background,
+    borderColor: Colors.mintyMemories.box.border,
+    backgroundColor: Colors.mintyMemories.box.background,
   },
   authorRow: {
     flexDirection: "row",
@@ -297,12 +297,12 @@ const styles = StyleSheet.create({
     gap: 3,
   },
   authorName: {
-    color: Colors.heading,
+    color: Colors.mintyMemories.heading,
     fontSize: 17,
     fontWeight: "700",
   },
   date: {
-    color: Colors.interface.text,
+    color: Colors.mintyMemories.interface.text,
     fontSize: 13,
   },
   caption: {
@@ -327,7 +327,7 @@ const styles = StyleSheet.create({
     height: "100%",
   },
   link: {
-    color: Colors.textLink,
+    color: Colors.mintyMemories.textLink,
     textDecorationLine: "underline",
   },
   weather: {
@@ -339,7 +339,7 @@ const styles = StyleSheet.create({
     gap: 8,
   },
   reaction: {
-    color: Colors.interface.text,
+    color: Colors.mintyMemories.interface.text,
     fontSize: 15,
   },
   viewer: {
@@ -371,7 +371,7 @@ const styles = StyleSheet.create({
     gap: 6,
   },
   tag: {
-    color: Colors.interface.text,
+    color: Colors.mintyMemories.interface.text,
     fontSize: 15,
   },
 });

@@ -235,7 +235,7 @@ export default function CreatePost() {
                 {mediaError}
               </Text>
             )}
-            {isLoadingDraft && <ActivityIndicator color={Colors.heading} />}
+            {isLoadingDraft && <ActivityIndicator color={Colors.mintyMemories.heading} />}
             {attachments.length > 0 && (
               <PostMedia
                 compact
@@ -355,12 +355,12 @@ const styles = StyleSheet.create({
     paddingBottom: 8,
   },
   eyebrow: {
-    color: Colors.heading,
+    color: Colors.mintyMemories.heading,
     fontSize: 12,
     fontWeight: "700",
   },
   title: {
-    color: Colors.heading,
+    color: Colors.mintyMemories.heading,
     fontSize: 28,
     fontWeight: "700",
   },
@@ -372,7 +372,7 @@ const styles = StyleSheet.create({
     paddingBottom: 20,
   },
   label: {
-    color: Colors.heading,
+    color: Colors.mintyMemories.heading,
     fontSize: 16,
     fontWeight: "600",
   },

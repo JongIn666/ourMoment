@@ -124,7 +124,7 @@ export default function Group() {
               <FontAwesomeIcon
                 icon={faTag}
                 size={32}
-                color={Colors.icon.darkLime}
+                color={Colors.mintyMemories.icon.darkLime}
               />
             </Pressable>
             <Pressable
@@ -135,7 +135,7 @@ export default function Group() {
               <FontAwesomeIcon
                 icon={faPalette}
                 size={32}
-                color={Colors.icon.darkLime}
+                color={Colors.mintyMemories.icon.darkLime}
               />
             </Pressable>
             <Pressable
@@ -161,7 +161,7 @@ export default function Group() {
               <FontAwesomeIcon
                 icon={faCalendar}
                 size={32}
-                color={isCalendarView ? Colors.button.primary.color : Colors.icon.darkLime}
+                color={isCalendarView ? Colors.mintyMemories.button.primary.color : Colors.mintyMemories.icon.darkLime}
               />
             </Pressable>
 
@@ -175,8 +175,8 @@ export default function Group() {
                 size={32}
                 color={
                   hasActiveFilters(filters)
-                    ? Colors.button.primary.color
-                    : Colors.icon.darkLime
+                    ? Colors.mintyMemories.button.primary.color
+                    : Colors.mintyMemories.icon.darkLime
                 }
               />
             </Pressable>
@@ -195,7 +195,7 @@ export default function Group() {
               <FontAwesomeIcon
                 icon={faUserGroup}
                 size={32}
-                color={Colors.icon.darkLime}
+                color={Colors.mintyMemories.icon.darkLime}
               />
             </Pressable>
           </View>
@@ -203,7 +203,7 @@ export default function Group() {
 
         {isLoading ? (
           <View style={styles.groupStatus}>
-            <ActivityIndicator color={Colors.heading} />
+            <ActivityIndicator color={Colors.mintyMemories.heading} />
           </View>
         ) : error ? (
           <Text style={styles.groupError}>{error}</Text>
@@ -235,7 +235,7 @@ export default function Group() {
           <View style={styles.postsContain}>
             {isLoading ? (
               <View style={styles.postsState}>
-                <ActivityIndicator color={Colors.heading} />
+                <ActivityIndicator color={Colors.mintyMemories.heading} />
               </View>
             ) : error ? (
               <Text style={styles.postsEmpty}>{error}</Text>
@@ -438,11 +438,11 @@ const styles = StyleSheet.create({
     alignItems: "center",
     paddingHorizontal: 12,
     borderWidth: 2,
-    borderColor: Colors.box.border,
-    backgroundColor: Colors.box.background,
+    borderColor: Colors.mintyMemories.box.border,
+    backgroundColor: Colors.mintyMemories.box.background,
   },
   draftsButtonText: {
-    color: Colors.interface.text,
+    color: Colors.mintyMemories.interface.text,
     fontSize: 14,
     fontWeight: "600",
   },
@@ -468,7 +468,7 @@ const styles = StyleSheet.create({
     paddingVertical: 20,
   },
   postsEmpty: {
-    color: Colors.interface.text,
+    color: Colors.mintyMemories.interface.text,
     padding: 16,
     textAlign: "center",
   },
@@ -478,7 +478,7 @@ const styles = StyleSheet.create({
   },
   groupError: {
     alignSelf: "stretch",
-    color: Colors.interface.text,
+    color: Colors.mintyMemories.interface.text,
     textAlign: "center",
   },
 });

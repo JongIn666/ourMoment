@@ -44,6 +44,6 @@ const styles = StyleSheet.create({
     },
     loginError: {
         fontSize: 16,
-        color: Colors.interface.text
+        color: Colors.mintyMemories.interface.text
     }
 })

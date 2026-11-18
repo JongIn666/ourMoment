@@ -5,7 +5,7 @@ export function TextInputThemed({style, ...rest }: TextInputProps) {
     return (
         <TextInput
             style={[ styles.input , style]}
-            placeholderTextColor={Colors.interface.text}
+            placeholderTextColor={Colors.mintyMemories.interface.text}
             { ...rest }
         />
     )
@@ -13,7 +13,7 @@ export function TextInputThemed({style, ...rest }: TextInputProps) {
 
 const styles = StyleSheet.create({
     input: {
-        borderColor: Colors.interface.border,
+        borderColor: Colors.mintyMemories.interface.border,
         borderWidth: 1,
         padding: 14,
         fontSize: 22,

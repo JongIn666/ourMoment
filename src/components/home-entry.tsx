@@ -37,7 +37,7 @@ export function HomeEntry({ imageSrc, label, description, moreButton, settingBut
 
                 {moreButton && (
                     <Pressable style={styles.button}>
-                        <FontAwesomeIcon icon={faEllipsis} color={Colors.interface.text} size={24} />
+                        <FontAwesomeIcon icon={faEllipsis} color={Colors.mintyMemories.interface.text} size={24} />
                     </Pressable>
                 )}
 
@@ -48,7 +48,7 @@ export function HomeEntry({ imageSrc, label, description, moreButton, settingBut
                     onPress={onSettingPress}
                     style={styles.button}
                   >
-                        <FontAwesomeIcon icon={faGear} color={Colors.interface.text} size={24} />
+                        <FontAwesomeIcon icon={faGear} color={Colors.mintyMemories.interface.text} size={24} />
                     </Pressable>
                 )}
             </WhiteBox>
@@ -73,7 +73,7 @@ const styles = StyleSheet.create({
     width: 70,
     height: 70,
     borderWidth: 2,
-    borderColor: Colors.box.border
+    borderColor: Colors.mintyMemories.box.border
   },
   entryLabel: {
     fontSize: 28
@@ -83,7 +83,7 @@ const styles = StyleSheet.create({
     gap: 2,
   },
   entryDescription: {
-    color: Colors.interface.text,
+    color: Colors.mintyMemories.interface.text,
     fontSize: 14,
   },
   button: {

@@ -1,17 +1,17 @@
 import { useRouter } from 'expo-router';
 import { useEffect, useState } from 'react';
 import {
-    ActivityIndicator,
-    Image,
-    KeyboardAvoidingView,
-    Modal,
-    Platform,
-    Pressable,
-    ScrollView,
-    StyleSheet,
-    Switch,
-    Text,
-    View,
+  ActivityIndicator,
+  Image,
+  KeyboardAvoidingView,
+  Modal,
+  Platform,
+  Pressable,
+  ScrollView,
+  StyleSheet,
+  Switch,
+  Text,
+  View,
 } from 'react-native';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
 
@@ -136,7 +136,7 @@ export default function EditProfile() {
         </View>
 
         {isLoading ? (
-          <ActivityIndicator color={Colors.heading} />
+          <ActivityIndicator color={Colors.mintyMemories.heading} />
         ) : (
           <>
             <KeyboardAvoidingView
@@ -291,7 +291,7 @@ function PreferenceRow({
       <Switch
         accessibilityLabel={label}
         onValueChange={onValueChange}
-        trackColor={{ false: Colors.interface.box, true: Colors.button.primary.color }}
+        trackColor={{ false: Colors.mintyMemories.interface.box, true: Colors.mintyMemories.button.primary.color }}
         value={value}
       />
     </View>
@@ -308,12 +308,12 @@ const styles = StyleSheet.create({
     paddingBottom: 6,
   },
   eyebrow: {
-    color: Colors.heading,
+    color: Colors.mintyMemories.heading,
     fontSize: 12,
     fontWeight: '700',
   },
   title: {
-    color: Colors.heading,
+    color: Colors.mintyMemories.heading,
     fontSize: 28,
     fontWeight: '700',
   },
@@ -337,7 +337,7 @@ const styles = StyleSheet.create({
     width: 70,
     height: 70,
     borderWidth: 2,
-    borderColor: Colors.box.border,
+    borderColor: Colors.mintyMemories.box.border,
   },
   userNames: {
     flex: 1,
@@ -350,7 +350,7 @@ const styles = StyleSheet.create({
   },
   usernameInput: {
     height: 28,
-    color: Colors.interface.text,
+    color: Colors.mintyMemories.interface.text,
     fontSize: 14,
     padding: 2,
   },
@@ -376,12 +376,12 @@ const styles = StyleSheet.create({
     alignItems: 'baseline',
   },
   label: {
-    color: Colors.heading,
+    color: Colors.mintyMemories.heading,
     fontSize: 15,
     fontWeight: '600',
   },
   hint: {
-    color: Colors.interface.text,
+    color: Colors.mintyMemories.interface.text,
     fontSize: 12,
   },
   bioInput: {
@@ -389,17 +389,17 @@ const styles = StyleSheet.create({
   },
   characterCount: {
     alignSelf: 'flex-end',
-    color: Colors.interface.text,
+    color: Colors.mintyMemories.interface.text,
     fontSize: 12,
   },
   preferences: {
     borderTopWidth: 1,
-    borderTopColor: Colors.box.border,
+    borderTopColor: Colors.mintyMemories.box.border,
     paddingTop: 12,
     gap: 4,
   },
   sectionTitle: {
-    color: Colors.heading,
+    color: Colors.mintyMemories.heading,
     fontSize: 17,
     fontWeight: '700',
     marginBottom: 4,
@@ -416,17 +416,17 @@ const styles = StyleSheet.create({
     maxWidth: 420,
     padding: 22,
     gap: 12,
-    backgroundColor: Colors.box.background,
-    borderColor: Colors.box.border,
+    backgroundColor: Colors.mintyMemories.box.background,
+    borderColor: Colors.mintyMemories.box.border,
     borderWidth: 1,
   },
   errorTitle: {
-    color: Colors.heading,
+    color: Colors.mintyMemories.heading,
     fontSize: 20,
     fontWeight: '700',
   },
   errorMessage: {
-    color: Colors.interface.text,
+    color: Colors.mintyMemories.interface.text,
     fontSize: 16,
     lineHeight: 23,
   },
@@ -434,12 +434,12 @@ const styles = StyleSheet.create({
     alignSelf: 'flex-end',
     paddingHorizontal: 18,
     paddingVertical: 10,
-    backgroundColor: Colors.button.primary.color,
-    borderColor: Colors.button.primary.border,
+    backgroundColor: Colors.mintyMemories.button.primary.color,
+    borderColor: Colors.mintyMemories.button.primary.border,
     borderWidth: 1,
   },
   errorButtonText: {
-    color: Colors.button.primary.label,
+    color: Colors.mintyMemories.button.primary.label,
     fontSize: 16,
     fontWeight: '700',
   },
@@ -450,7 +450,7 @@ const styles = StyleSheet.create({
     justifyContent: 'space-between',
   },
   preferenceLabel: {
-    color: Colors.interface.text,
+    color: Colors.mintyMemories.interface.text,
     fontSize: 16,
   },
   actions: {

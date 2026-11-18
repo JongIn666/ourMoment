@@ -63,7 +63,7 @@ export default function GroupMembers() {
         )}
 
         {isLoading ? (
-          <ActivityIndicator color={Colors.heading} />
+          <ActivityIndicator color={Colors.mintyMemories.heading} />
         ) : error ? (
           <Text style={styles.stateText}>{error}</Text>
         ) : group?.members.length ? (
@@ -139,12 +139,12 @@ const styles = StyleSheet.create({
     paddingBottom: 4,
   },
   eyebrow: {
-    color: Colors.heading,
+    color: Colors.mintyMemories.heading,
     fontSize: 12,
     fontWeight: '700',
   },
   title: {
-    color: Colors.heading,
+    color: Colors.mintyMemories.heading,
     fontSize: 26,
     fontWeight: '700',
   },
@@ -160,7 +160,7 @@ const styles = StyleSheet.create({
     gap: 4,
   },
   inviteCode: {
-    color: Colors.heading,
+    color: Colors.mintyMemories.heading,
     fontSize: 26,
     fontWeight: '700',
     letterSpacing: 2,
@@ -178,7 +178,7 @@ const styles = StyleSheet.create({
     width: 56,
     height: 56,
     borderWidth: 2,
-    borderColor: Colors.box.border,
+    borderColor: Colors.mintyMemories.box.border,
   },
   memberInfo: {
     flex: 1,
@@ -188,22 +188,22 @@ const styles = StyleSheet.create({
     fontSize: 20,
   },
   username: {
-    color: Colors.interface.text,
+    color: Colors.mintyMemories.interface.text,
     fontSize: 14,
   },
   bio: {
-    color: Colors.interface.text,
+    color: Colors.mintyMemories.interface.text,
     fontSize: 14,
     marginTop: 4,
   },
   birthday: {
-    color: Colors.interface.text,
+    color: Colors.mintyMemories.interface.text,
     fontSize: 13,
     marginTop: 2,
   },
   stateText: {
     alignSelf: 'stretch',
-    color: Colors.interface.text,
+    color: Colors.mintyMemories.interface.text,
     textAlign: 'center',
   },
 });

@@ -9,7 +9,7 @@ import { ThemedView } from '@/components/old/themed-view';
 import { Collapsible } from '@/components/old/ui/collapsible';
 import { WebBadge } from '@/components/old/web-badge';
 import { BottomTabInset, MaxContentWidth, Spacing } from '@/constants/theme-old';
-import { useTheme } from '@/hooks/use-theme';
+import { useTheme } from '@/hooks/use-theme-old';
 
 export default function TabTwoScreen() {
   const safeAreaInsets = useSafeAreaInsets();

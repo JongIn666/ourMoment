@@ -18,7 +18,7 @@ export function BackButtonView() {
     return (
         <View style={ styles.backButtonView }>
             <Pressable onPress={handleBack}>
-                <FontAwesomeIcon icon={faChevronLeft} size={32} color={Colors.icon.darkLime} />
+                <FontAwesomeIcon icon={faChevronLeft} size={32} color={Colors.mintyMemories.icon.darkLime} />
             </Pressable>
         </View>
     )

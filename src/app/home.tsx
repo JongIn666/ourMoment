@@ -1,7 +1,7 @@
-import { useFocusEffect, useRouter } from 'expo-router';
-import { useCallback, useState } from 'react';
 import { faGear } from '@fortawesome/free-solid-svg-icons/faGear';
 import { FontAwesomeIcon } from '@fortawesome/react-native-fontawesome';
+import { useFocusEffect, useRouter } from 'expo-router';
+import { useCallback, useState } from 'react';
 
 import { SafeAreaViewThemed } from '@/components/safe-area-themed';
 import { ActivityIndicator, Image, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
@@ -64,7 +64,7 @@ export default function Home() {
         return (
             <SafeAreaProvider>
                 <SafeAreaViewThemed style={styles.loading}>
-                    <ActivityIndicator color={Colors.heading} />
+                    <ActivityIndicator color={Colors.mintyMemories.heading} />
                 </SafeAreaViewThemed>
             </SafeAreaProvider>
         );
@@ -85,7 +85,7 @@ export default function Home() {
                             style={styles.settingButton}
                             onPress={() => router.navigate('/settings')}
                         >
-                            <FontAwesomeIcon icon={faGear} size={32} color={Colors.icon.darkLime} />
+                            <FontAwesomeIcon icon={faGear} size={32} color={Colors.mintyMemories.icon.darkLime} />
                         </Pressable>
                     </View>
 
@@ -93,7 +93,7 @@ export default function Home() {
                         <ScrollView contentContainerStyle={styles.groupContainer}>
                             {isLoadingGroups && groups.length === 0 ? (
                                 <View style={styles.stateMessage}>
-                                    <ActivityIndicator color={Colors.heading} />
+                                    <ActivityIndicator color={Colors.mintyMemories.heading} />
                                     <Text style={styles.stateText}>Loading your groups…</Text>
                                 </View>
                             ) : groupsError ? (
@@ -185,12 +185,12 @@ const styles = StyleSheet.create({
         paddingVertical: 20,
     },
     stateText: {
-        color: Colors.error,
+        color: Colors.mintyMemories.error,
         fontSize: 16,
         textAlign: 'center',
     },
     retryText: {
-        color: Colors.textLink,
+        color: Colors.mintyMemories.textLink,
         fontSize: 16,
         fontWeight: '700',
     },

@@ -106,10 +106,10 @@ const styles = StyleSheet.create({
     gap: 14,
     padding: 22,
     borderRadius: 12,
-    backgroundColor: Colors.box.background,
+    backgroundColor: Colors.mintyMemories.box.background,
   },
   title: {
-    color: Colors.heading,
+    color: Colors.mintyMemories.heading,
     fontSize: 20,
     fontWeight: "700",
   },
@@ -128,17 +128,17 @@ const styles = StyleSheet.create({
     paddingVertical: 8,
   },
   cancelText: {
-    color: Colors.interface.text,
+    color: Colors.mintyMemories.interface.text,
     fontWeight: "600",
   },
   createButton: {
     paddingHorizontal: 14,
     paddingVertical: 10,
     borderRadius: 6,
-    backgroundColor: Colors.button.primary.color,
+    backgroundColor: Colors.mintyMemories.button.primary.color,
   },
   createText: {
-    color: Colors.button.primary.label,
+    color: Colors.mintyMemories.button.primary.label,
     fontWeight: "700",
   },
 });

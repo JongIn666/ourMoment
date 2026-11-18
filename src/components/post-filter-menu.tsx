@@ -145,7 +145,7 @@ export function PostFilterMenu({
                   mode="date"
                   display={Platform.OS === "ios" ? "spinner" : "default"}
                   themeVariant={Platform.OS === "ios" ? "light" : undefined}
-                  textColor={Platform.OS === "ios" ? Colors.heading : undefined}
+                  textColor={Platform.OS === "ios" ? Colors.mintyMemories.heading : undefined}
                   value={filters[editingDate] ?? new Date()}
                   onChange={handleDateChange}
                 />
@@ -242,10 +242,10 @@ const styles = StyleSheet.create({
     gap: 16,
     padding: 22,
     borderRadius: 12,
-    backgroundColor: Colors.box.background,
+    backgroundColor: Colors.mintyMemories.box.background,
   },
   title: {
-    color: Colors.heading,
+    color: Colors.mintyMemories.heading,
     fontSize: 20,
     fontWeight: "700",
   },
@@ -255,7 +255,7 @@ const styles = StyleSheet.create({
     alignItems: "center",
   },
   label: {
-    color: Colors.interface.text,
+    color: Colors.mintyMemories.interface.text,
     fontSize: 16,
   },
   actions: {
@@ -269,17 +269,17 @@ const styles = StyleSheet.create({
     paddingVertical: 8,
   },
   clearText: {
-    color: Colors.interface.text,
+    color: Colors.mintyMemories.interface.text,
     fontWeight: "600",
   },
   doneButton: {
     paddingHorizontal: 14,
     paddingVertical: 10,
     borderRadius: 6,
-    backgroundColor: Colors.button.primary.color,
+    backgroundColor: Colors.mintyMemories.button.primary.color,
   },
   doneText: {
-    color: Colors.button.primary.label,
+    color: Colors.mintyMemories.button.primary.label,
     fontWeight: "700",
   },
   section: {
@@ -295,17 +295,17 @@ const styles = StyleSheet.create({
     paddingVertical: 6,
     borderWidth: 2,
     borderRadius: 16,
-    borderColor: Colors.box.border,
+    borderColor: Colors.mintyMemories.box.border,
   },
   memberButtonSelected: {
-    backgroundColor: Colors.button.primary.color,
-    borderColor: Colors.button.primary.border,
+    backgroundColor: Colors.mintyMemories.button.primary.color,
+    borderColor: Colors.mintyMemories.button.primary.border,
   },
   memberButtonText: {
-    color: Colors.interface.text,
+    color: Colors.mintyMemories.interface.text,
   },
   memberButtonTextSelected: {
-    color: Colors.button.primary.label,
+    color: Colors.mintyMemories.button.primary.label,
     fontWeight: "700",
   },
   dateRow: {
@@ -320,20 +320,20 @@ const styles = StyleSheet.create({
     paddingHorizontal: 12,
     paddingVertical: 8,
     borderWidth: 1,
-    borderColor: Colors.interface.border,
-    backgroundColor: Colors.box.background,
+    borderColor: Colors.mintyMemories.interface.border,
+    backgroundColor: Colors.mintyMemories.box.background,
   },
   dateLabel: {
-    color: Colors.interface.text,
+    color: Colors.mintyMemories.interface.text,
     fontSize: 12,
   },
   dateValue: {
-    color: Colors.heading,
+    color: Colors.mintyMemories.heading,
     fontSize: 16,
     fontWeight: "600",
   },
   clearDateText: {
-    color: Colors.textLink,
+    color: Colors.mintyMemories.textLink,
     fontSize: 13,
   },
 });

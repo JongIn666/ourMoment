@@ -13,15 +13,15 @@ export function AddButton({style, ...rest} : PressableProps) {
             ]}
             {...rest}
         >
-            <FontAwesomeIcon icon={faPlus} color={Colors.interface.text} size={48} />
+            <FontAwesomeIcon icon={faPlus} color={Colors.mintyMemories.interface.text} size={48} />
         </Pressable>
     )
 }
 
 const styles = StyleSheet.create({
   addButton: {
-    backgroundColor: Colors.box.background,
-    borderColor: Colors.box.border,
+    backgroundColor: Colors.mintyMemories.box.background,
+    borderColor: Colors.mintyMemories.box.border,
     borderWidth: 2,
     width: 60,
     height: 60,

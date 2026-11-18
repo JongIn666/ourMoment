@@ -1,7 +1,7 @@
+import { Image as ExpoImage } from 'expo-image';
 import { useVideoPlayer, VideoView, type VideoContentFit, type VideoSource, type VideoThumbnail } from 'expo-video';
 import { useRef, useState } from 'react';
-import { Image, Pressable, ScrollView, StyleSheet, Text, View, type StyleProp, type ViewStyle, Platform } from 'react-native';
-import { Image as ExpoImage } from 'expo-image';
+import { Image, Platform, Pressable, ScrollView, StyleSheet, Text, View, type StyleProp, type ViewStyle } from 'react-native';
 
 import { API_URL } from '@/constants/api';
 import { Colors } from '@/constants/theme';
@@ -178,7 +178,7 @@ const styles = StyleSheet.create({
   },
   remove: {
     alignSelf: 'flex-end',
-    color: Colors.textLink,
+    color: Colors.mintyMemories.textLink,
     padding: 6,
   },
 });

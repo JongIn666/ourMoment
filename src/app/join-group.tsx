@@ -82,7 +82,7 @@ const styles = StyleSheet.create({
   },
   heading: {
     alignSelf: 'flex-start',
-    color: Colors.heading,
+    color: Colors.mintyMemories.heading,
     fontSize: 24,
   },
 });

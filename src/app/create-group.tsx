@@ -1,14 +1,14 @@
 import { useRouter } from 'expo-router';
 import { useState } from 'react';
 import {
-  KeyboardAvoidingView,
-  Modal,
-  Platform,
-  Pressable,
-  ScrollView,
-  StyleSheet,
-  Text,
-  View,
+    KeyboardAvoidingView,
+    Modal,
+    Platform,
+    Pressable,
+    ScrollView,
+    StyleSheet,
+    Text,
+    View,
 } from 'react-native';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
 
@@ -153,12 +153,12 @@ const styles = StyleSheet.create({
     paddingBottom: 6,
   },
   eyebrow: {
-    color: Colors.heading,
+    color: Colors.mintyMemories.heading,
     fontSize: 12,
     fontWeight: '700',
   },
   title: {
-    color: Colors.heading,
+    color: Colors.mintyMemories.heading,
     fontSize: 28,
     fontWeight: '700',
   },
@@ -173,7 +173,7 @@ const styles = StyleSheet.create({
     gap: 6,
   },
   label: {
-    color: Colors.heading,
+    color: Colors.mintyMemories.heading,
     fontSize: 15,
     fontWeight: '600',
   },
@@ -182,7 +182,7 @@ const styles = StyleSheet.create({
   },
   characterCount: {
     alignSelf: 'flex-end',
-    color: Colors.interface.text,
+    color: Colors.mintyMemories.interface.text,
     fontSize: 12,
   },
   actions: {
@@ -201,17 +201,17 @@ const styles = StyleSheet.create({
     maxWidth: 420,
     padding: 22,
     gap: 12,
-    backgroundColor: Colors.box.background,
-    borderColor: Colors.box.border,
+    backgroundColor: Colors.mintyMemories.box.background,
+    borderColor: Colors.mintyMemories.box.border,
     borderWidth: 1,
   },
   errorTitle: {
-    color: Colors.heading,
+    color: Colors.mintyMemories.heading,
     fontSize: 20,
     fontWeight: '700',
   },
   errorMessage: {
-    color: Colors.interface.text,
+    color: Colors.mintyMemories.interface.text,
     fontSize: 16,
     lineHeight: 23,
   },
@@ -219,12 +219,12 @@ const styles = StyleSheet.create({
     alignSelf: 'flex-end',
     paddingHorizontal: 18,
     paddingVertical: 10,
-    backgroundColor: Colors.button.primary.color,
-    borderColor: Colors.button.primary.border,
+    backgroundColor: Colors.mintyMemories.button.primary.color,
+    borderColor: Colors.mintyMemories.button.primary.border,
     borderWidth: 1,
   },
   errorButtonText: {
-    color: Colors.button.primary.label,
+    color: Colors.mintyMemories.button.primary.label,
     fontSize: 16,
     fontWeight: '700',
   },

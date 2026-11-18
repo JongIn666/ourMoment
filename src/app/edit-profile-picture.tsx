@@ -85,7 +85,7 @@ export default function EditProfilePicture() {
     return (
       <SafeAreaProvider>
         <SafeAreaViewThemed style={styles.loading}>
-          <ActivityIndicator color={Colors.heading} />
+          <ActivityIndicator color={Colors.mintyMemories.heading} />
         </SafeAreaViewThemed>
       </SafeAreaProvider>
     );
@@ -127,13 +127,13 @@ const styles = StyleSheet.create({
   },
   heading: {
     alignSelf: 'flex-start',
-    color: Colors.heading,
+    color: Colors.mintyMemories.heading,
     fontSize: 24,
   },
   profilePicture: {
     width: 200,
     height: 200,
     borderWidth: 2,
-    borderColor: Colors.box.border,
+    borderColor: Colors.mintyMemories.box.border,
   },
 });

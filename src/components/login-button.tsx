@@ -1,12 +1,12 @@
 import { Colors } from '@/constants/theme';
 import {
-  Keyboard,
-  Pressable,
-  StyleSheet,
-  Text,
-  type PressableProps,
-  type StyleProp,
-  type TextStyle,
+    Keyboard,
+    Pressable,
+    StyleSheet,
+    Text,
+    type PressableProps,
+    type StyleProp,
+    type TextStyle,
 } from 'react-native';
 
 export type ButtonProps = PressableProps & {
@@ -71,25 +71,25 @@ const styles = StyleSheet.create({
     fontSize: 28,
   },
   primaryButton: {
-    backgroundColor: Colors.button.primary.color,
-    borderColor: Colors.button.primary.border,
+    backgroundColor: Colors.mintyMemories.button.primary.color,
+    borderColor: Colors.mintyMemories.button.primary.border,
   },
   primaryLabel: {
-    color: Colors.button.primary.label,
+    color: Colors.mintyMemories.button.primary.label,
   },
   secondaryButton: {
-    backgroundColor: Colors.button.secondary.color,
-    borderColor: Colors.button.secondary.border,
+    backgroundColor: Colors.mintyMemories.button.secondary.color,
+    borderColor: Colors.mintyMemories.button.secondary.border,
   },
   secondaryLabel: {
-    color: Colors.button.secondary.label,
+    color: Colors.mintyMemories.button.secondary.label,
   },
   dangerButton: {
-    backgroundColor: Colors.button.danger.color,
-    borderColor: Colors.button.danger.border,
+    backgroundColor: Colors.mintyMemories.button.danger.color,
+    borderColor: Colors.mintyMemories.button.danger.border,
   },
   dangerLabel: {
-    color: Colors.button.danger.label,
+    color: Colors.mintyMemories.button.danger.label,
   },
   disabled: {
     opacity: 0.5,

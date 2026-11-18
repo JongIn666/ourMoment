@@ -127,7 +127,7 @@ const styles = StyleSheet.create({
         alignItems: 'center',
     },
     forgotLink: {
-        color: Colors.textLink,
+        color: Colors.mintyMemories.textLink,
         fontSize: 16  
     }
 });

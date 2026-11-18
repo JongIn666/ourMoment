@@ -81,7 +81,7 @@ const styles = StyleSheet.create({
     gap: 10,
   },
   heading: {
-    color: Colors.heading,
+    color: Colors.mintyMemories.heading,
     fontSize: 20,
     fontWeight: "700",
   },
@@ -102,7 +102,7 @@ const styles = StyleSheet.create({
     height: "100%",
   },
   empty: {
-    color: Colors.interface.text,
+    color: Colors.mintyMemories.interface.text,
     padding: 16,
     textAlign: "center",
   },

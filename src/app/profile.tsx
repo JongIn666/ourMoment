@@ -2,13 +2,13 @@ import { SafeAreaViewThemed } from "@/components/safe-area-themed";
 import { useFocusEffect, useRouter } from "expo-router";
 import { useCallback, useState } from "react";
 import {
-  ActivityIndicator,
-  Image,
-  Pressable,
-  ScrollView,
-  StyleSheet,
-  Text,
-  View,
+    ActivityIndicator,
+    Image,
+    Pressable,
+    ScrollView,
+    StyleSheet,
+    Text,
+    View,
 } from "react-native";
 import { SafeAreaProvider } from "react-native-safe-area-context";
 
@@ -28,10 +28,10 @@ import * as authApi from "@/lib/auth-api";
 
 import { PostFilterMenu } from "@/components/post-filter-menu";
 import {
-  emptyFilters,
-  filterPosts,
-  hasActiveFilters,
-  type PostFilters,
+    emptyFilters,
+    filterPosts,
+    hasActiveFilters,
+    type PostFilters,
 } from "@/lib/post-filters";
 
 export default function Profile() {
@@ -127,7 +127,7 @@ export default function Profile() {
               <FontAwesomeIcon
                 icon={faCalendar}
                 size={32}
-                color={Colors.icon.darkLime}
+                color={Colors.mintyMemories.icon.darkLime}
               />
             </Pressable>
             <Pressable
@@ -140,8 +140,8 @@ export default function Profile() {
                 size={32}
                 color={
                   hasActiveFilters(filters)
-                    ? Colors.button.primary.color
-                    : Colors.icon.darkLime
+                    ? Colors.mintyMemories.button.primary.color
+                    : Colors.mintyMemories.icon.darkLime
                 }
               />
             </Pressable>
@@ -175,7 +175,7 @@ export default function Profile() {
               <View style={styles.profileDetail}>
                 <FontAwesomeIcon
                   icon={faCakeCandles}
-                  color={Colors.interface.text}
+                  color={Colors.mintyMemories.interface.text}
                   size={16}
                 />
                 <Text style={styles.happyBirthday}>{birthday}</Text>
@@ -197,7 +197,7 @@ export default function Profile() {
           >
             <FontAwesomeIcon
               icon={faGear}
-              color={Colors.interface.text}
+              color={Colors.mintyMemories.interface.text}
               size={24}
             />
           </Pressable>
@@ -214,7 +214,7 @@ export default function Profile() {
           <View style={styles.postsContain}>
             {isLoadingPosts ? (
               <View style={styles.postsState}>
-                <ActivityIndicator color={Colors.heading} />
+                <ActivityIndicator color={Colors.mintyMemories.heading} />
               </View>
             ) : postsError ? (
               <Text style={styles.postsEmpty}>{postsError}</Text>
@@ -320,7 +320,7 @@ const styles = StyleSheet.create({
     width: 70,
     height: 70,
     borderWidth: 2,
-    borderColor: Colors.box.border,
+    borderColor: Colors.mintyMemories.box.border,
   },
   basicInfo: {
     gap: 5,
@@ -330,7 +330,7 @@ const styles = StyleSheet.create({
   },
   usernameLabel: {
     fontSize: 14,
-    color: Colors.interface.text,
+    color: Colors.mintyMemories.interface.text,
   },
   profileDetail: {
     flexDirection: "row",
@@ -340,7 +340,7 @@ const styles = StyleSheet.create({
     fontSize: 15,
   },
   happyBirthday: {
-    color: Colors.interface.text,
+    color: Colors.mintyMemories.interface.text,
   },
   settingButton: {
     position: "absolute",
@@ -349,7 +349,7 @@ const styles = StyleSheet.create({
   },
   theirMomentsHeading: {
     alignSelf: "flex-start",
-    color: Colors.heading,
+    color: Colors.mintyMemories.heading,
     fontSize: 24,
   },
   timelineContainer: {
@@ -370,7 +370,7 @@ const styles = StyleSheet.create({
     paddingVertical: 20,
   },
   postsEmpty: {
-    color: Colors.interface.text,
+    color: Colors.mintyMemories.interface.text,
     padding: 16,
     textAlign: "center",
   },

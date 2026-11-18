@@ -77,7 +77,7 @@ export function CreateGroupModal({visibleBoolean, closeFunction}: props) {
                 <WhiteBox style={styles.addGroupBox}>
                     <View style={styles.mainView}>
                         <Pressable style={styles.uploadGroupButton}>
-                            <FontAwesomeIcon icon={faUpload} color={Colors.interface.text} size={40} />
+                            <FontAwesomeIcon icon={faUpload} color={Colors.mintyMemories.interface.text} size={40} />
                         </Pressable>
                         <TextInputThemed
                             autoCapitalize="none"
@@ -127,7 +127,7 @@ const styles = StyleSheet.create({
     width: 70,
     height: 70,
     borderWidth: 2,
-    borderColor: Colors.box.border,
+    borderColor: Colors.mintyMemories.box.border,
     alignItems: 'center',
     justifyContent: 'center'
   },

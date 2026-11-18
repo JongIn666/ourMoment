@@ -19,7 +19,7 @@ export function SafeAreaViewThemed({ style, ...rest }: ThemedProps) {
 
 const styles = StyleSheet.create({
     container: {
-        backgroundColor: Colors.background,
+        backgroundColor: Colors.mintyMemories.background,
         fontFamily: Platform.select({
             android: 'NotoSans_400Regular',
             ios: 'NotoSans-Regular'

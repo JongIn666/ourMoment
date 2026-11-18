@@ -6,16 +6,16 @@ import type { Media, Tag } from "@/lib/auth-api";
 import { getWeatherOption } from "@/lib/weather";
 import { useState } from "react";
 import {
-  Alert,
-  Image,
-  Linking,
-  Modal,
-  Pressable,
-  StyleSheet,
-  Text,
-  View,
-  type ImageSourcePropType,
-  type ViewProps,
+    Alert,
+    Image,
+    Linking,
+    Modal,
+    Pressable,
+    StyleSheet,
+    Text,
+    View,
+    type ImageSourcePropType,
+    type ViewProps,
 } from "react-native";
 import { EmojiCount } from "./emoji";
 import { ReactButton } from "./react-button";
@@ -323,11 +323,11 @@ const styles = StyleSheet.create({
     alignItems: "center",
   },
   dateLabel: {
-    color: Colors.label,
+    color: Colors.mintyMemories.label,
     fontSize: 16,
   },
   timeLabel: {
-    color: Colors.label,
+    color: Colors.mintyMemories.label,
     fontSize: 10,
   },
   timeCircleContain: {
@@ -338,7 +338,7 @@ const styles = StyleSheet.create({
     justifyContent: "center",
   },
   timeCircle: {
-    backgroundColor: Colors.timeCircle,
+    backgroundColor: Colors.mintyMemories.timeCircle,
     width: 8,
     height: 8,
     borderRadius: 100,
@@ -375,7 +375,7 @@ const styles = StyleSheet.create({
     paddingVertical: 5,
   },
   moreButtonText: {
-    color: Colors.textLink,
+    color: Colors.mintyMemories.textLink,
     fontSize: 13,
     fontWeight: "600",
   },
@@ -401,15 +401,15 @@ const styles = StyleSheet.create({
     gap: 12,
     padding: 22,
     borderRadius: 12,
-    backgroundColor: Colors.box.background,
+    backgroundColor: Colors.mintyMemories.box.background,
   },
   confirmationTitle: {
-    color: Colors.heading,
+    color: Colors.mintyMemories.heading,
     fontSize: 20,
     fontWeight: "700",
   },
   confirmationMessage: {
-    color: Colors.interface.text,
+    color: Colors.mintyMemories.interface.text,
     fontSize: 15,
   },
   deleteError: {
@@ -427,7 +427,7 @@ const styles = StyleSheet.create({
     paddingVertical: 10,
   },
   cancelButtonText: {
-    color: Colors.interface.text,
+    color: Colors.mintyMemories.interface.text,
     fontWeight: "600",
   },
   confirmDeleteButton: {
@@ -445,14 +445,14 @@ const styles = StyleSheet.create({
     flex: 1,
   },
   posterName: {
-    color: Colors.heading,
+    color: Colors.mintyMemories.heading,
     fontWeight: "700",
   },
   postUserIcon: {
     width: 32,
     height: 32,
     borderWidth: 2,
-    borderColor: Colors.box.border,
+    borderColor: Colors.mintyMemories.box.border,
   },
   postRowTags: {
     flexDirection: "row",
@@ -460,10 +460,10 @@ const styles = StyleSheet.create({
     gap: 4,
   },
   postTag: {
-    color: Colors.interface.text,
+    color: Colors.mintyMemories.interface.text,
   },
   postLink: {
-    color: Colors.textLink,
+    color: Colors.mintyMemories.textLink,
     fontSize: 14,
     textDecorationLine: "underline",
   },
@@ -482,11 +482,11 @@ const styles = StyleSheet.create({
     justifyContent: "center",
     paddingHorizontal: 8,
     borderRadius: 16,
-    backgroundColor: Colors.interface.box,
+    backgroundColor: Colors.mintyMemories.interface.box,
   },
   selectedReaction: {
     borderWidth: 1,
-    borderColor: Colors.button.primary.border,
+    borderColor: Colors.mintyMemories.button.primary.border,
   },
   reactionCountText: {
     fontSize: 14,

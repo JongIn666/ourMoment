@@ -51,10 +51,10 @@ const styles = StyleSheet.create({
     paddingHorizontal: 10,
     paddingVertical: 5,
     borderRadius: 16,
-    backgroundColor: Colors.interface.box,
+    backgroundColor: Colors.mintyMemories.interface.box,
   },
   triggerText: {
-    color: Colors.textLink,
+    color: Colors.mintyMemories.textLink,
     fontSize: 13,
     fontWeight: '600',
   },
@@ -69,8 +69,8 @@ const styles = StyleSheet.create({
     maxWidth: 240,
     padding: 8,
     borderWidth: 1,
-    borderColor: Colors.box.border,
-    backgroundColor: Colors.box.background,
+    borderColor: Colors.mintyMemories.box.border,
+    backgroundColor: Colors.mintyMemories.box.background,
     zIndex: 2,
   },
   emojiItem: {
@@ -80,7 +80,7 @@ const styles = StyleSheet.create({
     alignItems: 'center',
   },
   selectedEmojiItem: {
-    backgroundColor: Colors.interface.box,
+    backgroundColor: Colors.mintyMemories.interface.box,
     borderRadius: 18,
   },
   emoji: {

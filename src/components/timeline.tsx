@@ -10,7 +10,7 @@ export function Timeline() {
 
 const styles = StyleSheet.create({
   timeLine: {
-    backgroundColor: Colors.timeLine,
+    backgroundColor: Colors.mintyMemories.timeLine,
     width: 10,
     borderRadius: 50,
     marginLeft: 60,

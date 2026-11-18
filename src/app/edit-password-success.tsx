@@ -32,7 +32,7 @@ const styles = StyleSheet.create({
         justifyContent: 'center'
     },
     heading: {
-        color: Colors.heading,
+        color: Colors.mintyMemories.heading,
         fontSize: 28,
         textAlign: 'center'
     }

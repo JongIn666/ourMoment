@@ -206,7 +206,7 @@ export default function EditGroup() {
         </View>
 
         {isLoading ? (
-          <ActivityIndicator color={Colors.heading} />
+          <ActivityIndicator color={Colors.mintyMemories.heading} />
         ) : (
           <>
             <KeyboardAvoidingView
@@ -427,12 +427,12 @@ const styles = StyleSheet.create({
     paddingBottom: 6,
   },
   eyebrow: {
-    color: Colors.heading,
+    color: Colors.mintyMemories.heading,
     fontSize: 12,
     fontWeight: '700',
   },
   title: {
-    color: Colors.heading,
+    color: Colors.mintyMemories.heading,
     fontSize: 28,
     fontWeight: '700',
   },
@@ -447,7 +447,7 @@ const styles = StyleSheet.create({
     gap: 6,
   },
   label: {
-    color: Colors.heading,
+    color: Colors.mintyMemories.heading,
     fontSize: 15,
     fontWeight: '600',
   },
@@ -456,7 +456,7 @@ const styles = StyleSheet.create({
   },
   characterCount: {
     alignSelf: 'flex-end',
-    color: Colors.interface.text,
+    color: Colors.mintyMemories.interface.text,
     fontSize: 12,
   },
   reactionSection: {
@@ -480,8 +480,8 @@ const styles = StyleSheet.create({
     paddingLeft: 10,
     paddingRight: 7,
     borderWidth: 1,
-    borderColor: Colors.box.border,
-    backgroundColor: Colors.box.background,
+    borderColor: Colors.mintyMemories.box.border,
+    backgroundColor: Colors.mintyMemories.box.background,
   },
   reactionEmoji: {
     fontSize: 21,
@@ -493,7 +493,7 @@ const styles = StyleSheet.create({
     height: 25,
   },
   removeEmojiText: {
-    color: Colors.interface.text,
+    color: Colors.mintyMemories.interface.text,
     fontSize: 21,
   },
   addEmojiRow: {
@@ -509,11 +509,11 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
     paddingHorizontal: 16,
     borderWidth: 1,
-    borderColor: Colors.button.primary.border,
-    backgroundColor: Colors.button.primary.color,
+    borderColor: Colors.mintyMemories.button.primary.border,
+    backgroundColor: Colors.mintyMemories.button.primary.color,
   },
   addEmojiText: {
-    color: Colors.button.primary.label,
+    color: Colors.mintyMemories.button.primary.label,
     fontWeight: '700',
   },
   disabledButton: {
@@ -562,17 +562,17 @@ const styles = StyleSheet.create({
     maxWidth: 420,
     padding: 22,
     gap: 12,
-    backgroundColor: Colors.box.background,
-    borderColor: Colors.box.border,
+    backgroundColor: Colors.mintyMemories.box.background,
+    borderColor: Colors.mintyMemories.box.border,
     borderWidth: 1,
   },
   errorTitle: {
-    color: Colors.heading,
+    color: Colors.mintyMemories.heading,
     fontSize: 20,
     fontWeight: '700',
   },
   errorMessage: {
-    color: Colors.interface.text,
+    color: Colors.mintyMemories.interface.text,
     fontSize: 16,
     lineHeight: 23,
   },
@@ -580,12 +580,12 @@ const styles = StyleSheet.create({
     alignSelf: 'flex-end',
     paddingHorizontal: 18,
     paddingVertical: 10,
-    backgroundColor: Colors.button.primary.color,
-    borderColor: Colors.button.primary.border,
+    backgroundColor: Colors.mintyMemories.button.primary.color,
+    borderColor: Colors.mintyMemories.button.primary.border,
     borderWidth: 1,
   },
   errorButtonText: {
-    color: Colors.button.primary.label,
+    color: Colors.mintyMemories.button.primary.label,
     fontSize: 16,
     fontWeight: '700',
   },
@@ -601,7 +601,7 @@ const styles = StyleSheet.create({
     paddingHorizontal: 16,
   },
   cancelButtonText: {
-    color: Colors.interface.text,
+    color: Colors.mintyMemories.interface.text,
     fontSize: 16,
     fontWeight: '600',
   },

@@ -180,7 +180,7 @@ export default function EditPost() {
               style={styles.uploadButton}
               labelStyle={styles.uploadLabel}
             />
-            {!post && !error && <ActivityIndicator color={Colors.heading} />}
+            {!post && !error && <ActivityIndicator color={Colors.mintyMemories.heading} />}
             {mediaError && (
               <Text accessibilityRole="alert" style={styles.error}>
                 {mediaError}
@@ -289,12 +289,12 @@ const styles = StyleSheet.create({
     paddingBottom: 8,
   },
   eyebrow: {
-    color: Colors.heading,
+    color: Colors.mintyMemories.heading,
     fontSize: 12,
     fontWeight: "700",
   },
   title: {
-    color: Colors.heading,
+    color: Colors.mintyMemories.heading,
     fontSize: 28,
     fontWeight: "700",
   },
@@ -306,7 +306,7 @@ const styles = StyleSheet.create({
     paddingBottom: 20,
   },
   label: {
-    color: Colors.heading,
+    color: Colors.mintyMemories.heading,
     fontSize: 16,
     fontWeight: "600",
   },

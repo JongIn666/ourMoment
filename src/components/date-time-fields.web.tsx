@@ -78,11 +78,11 @@ const styles: Record<string, CSSProperties> = {
     paddingHorizontal: 14,
     paddingVertical: 8,
     borderWidth: 1,
-    borderColor: Colors.interface.border,
-    backgroundColor: Colors.box.background,
+    borderColor: Colors.mintyMemories.interface.border,
+    backgroundColor: Colors.mintyMemories.box.background,
   },
   label: {
-    color: Colors.interface.text,
+    color: Colors.mintyMemories.interface.text,
     fontSize: 12,
   },
   input: {
@@ -90,7 +90,7 @@ const styles: Record<string, CSSProperties> = {
     boxSizing: 'border-box',
     borderWidth: 0,
     padding: 0,
-    color: Colors.heading,
+    color: Colors.mintyMemories.heading,
     backgroundColor: 'transparent',
     fontSize: 16,
     fontWeight: 600,

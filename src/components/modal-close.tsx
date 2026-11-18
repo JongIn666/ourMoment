@@ -17,7 +17,7 @@ export function ModalClose({ closeFunction, ...rest }: ModalCloseProps) {
             hitSlop={10}
             {...rest}
         >
-            <FontAwesomeIcon icon={faXmark} color={Colors.icon.white} size={24} />
+            <FontAwesomeIcon icon={faXmark} color={Colors.mintyMemories.icon.white} size={24} />
         </Pressable>
     )
 }
@@ -34,6 +34,6 @@ const styles = StyleSheet.create({
     borderRadius: 20,
     alignItems: 'center',
     justifyContent: 'center',
-    backgroundColor: Colors.button.primary.color,
+    backgroundColor: Colors.mintyMemories.button.primary.color,
   }
 })

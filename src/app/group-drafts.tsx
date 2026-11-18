@@ -1,5 +1,5 @@
-import { SafeAreaViewThemed } from '@/components/safe-area-themed';
 import { BackButtonView } from '@/components/back-button-view';
+import { SafeAreaViewThemed } from '@/components/safe-area-themed';
 import { Colors } from '@/constants/theme';
 import { useAuth } from '@/context/auth';
 import * as authApi from '@/lib/auth-api';
@@ -76,7 +76,7 @@ export default function GroupDrafts() {
         <Text style={styles.heading}>Group drafts</Text>
         {isLoading ? (
           <View style={styles.state}>
-            <ActivityIndicator color={Colors.heading} />
+            <ActivityIndicator color={Colors.mintyMemories.heading} />
           </View>
         ) : error ? (
           <Text style={styles.message}>{error}</Text>
@@ -162,7 +162,7 @@ const styles = StyleSheet.create({
     gap: 14,
   },
   heading: {
-    color: Colors.heading,
+    color: Colors.mintyMemories.heading,
     fontSize: 26,
     fontWeight: '700',
   },
@@ -176,8 +176,8 @@ const styles = StyleSheet.create({
   },
   draftCard: {
     borderWidth: 2,
-    borderColor: Colors.box.border,
-    backgroundColor: Colors.box.background,
+    borderColor: Colors.mintyMemories.box.border,
+    backgroundColor: Colors.mintyMemories.box.background,
   },
   draftBody: {
     gap: 8,
@@ -213,10 +213,10 @@ const styles = StyleSheet.create({
     gap: 12,
     padding: 22,
     borderRadius: 12,
-    backgroundColor: Colors.box.background,
+    backgroundColor: Colors.mintyMemories.box.background,
   },
   confirmationTitle: {
-    color: Colors.heading,
+    color: Colors.mintyMemories.heading,
     fontSize: 20,
     fontWeight: '700',
   },
@@ -228,7 +228,7 @@ const styles = StyleSheet.create({
     marginTop: 6,
   },
   cancelText: {
-    color: Colors.interface.text,
+    color: Colors.mintyMemories.interface.text,
     fontWeight: '600',
   },
   confirmDeleteButton: {
@@ -246,19 +246,19 @@ const styles = StyleSheet.create({
     fontSize: 14,
   },
   draftContent: {
-    color: Colors.interface.text,
+    color: Colors.mintyMemories.interface.text,
     fontSize: 16,
     fontWeight: '600',
   },
   draftDetails: {
-    color: Colors.label,
+    color: Colors.mintyMemories.label,
     fontSize: 12,
   },
   state: {
     paddingVertical: 20,
   },
   message: {
-    color: Colors.interface.text,
+    color: Colors.mintyMemories.interface.text,
     paddingVertical: 12,
   },
 });

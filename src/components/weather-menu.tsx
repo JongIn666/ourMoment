@@ -68,18 +68,18 @@ const styles = StyleSheet.create({
     paddingHorizontal: 12,
     paddingVertical: 8,
     borderWidth: 1,
-    borderColor: Colors.box.border,
-    backgroundColor: Colors.interface.box,
+    borderColor: Colors.mintyMemories.box.border,
+    backgroundColor: Colors.mintyMemories.interface.box,
   },
   disabled: {
     opacity: 0.55,
   },
   triggerText: {
-    color: Colors.interface.text,
+    color: Colors.mintyMemories.interface.text,
     fontSize: 15,
   },
   chevron: {
-    color: Colors.interface.text,
+    color: Colors.mintyMemories.interface.text,
     fontSize: 16,
   },
   menu: {
@@ -88,8 +88,8 @@ const styles = StyleSheet.create({
     left: 0,
     width: 220,
     borderWidth: 1,
-    borderColor: Colors.box.border,
-    backgroundColor: Colors.box.background,
+    borderColor: Colors.mintyMemories.box.border,
+    backgroundColor: Colors.mintyMemories.box.background,
     zIndex: 11,
     elevation: 11,
   },
@@ -102,14 +102,14 @@ const styles = StyleSheet.create({
     paddingVertical: 8,
   },
   selectedOption: {
-    backgroundColor: Colors.interface.box,
+    backgroundColor: Colors.mintyMemories.interface.box,
   },
   optionText: {
-    color: Colors.interface.text,
+    color: Colors.mintyMemories.interface.text,
     fontSize: 14,
   },
   check: {
-    color: Colors.textLink,
+    color: Colors.mintyMemories.textLink,
     fontWeight: '700',
   },
 });

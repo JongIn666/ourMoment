@@ -23,7 +23,7 @@ export default function LoggedOut() {
         return (
             <SafeAreaProvider>
                 <SafeAreaViewThemed style={styles.loading}>
-                    <ActivityIndicator color={Colors.heading} />
+                    <ActivityIndicator color={Colors.mintyMemories.heading} />
                 </SafeAreaViewThemed>
             </SafeAreaProvider>
         );

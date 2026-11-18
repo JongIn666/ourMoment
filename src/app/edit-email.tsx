@@ -84,7 +84,7 @@ export default function EditEmail() {
     return (
       <SafeAreaProvider>
         <SafeAreaViewThemed style={styles.loading}>
-          <ActivityIndicator color={Colors.heading} />
+          <ActivityIndicator color={Colors.mintyMemories.heading} />
         </SafeAreaViewThemed>
       </SafeAreaProvider>
     );
@@ -137,12 +137,12 @@ const styles = StyleSheet.create({
   },
   heading: {
     alignSelf: 'flex-start',
-    color: Colors.heading,
+    color: Colors.mintyMemories.heading,
     fontSize: 24,
   },
   hint: {
     alignSelf: 'flex-start',
-    color: Colors.interface.text,
+    color: Colors.mintyMemories.interface.text,
     fontSize: 14,
   },
 });

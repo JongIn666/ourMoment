@@ -1,12 +1,12 @@
 import { useState } from "react";
 import {
-  KeyboardAvoidingView,
-  Modal,
-  Platform,
-  ScrollView,
-  StyleSheet,
-  Text,
-  View,
+    KeyboardAvoidingView,
+    Modal,
+    Platform,
+    ScrollView,
+    StyleSheet,
+    Text,
+    View,
 } from "react-native";
 
 import { DateTimeFields } from "@/components/date-time-fields";
@@ -243,12 +243,12 @@ const styles = StyleSheet.create({
   },
   title: {
     alignSelf: "flex-start",
-    color: Colors.heading,
+    color: Colors.mintyMemories.heading,
     fontSize: 24,
     fontWeight: "700",
   },
   label: {
-    color: Colors.heading,
+    color: Colors.mintyMemories.heading,
     fontSize: 15,
     fontWeight: "600",
   },

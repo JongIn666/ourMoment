@@ -86,14 +86,14 @@ export function TagColorMenu({
                     <View
                       style={[
                         styles.swatch,
-                        { backgroundColor: tag.color || Colors.box.background },
+                        { backgroundColor: tag.color || Colors.mintyMemories.box.background },
                       ]}
                     />
                   </Pressable>
 
                   {editingTagId === tag.id && (
                     <View style={styles.palette}>
-                      {TAG_COLORS.map((color) => (
+                      {TAG_Colors.mintyMemories.map((color) => (
                         <Pressable
                           key={color}
                           accessibilityRole="button"
@@ -156,15 +156,15 @@ const styles = StyleSheet.create({
     gap: 14,
     padding: 22,
     borderRadius: 12,
-    backgroundColor: Colors.box.background,
+    backgroundColor: Colors.mintyMemories.box.background,
   },
   title: {
-    color: Colors.heading,
+    color: Colors.mintyMemories.heading,
     fontSize: 20,
     fontWeight: "700",
   },
   empty: {
-    color: Colors.interface.text,
+    color: Colors.mintyMemories.interface.text,
   },
   scroll: {
     flexShrink: 1,
@@ -181,7 +181,7 @@ const styles = StyleSheet.create({
     alignItems: "center",
   },
   tagName: {
-    color: Colors.interface.text,
+    color: Colors.mintyMemories.interface.text,
     fontSize: 16,
   },
   palette: {
@@ -195,18 +195,18 @@ const styles = StyleSheet.create({
     height: 28,
     borderRadius: 14,
     borderWidth: 2,
-    borderColor: Colors.box.border,
+    borderColor: Colors.mintyMemories.box.border,
   },
   swatchSelected: {
     borderWidth: 3,
-    borderColor: Colors.heading,
+    borderColor: Colors.mintyMemories.heading,
   },
   noneButton: {
     paddingHorizontal: 10,
     paddingVertical: 4,
   },
   noneText: {
-    color: Colors.interface.text,
+    color: Colors.mintyMemories.interface.text,
   },
   error: {
     color: "#9B2C2C",
@@ -220,10 +220,10 @@ const styles = StyleSheet.create({
     paddingHorizontal: 14,
     paddingVertical: 10,
     borderRadius: 6,
-    backgroundColor: Colors.button.primary.color,
+    backgroundColor: Colors.mintyMemories.button.primary.color,
   },
   doneText: {
-    color: Colors.button.primary.label,
+    color: Colors.mintyMemories.button.primary.label,
     fontWeight: "700",
   },
 });

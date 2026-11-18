@@ -14,7 +14,7 @@ export function ModalView({ style, ...rest }: ThemedProps) {
 
 const styles = StyleSheet.create({
     container: {
-        backgroundColor: Colors.modalBG,
+        backgroundColor: Colors.mintyMemories.modalBG,
         flex: 1,
         alignItems: 'center',
         justifyContent: 'center',

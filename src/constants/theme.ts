@@ -1,6 +1,6 @@
 import '@/global.css';
 
-const colorPalette = {
+const mintyMemoriesPalette = {
     lightLime: '#E6F0D0',
     midLightLime: '#DDF690',
     midLime: '#90C400',
@@ -15,43 +15,90 @@ const colorPalette = {
     darkRed: '#940404'
 };
 
+const testPalette = {
+    red: '#FF0000',
+    lightRed: '#ff8080'
+}
+
 export const Colors = {
-    background: colorPalette.lightLime,
-    box: {
-        background: colorPalette.white,
-        border: colorPalette.lightGray
-    },
-    interface: {
-        border: colorPalette.midDarkGray,
-        text: colorPalette.darkGray,
-        box: colorPalette.midLightGray
-    },
-    button: {
-        primary: {
-            color: colorPalette.midLime,
-            border: colorPalette.darkLime,
-            label: colorPalette.white
+    mintyMemories: {
+        background: mintyMemoriesPalette.lightLime,
+        box: {
+            background: mintyMemoriesPalette.white,
+            border: mintyMemoriesPalette.lightGray
         },
-        secondary: {
-            color: colorPalette.lightLime,
-            border: colorPalette.midLime,
-            label: colorPalette.midLime
+        interface: {
+            border: mintyMemoriesPalette.midDarkGray,
+            text: mintyMemoriesPalette.darkGray,
+            box: mintyMemoriesPalette.midLightGray
         },
-        danger: {
-            color: colorPalette.midRed,
-            border: colorPalette.darkRed,
-            label: colorPalette.white
-        }
+        button: {
+            primary: {
+                color: mintyMemoriesPalette.midLime,
+                border: mintyMemoriesPalette.darkLime,
+                label: mintyMemoriesPalette.white
+            },
+            secondary: {
+                color: mintyMemoriesPalette.lightLime,
+                border: mintyMemoriesPalette.midLime,
+                label: mintyMemoriesPalette.midLime
+            },
+            danger: {
+                color: mintyMemoriesPalette.midRed,
+                border: mintyMemoriesPalette.darkRed,
+                label: mintyMemoriesPalette.white
+            }
+        },
+        icon: {
+            white: mintyMemoriesPalette.white,
+            darkLime: mintyMemoriesPalette.darkLime
+        },
+        label: mintyMemoriesPalette.darkLime,
+        heading: mintyMemoriesPalette.darkLime,
+        timeLine: mintyMemoriesPalette.midLime,
+        timeCircle: mintyMemoriesPalette.midLightLime,
+        error: mintyMemoriesPalette.darkGray,
+        textLink: mintyMemoriesPalette.darkLime,
+        modalBG: mintyMemoriesPalette.veryDarkLimeTranslucent
     },
-    icon: {
-        white: colorPalette.white,
-        darkLime: colorPalette.darkLime
-    },
-    label: colorPalette.darkLime,
-    heading: colorPalette.darkLime,
-    timeLine: colorPalette.midLime,
-    timeCircle: colorPalette.midLightLime,
-    error: colorPalette.darkGray,
-    textLink: colorPalette.darkLime,
-    modalBG: colorPalette.veryDarkLimeTranslucent
+    testPalette: {
+        background: mintyMemoriesPalette.lightLime,
+        box: {
+            background: testPalette.red,
+            border: testPalette.lightRed
+        },
+        interface: {
+            border: mintyMemoriesPalette.midDarkGray,
+            text: mintyMemoriesPalette.darkGray,
+            box: mintyMemoriesPalette.midLightGray
+        },
+        button: {
+            primary: {
+                color: mintyMemoriesPalette.midLime,
+                border: mintyMemoriesPalette.darkLime,
+                label: mintyMemoriesPalette.white
+            },
+            secondary: {
+                color: mintyMemoriesPalette.lightLime,
+                border: mintyMemoriesPalette.midLime,
+                label: mintyMemoriesPalette.midLime
+            },
+            danger: {
+                color: mintyMemoriesPalette.midRed,
+                border: mintyMemoriesPalette.darkRed,
+                label: mintyMemoriesPalette.white
+            }
+        },
+        icon: {
+            white: mintyMemoriesPalette.white,
+            darkLime: mintyMemoriesPalette.darkLime
+        },
+        label: mintyMemoriesPalette.darkLime,
+        heading: mintyMemoriesPalette.darkLime,
+        timeLine: mintyMemoriesPalette.midLime,
+        timeCircle: mintyMemoriesPalette.midLightLime,
+        error: mintyMemoriesPalette.darkGray,
+        textLink: mintyMemoriesPalette.darkLime,
+        modalBG: mintyMemoriesPalette.veryDarkLimeTranslucent
+    }
 } as const;

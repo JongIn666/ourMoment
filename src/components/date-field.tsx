@@ -62,16 +62,16 @@ const styles = StyleSheet.create({
     paddingHorizontal: 14,
     paddingVertical: 8,
     borderWidth: 1,
-    borderColor: Colors.interface.border,
-    backgroundColor: Colors.box.background,
+    borderColor: Colors.mintyMemories.interface.border,
+    backgroundColor: Colors.mintyMemories.box.background,
     alignSelf: 'stretch'
   },
   label: {
-    color: Colors.interface.text,
+    color: Colors.mintyMemories.interface.text,
     fontSize: 12,
   },
   value: {
-    color: Colors.heading,
+    color: Colors.mintyMemories.heading,
     fontSize: 17,
     fontWeight: '600',
   },
@@ -84,7 +84,7 @@ const styles = StyleSheet.create({
     paddingVertical: 8,
   },
   doneText: {
-    color: Colors.textLink,
+    color: Colors.mintyMemories.textLink,
     fontSize: 16,
     fontWeight: '700',
   },
