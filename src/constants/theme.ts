@@ -1,5 +1,7 @@
 import '@/global.css';
 
+/* Color palettes */
+
 const mintyMemoriesPalette = {
     lightLime: '#E6F0D0',
     midLightLime: '#DDF690',
@@ -26,7 +28,26 @@ const testPalette = {
     lightBlue: '#b3b3ff'
 }
 
+const strikingSunsetPalette = {
+    white: '#fff',
+    black: '#000',
+    midOrange: '#FFC15E',
+    orangeRed: '#FF253B',
+    darkRed: '#800004',
+    midLightPink: '#FFD3EE',
+    lightGold: '#FFFAE8',
+    midGold: '#C3A56D',
+    darkGold: '#9D7100',
+    darkGold2: '#7B6304',
+    darkBlueTranslucent: 'rgba(5, 0, 62, 0.5)',
+    veryDarkIndigo: '#13111e',
+    midDarkIndigo: '#4b3bb1',
+}
+
+/* Color themes themselves */
+
 export const Colors = {
+    /* Minty Memories */
     mintyMemories: {
         text: {
             normal: mintyMemoriesPalette.black,
@@ -76,6 +97,7 @@ export const Colors = {
         mediaTile: mintyMemoriesPalette.veryDarkGray,
         mediaBG: mintyMemoriesPalette.black
     },
+    /* Test palette */
     testPalette: {
         text: {
             normal: mintyMemoriesPalette.black,
@@ -124,5 +146,55 @@ export const Colors = {
         modalBG: mintyMemoriesPalette.veryDarkLimeTranslucent,
         mediaTile: mintyMemoriesPalette.veryDarkGray,
         mediaBG: mintyMemoriesPalette.black
-    }
+    },
+    /* Striking Sunset */
+    strikingSunset: {
+        text: {
+            normal: strikingSunsetPalette.black,
+            darkBG: strikingSunsetPalette.white
+        },
+        background: strikingSunsetPalette.midOrange,
+        box: {
+            background: strikingSunsetPalette.lightGold,
+            border: strikingSunsetPalette.midGold
+        },
+        interface: {
+            border: strikingSunsetPalette.darkGold,
+            text: strikingSunsetPalette.darkGold2,
+            box: strikingSunsetPalette.midGold
+        },
+        button: {
+            primary: {
+                color: strikingSunsetPalette.orangeRed,
+                border: strikingSunsetPalette.darkRed,
+                label: strikingSunsetPalette.white
+            },
+            secondary: {
+                color: strikingSunsetPalette.midOrange,
+                border: strikingSunsetPalette.orangeRed,
+                label: strikingSunsetPalette.orangeRed
+            },
+            danger: {
+                color: strikingSunsetPalette.veryDarkIndigo,
+                border: strikingSunsetPalette.midDarkIndigo,
+                label: strikingSunsetPalette.white
+            }
+        },
+        icon: {
+            white: strikingSunsetPalette.white,
+            darkLime: strikingSunsetPalette.darkRed
+        },
+        label: strikingSunsetPalette.darkRed,
+        heading: strikingSunsetPalette.darkRed,
+        timeLine: strikingSunsetPalette.orangeRed,
+        timeCircle: strikingSunsetPalette.midLightPink,
+        error: {
+            normal: strikingSunsetPalette.darkGold2,
+            urgent: strikingSunsetPalette.darkRed
+        },
+        textLink: strikingSunsetPalette.darkRed,
+        modalBG: strikingSunsetPalette.darkBlueTranslucent,
+        mediaTile: mintyMemoriesPalette.veryDarkGray,
+        mediaBG: strikingSunsetPalette.black
+    },
 } as const;
