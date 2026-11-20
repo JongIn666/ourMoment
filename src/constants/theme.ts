@@ -44,6 +44,22 @@ const strikingSunsetPalette = {
     midDarkIndigo: '#4b3bb1',
 }
 
+const sonicSpeedPalette = {
+    white: '#fff',
+    black: '#000',
+    blue: '#0047AB',
+    blueGray: '#7681D0',
+    bitDarkBlueGray: '#646A94',
+    red: '#E60000',
+    darkRed: '#8f0000',
+    paleOrangeRed: '#FFDACE',
+    gold: '#FDCF00',
+    goldBrown: '#9F6500',
+    veryDarkBlueTranslucent: 'rgba(2, 0, 40, 0.5)',
+    veryDarkRed: '#511010',
+    midDarkRed: '#851515'
+}
+
 /* Color themes themselves */
 
 export const Colors = {
@@ -194,6 +210,56 @@ export const Colors = {
         },
         textLink: strikingSunsetPalette.darkRed,
         modalBG: strikingSunsetPalette.darkBlueTranslucent,
+        mediaTile: mintyMemoriesPalette.veryDarkGray,
+        mediaBG: strikingSunsetPalette.black
+    },
+    /* Sonic Speed */
+    sonicSpeed: {
+        text: {
+            normal: sonicSpeedPalette.black,
+            darkBG: sonicSpeedPalette.white
+        },
+        background: sonicSpeedPalette.blue,
+        box: {
+            background: sonicSpeedPalette.white,
+            border: sonicSpeedPalette.blueGray
+        },
+        interface: {
+            border: sonicSpeedPalette.blueGray,
+            text: sonicSpeedPalette.bitDarkBlueGray,
+            box: sonicSpeedPalette.gold
+        },
+        button: {
+            primary: {
+                color: sonicSpeedPalette.red,
+                border: sonicSpeedPalette.darkRed,
+                label: strikingSunsetPalette.white
+            },
+            secondary: {
+                color: sonicSpeedPalette.blue,
+                border: sonicSpeedPalette.red,
+                label: sonicSpeedPalette.red,
+            },
+            danger: {
+                color: sonicSpeedPalette.veryDarkRed,
+                border: sonicSpeedPalette.midDarkRed,
+                label: sonicSpeedPalette.white
+            }
+        },
+        icon: {
+            white: sonicSpeedPalette.white,
+            darkLime: sonicSpeedPalette.gold
+        },
+        label: sonicSpeedPalette.gold,
+        heading: sonicSpeedPalette.red,
+        timeLine: sonicSpeedPalette.red,
+        timeCircle: sonicSpeedPalette.paleOrangeRed,
+        error: {
+            normal: sonicSpeedPalette.bitDarkBlueGray,
+            urgent: sonicSpeedPalette.veryDarkRed
+        },
+        textLink: sonicSpeedPalette.red,
+        modalBG: sonicSpeedPalette.veryDarkBlueTranslucent,
         mediaTile: mintyMemoriesPalette.veryDarkGray,
         mediaBG: strikingSunsetPalette.black
     },
