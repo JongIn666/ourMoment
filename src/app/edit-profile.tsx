@@ -20,8 +20,8 @@ import { LoginButton } from '@/components/login-button';
 import { SafeAreaViewThemed } from '@/components/safe-area-themed';
 import { TextInputThemed } from '@/components/text-input-themed';
 import { WhiteBox } from '@/components/white-box';
-import { useTheme } from '@/hooks/use-theme';
 import { useAuth } from '@/context/auth';
+import { useTheme } from '@/hooks/use-theme';
 import * as authApi from '@/lib/auth-api';
 
 export default function EditProfile() {
@@ -245,7 +245,7 @@ export default function EditProfile() {
         transparent
         visible={errorPopup !== null}
       >
-        <View style={styles.modalBackdrop}>
+        <View style={[styles.modalBackdrop, { backgroundColor: Colors.modalBG }]}>
           <View accessibilityViewIsModal style={[styles.errorDialog, { backgroundColor: Colors.box.background, borderColor: Colors.box.border }]}>
             <Text accessibilityRole="header" style={[styles.errorTitle, { color: Colors.heading }]}>
               {errorPopup?.title}
@@ -395,7 +395,6 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
     alignItems: 'center',
     padding: 24,
-    backgroundColor: 'rgba(0, 0, 0, 0.45)',
   },
   errorDialog: {
     alignSelf: 'stretch',

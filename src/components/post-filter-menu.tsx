@@ -5,7 +5,7 @@ import { useTheme } from '@/hooks/use-theme';
 import { emptyFilters, type PostFilters } from "@/lib/post-filters";
 
 import DateTimePicker, {
-    type DateTimePickerEvent,
+  type DateTimePickerEvent,
 } from "@react-native-community/datetimepicker";
 import { useState } from "react";
 import { Platform } from "react-native";
@@ -82,7 +82,7 @@ export function PostFilterMenu({
       visible={visible}
       onRequestClose={onClose}
     >
-      <View style={styles.overlay}>
+      <View style={[styles.overlay, { backgroundColor: Colors.modalBG }]}>
         <View style={[styles.dialog, { backgroundColor: Colors.box.background }]}>
           <Text style={[styles.title, { color: Colors.heading }]}>Filter Posts</Text>
 
@@ -236,7 +236,6 @@ const styles = StyleSheet.create({
     justifyContent: "center",
     alignItems: "center",
     padding: 24,
-    backgroundColor: "rgba(0, 0, 0, 0.45)",
   },
   dialog: {
     width: "100%",

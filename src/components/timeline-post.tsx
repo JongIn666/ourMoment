@@ -253,7 +253,7 @@ export function TimelinePost({
           if (!isDeleting) setShowDeleteConfirmation(false);
         }}
       >
-        <View style={styles.confirmationOverlay}>
+        <View style={[styles.confirmationOverlay, { backgroundColor: Colors.modalBG }]}>
           <View accessibilityRole="alert" style={[styles.confirmationDialog, { backgroundColor: Colors.box.background }]}>
             <Text style={[styles.confirmationTitle, { color: Colors.heading }]}>Delete this post?</Text>
             <Text style={[styles.confirmationMessage, { color: Colors.interface.text }]}>
@@ -385,7 +385,6 @@ const styles = StyleSheet.create({
     justifyContent: "center",
     alignItems: "center",
     padding: 24,
-    backgroundColor: "rgba(0, 0, 0, 0.45)",
   },
   confirmationDialog: {
     width: "100%",

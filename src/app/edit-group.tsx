@@ -328,7 +328,7 @@ export default function EditGroup() {
         transparent
         visible={errorPopup !== null}
       >
-        <View style={styles.modalBackdrop}>
+        <View style={[styles.modalBackdrop, { backgroundColor: Colors.modalBG }]}>
           <View accessibilityViewIsModal style={[styles.errorDialog, { backgroundColor: Colors.box.background, borderColor: Colors.box.border }]}>
             <Text accessibilityRole="header" style={[styles.errorTitle, { color: Colors.heading }]}>{errorPopup?.title}</Text>
             <Text style={[styles.errorMessage, { color: Colors.interface.text }]}>{errorPopup?.message}</Text>
@@ -347,7 +347,7 @@ export default function EditGroup() {
         transparent
         visible={showDeleteConfirmation}
       >
-        <View style={styles.modalBackdrop}>
+        <View style={[styles.modalBackdrop, { backgroundColor: Colors.modalBG }]}>
           <View accessibilityViewIsModal style={[styles.errorDialog, { backgroundColor: Colors.box.background, borderColor: Colors.box.border }]}>
             <Text accessibilityRole="header" style={[styles.errorTitle, { color: Colors.heading }]}>Delete this group?</Text>
             <Text style={[styles.errorMessage, { color: Colors.interface.text }]}>
@@ -385,7 +385,7 @@ export default function EditGroup() {
         transparent
         visible={showLeaveConfirmation}
       >
-        <View style={styles.modalBackdrop}>
+        <View style={[styles.modalBackdrop, { backgroundColor: Colors.modalBG }]}>
           <View accessibilityViewIsModal style={[styles.errorDialog, { backgroundColor: Colors.box.background, borderColor: Colors.box.border }]}>
             <Text accessibilityRole="header" style={[styles.errorTitle, { color: Colors.heading }]}>Leave this group?</Text>
             <Text style={[styles.errorMessage, { color: Colors.interface.text }]}>
@@ -537,7 +537,6 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
     alignItems: 'center',
     padding: 24,
-    backgroundColor: 'rgba(0, 0, 0, 0.45)',
   },
   errorDialog: {
     alignSelf: 'stretch',

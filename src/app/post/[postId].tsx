@@ -226,7 +226,7 @@ export default function PostDetail() {
               accessibilityRole="button"
               accessibilityLabel="Close media viewer"
               onPress={() => setActiveMedia(null)}
-              style={styles.viewerClose}
+              style={[styles.viewerClose, { backgroundColor: Colors.modalBG }]}
             >
               <Text style={[styles.viewerCloseText, {color: Colors.text.darkBG}]}>×</Text>
             </Pressable>
@@ -342,7 +342,6 @@ const styles = StyleSheet.create({
     borderRadius: 22,
     alignItems: "center",
     justifyContent: "center",
-    backgroundColor: "rgba(0,0,0,0.65)",
   },
   viewerCloseText: {
     fontSize: 34,
