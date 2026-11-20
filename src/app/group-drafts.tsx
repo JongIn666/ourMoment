@@ -113,7 +113,7 @@ export default function GroupDrafts() {
                     }}
                     style={styles.actionButton}
                   >
-                    <Text style={[styles.deleteText, {color: Colors.button.danger.label}]}>Delete</Text>
+                    <Text style={[styles.deleteText, {color: Colors.button.danger.color}]}>Delete</Text>
                   </Pressable>
                 </View>
               </View>
@@ -146,7 +146,7 @@ export default function GroupDrafts() {
                   onPress={deleteDraft}
                   style={[styles.confirmDeleteButton, {backgroundColor: Colors.button.danger.color}]}
                 >
-                  <Text style={[styles.confirmDeleteText, {color: Colors.button.danger.label}]}>{isDeleting ? 'Deleting…' : 'Delete'}</Text>
+                  <Text style={[styles.confirmDeleteText, {color: Colors.button.danger.color}]}>{isDeleting ? 'Deleting…' : 'Delete'}</Text>
                 </Pressable>
               </View>
             </View>

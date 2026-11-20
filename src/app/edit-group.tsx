@@ -303,7 +303,7 @@ export default function EditGroup() {
                 onPress={() => setShowDeleteConfirmation(true)}
                 style={[styles.deleteButton, { borderColor: Colors.button.danger.color }]}
               >
-                <Text style={[styles.deleteButtonText, { color: Colors.button.danger.label }]}>
+                <Text style={[styles.deleteButtonText, { color: Colors.button.danger.color }]}>
                   {isDeleting ? 'Deleting…' : 'Delete group'}
                 </Text>
               </Pressable>
@@ -313,7 +313,7 @@ export default function EditGroup() {
                 onPress={() => setShowLeaveConfirmation(true)}
                 style={[styles.leaveButton, {borderColor: Colors.button.danger.color}]}
               >
-                <Text style={[styles.deleteButtonText, { color: Colors.button.danger.label }]}>
+                <Text style={[styles.deleteButtonText, { color: Colors.button.danger.color }]}>
                   {isLeaving ? 'Leaving…' : 'Leave group'}
                 </Text>
               </Pressable>
@@ -368,7 +368,7 @@ export default function EditGroup() {
                 onPress={handleDelete}
                 style={[styles.confirmDeleteButton, {backgroundColor: Colors.button.danger.color}]}
               >
-                <Text style={[styles.confirmDeleteButtonText, {color: Colors.button.danger.label}]}>
+                <Text style={[styles.confirmDeleteButtonText, {color: Colors.button.danger.color ]}>
                   {isDeleting ? 'Deleting…' : 'Delete'}
                 </Text>
               </Pressable>
@@ -406,7 +406,7 @@ export default function EditGroup() {
                 onPress={handleLeave}
                 style={[styles.confirmDeleteButton, {backgroundColor: Colors.button.danger.color}]}
               >
-                <Text style={[styles.confirmDeleteButtonText, {color: Colors.button.danger.label}]}>
+                <Text style={[styles.confirmDeleteButtonText, {color: Colors.button.danger.color}]}>
                   {isLeaving ? 'Leaving…' : 'Leave group'}
                 </Text>
               </Pressable>

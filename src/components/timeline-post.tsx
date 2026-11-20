@@ -295,7 +295,7 @@ export function TimelinePost({
                 }}
                 style={[styles.confirmDeleteButton, {backgroundColor: Colors.button.danger.color}]}
               >
-                <Text style={[styles.confirmDeleteButtonText, {color: Colors.button.danger.label}]}>
+                <Text style={[styles.confirmDeleteButtonText, {color: Colors.button.danger.color}]}>
                   {isDeleting ? "Deleting…" : "Delete"}
                 </Text>
               </Pressable>
