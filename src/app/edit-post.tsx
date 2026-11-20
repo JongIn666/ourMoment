@@ -19,9 +19,9 @@ import { SafeAreaViewThemed } from "@/components/safe-area-themed";
 import { TagPicker } from "@/components/tag-picker";
 import { TextInputThemed } from "@/components/text-input-themed";
 import { WeatherMenu } from "@/components/weather-menu";
-import { useTheme } from '@/hooks/use-theme';
 import { useAuth } from "@/context/auth";
 import { usePostMedia } from "@/hooks/use-post-media";
+import { useTheme } from '@/hooks/use-theme';
 import * as authApi from "@/lib/auth-api";
 import { parsePostLink } from "@/lib/post-link";
 
@@ -183,7 +183,7 @@ export default function EditPost() {
             />
             {!post && !error && <ActivityIndicator color={Colors.heading} />}
             {mediaError && (
-              <Text accessibilityRole="alert" style={styles.error}>
+              <Text accessibilityRole="alert" style={[styles.error, {color: Colors.error.urgent}]}>
                 {mediaError}
               </Text>
             )}
@@ -260,7 +260,7 @@ export default function EditPost() {
             </View>
 
             {error && (
-              <Text accessibilityRole="alert" style={styles.error}>
+              <Text accessibilityRole="alert" style={[styles.error, {color: Colors.error.urgent}]}>
                 {error}
               </Text>
             )}
@@ -329,7 +329,6 @@ const styles = StyleSheet.create({
     gap: 8,
   },
   error: {
-    color: "#9B2C2C",
     fontSize: 14,
   },
   actions: {

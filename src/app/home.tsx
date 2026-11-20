@@ -95,17 +95,17 @@ export default function Home() {
                             {isLoadingGroups && groups.length === 0 ? (
                                 <View style={styles.stateMessage}>
                                     <ActivityIndicator color={Colors.heading} />
-                                    <Text style={[styles.stateText, { color: Colors.error }]}>Loading your groups…</Text>
+                                    <Text style={[styles.stateText, { color: Colors.error.normal }]}>Loading your groups…</Text>
                                 </View>
                             ) : groupsError ? (
                                 <View style={styles.stateMessage}>
-                                    <Text style={[styles.stateText, { color: Colors.error }]}>{groupsError}</Text>
+                                    <Text style={[styles.stateText, { color: Colors.error.normal }]}>{groupsError}</Text>
                                     <Pressable onPress={loadHome}>
                                         <Text style={[styles.retryText, { color: Colors.textLink }]}>Try again</Text>
                                     </Pressable>
                                 </View>
                             ) : groups.length === 0 ? (
-                                <Text style={[styles.stateText, { color: Colors.error }]}>No groups yet. Create one to get started.</Text>
+                                <Text style={[styles.stateText, { color: Colors.error.normal }]}>No groups yet. Create one to get started.</Text>
                             ) : groups.map((group) => (
                                 <HomeEntry
                                     key={group.id}

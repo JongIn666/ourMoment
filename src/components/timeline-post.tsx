@@ -6,16 +6,16 @@ import type { Media, Tag } from "@/lib/auth-api";
 import { getWeatherOption } from "@/lib/weather";
 import { useState } from "react";
 import {
-    Alert,
-    Image,
-    Linking,
-    Modal,
-    Pressable,
-    StyleSheet,
-    Text,
-    View,
-    type ImageSourcePropType,
-    type ViewProps,
+  Alert,
+  Image,
+  Linking,
+  Modal,
+  Pressable,
+  StyleSheet,
+  Text,
+  View,
+  type ImageSourcePropType,
+  type ViewProps,
 } from "react-native";
 import { EmojiCount } from "./emoji";
 import { ReactButton } from "./react-button";
@@ -168,7 +168,7 @@ export function TimelinePost({
                 }}
                 style={styles.deleteButton}
               >
-                <Text style={styles.deleteButtonText}>Delete</Text>
+                <Text style={[styles.deleteButtonText, {color: Colors.error.urgent}]}>Delete</Text>
               </Pressable>
             )}
           </View>
@@ -240,7 +240,7 @@ export function TimelinePost({
           />
         </View>
         {reactionError && (
-          <Text accessibilityRole="alert" style={styles.deleteError}>
+          <Text accessibilityRole="alert" style={[styles.deleteError, {color: Colors.error.urgent}]}>
             {reactionError}
           </Text>
         )}
@@ -260,7 +260,7 @@ export function TimelinePost({
               This post will be permanently deleted.
             </Text>
             {deleteError && (
-              <Text accessibilityRole="alert" style={styles.deleteError}>
+              <Text accessibilityRole="alert" style={[styles.deleteError, {color: Colors.error.urgent}]}>
                 {deleteError}
               </Text>
             )}
@@ -293,9 +293,9 @@ export function TimelinePost({
                     setIsDeleting(false);
                   }
                 }}
-                style={styles.confirmDeleteButton}
+                style={[styles.confirmDeleteButton, {backgroundColor: Colors.button.danger.color}]}
               >
-                <Text style={styles.confirmDeleteButtonText}>
+                <Text style={[styles.confirmDeleteButtonText, {color: Colors.button.danger.label}]}>
                   {isDeleting ? "Deleting…" : "Delete"}
                 </Text>
               </Pressable>
@@ -377,7 +377,6 @@ const styles = StyleSheet.create({
     paddingVertical: 5,
   },
   deleteButtonText: {
-    color: "#9B2C2C",
     fontSize: 13,
     fontWeight: "700",
   },
@@ -401,7 +400,6 @@ const styles = StyleSheet.create({
   confirmationMessage: {fontSize: 15,
   },
   deleteError: {
-    color: "#9B2C2C",
     fontSize: 14,
   },
   confirmationActions: {
@@ -419,11 +417,9 @@ const styles = StyleSheet.create({
   confirmDeleteButton: {
     paddingHorizontal: 14,
     paddingVertical: 10,
-    borderRadius: 6,
-    backgroundColor: "#9B2C2C",
+    borderRadius: 6
   },
   confirmDeleteButtonText: {
-    color: "#FFFFFF",
     fontWeight: "700",
   },
   postText: {

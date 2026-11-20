@@ -17,8 +17,8 @@ import { BackButtonView } from '@/components/back-button-view';
 import { LoginButton } from '@/components/login-button';
 import { SafeAreaViewThemed } from '@/components/safe-area-themed';
 import { TextInputThemed } from '@/components/text-input-themed';
-import { useTheme } from '@/hooks/use-theme';
 import { useAuth } from '@/context/auth';
+import { useTheme } from '@/hooks/use-theme';
 import * as authApi from '@/lib/auth-api';
 
 export default function EditGroup() {
@@ -301,9 +301,9 @@ export default function EditGroup() {
                 accessibilityRole="button"
                 disabled={isSaving || isDeleting || isLeaving}
                 onPress={() => setShowDeleteConfirmation(true)}
-                style={styles.deleteButton}
+                style={[styles.deleteButton, { borderColor: Colors.button.danger.color }]}
               >
-                <Text style={styles.deleteButtonText}>
+                <Text style={[styles.deleteButtonText, { color: Colors.button.danger.label }]}>
                   {isDeleting ? 'Deleting…' : 'Delete group'}
                 </Text>
               </Pressable>
@@ -311,9 +311,9 @@ export default function EditGroup() {
                 accessibilityRole="button"
                 disabled={isSaving || isDeleting || isLeaving}
                 onPress={() => setShowLeaveConfirmation(true)}
-                style={styles.leaveButton}
+                style={[styles.leaveButton, {borderColor: Colors.button.danger.color}]}
               >
-                <Text style={styles.deleteButtonText}>
+                <Text style={[styles.deleteButtonText, { color: Colors.button.danger.label }]}>
                   {isLeaving ? 'Leaving…' : 'Leave group'}
                 </Text>
               </Pressable>
@@ -366,9 +366,9 @@ export default function EditGroup() {
                 accessibilityRole="button"
                 disabled={isDeleting}
                 onPress={handleDelete}
-                style={styles.confirmDeleteButton}
+                style={[styles.confirmDeleteButton, {backgroundColor: Colors.button.danger.color}]}
               >
-                <Text style={styles.confirmDeleteButtonText}>
+                <Text style={[styles.confirmDeleteButtonText, {color: Colors.button.danger.label}]}>
                   {isDeleting ? 'Deleting…' : 'Delete'}
                 </Text>
               </Pressable>
@@ -404,9 +404,9 @@ export default function EditGroup() {
                 accessibilityRole="button"
                 disabled={isLeaving}
                 onPress={handleLeave}
-                style={styles.confirmDeleteButton}
+                style={[styles.confirmDeleteButton, {backgroundColor: Colors.button.danger.color}]}
               >
-                <Text style={styles.confirmDeleteButtonText}>
+                <Text style={[styles.confirmDeleteButtonText, {color: Colors.button.danger.label}]}>
                   {isLeaving ? 'Leaving…' : 'Leave group'}
                 </Text>
               </Pressable>
@@ -514,13 +514,11 @@ const styles = StyleSheet.create({
     minWidth: 180,
     justifyContent: 'center',
     alignItems: 'center',
-    borderColor: '#A12E2E',
     borderWidth: 1,
     paddingHorizontal: 18,
     paddingVertical: 10,
   },
   deleteButtonText: {
-    color: '#A12E2E',
     fontSize: 16,
     fontWeight: '700',
   },
@@ -529,7 +527,6 @@ const styles = StyleSheet.create({
     minWidth: 180,
     justifyContent: 'center',
     alignItems: 'center',
-    borderColor: '#A12E2E',
     borderWidth: 1,
     paddingHorizontal: 18,
     paddingVertical: 10,
@@ -579,11 +576,9 @@ const styles = StyleSheet.create({
   confirmDeleteButton: {
     minHeight: 44,
     justifyContent: 'center',
-    backgroundColor: '#A12E2E',
     paddingHorizontal: 16,
   },
   confirmDeleteButtonText: {
-    color: '#FFFFFF',
     fontSize: 16,
     fontWeight: '700',
   },

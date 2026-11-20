@@ -1,7 +1,7 @@
 import { BackButtonView } from '@/components/back-button-view';
 import { SafeAreaViewThemed } from '@/components/safe-area-themed';
-import { useTheme } from '@/hooks/use-theme';
 import { useAuth } from '@/context/auth';
+import { useTheme } from '@/hooks/use-theme';
 import * as authApi from '@/lib/auth-api';
 import { useFocusEffect, useLocalSearchParams, useRouter } from 'expo-router';
 import { useCallback, useState } from 'react';
@@ -113,7 +113,7 @@ export default function GroupDrafts() {
                     }}
                     style={styles.actionButton}
                   >
-                    <Text style={styles.deleteText}>Delete</Text>
+                    <Text style={[styles.deleteText, {color: Colors.button.danger.label}]}>Delete</Text>
                   </Pressable>
                 </View>
               </View>
@@ -130,7 +130,7 @@ export default function GroupDrafts() {
             <View accessibilityRole="alert" style={[styles.confirmationDialog, { backgroundColor: Colors.box.background }]}>
               <Text style={[styles.confirmationTitle, { color: Colors.heading }]}>Delete this draft?</Text>
               <Text style={[styles.message, { color: Colors.interface.text }]}>This draft will be permanently deleted.</Text>
-              {deleteError && <Text accessibilityRole="alert" style={styles.deleteError}>{deleteError}</Text>}
+              {deleteError && <Text accessibilityRole="alert" style={[styles.deleteError, { color: Colors.error.urgent }]}>{deleteError}</Text>}
               <View style={styles.confirmationActions}>
                 <Pressable
                   accessibilityRole="button"
@@ -144,9 +144,9 @@ export default function GroupDrafts() {
                   accessibilityRole="button"
                   disabled={isDeleting}
                   onPress={deleteDraft}
-                  style={styles.confirmDeleteButton}
+                  style={[styles.confirmDeleteButton, {backgroundColor: Colors.button.danger.color}]}
                 >
-                  <Text style={styles.confirmDeleteText}>{isDeleting ? 'Deleting…' : 'Delete'}</Text>
+                  <Text style={[styles.confirmDeleteText, {color: Colors.button.danger.label}]}>{isDeleting ? 'Deleting…' : 'Delete'}</Text>
                 </Pressable>
               </View>
             </View>
@@ -193,7 +193,6 @@ const styles = StyleSheet.create({
     paddingVertical: 5,
   },
   deleteText: {
-    color: '#9B2C2C',
     fontSize: 13,
     fontWeight: '700',
   },
@@ -226,15 +225,12 @@ const styles = StyleSheet.create({
   confirmDeleteButton: {
     paddingHorizontal: 14,
     paddingVertical: 10,
-    borderRadius: 6,
-    backgroundColor: '#9B2C2C',
+    borderRadius: 6
   },
   confirmDeleteText: {
-    color: '#FFFFFF',
     fontWeight: '700',
   },
   deleteError: {
-    color: '#9B2C2C',
     fontSize: 14,
   },
   draftContent: {fontSize: 16,

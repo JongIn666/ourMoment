@@ -1,12 +1,12 @@
 import { useTheme } from '@/hooks/use-theme';
 import {
-    Keyboard,
-    Pressable,
-    StyleSheet,
-    Text,
-    type PressableProps,
-    type StyleProp,
-    type TextStyle,
+  Keyboard,
+  Pressable,
+  StyleSheet,
+  Text,
+  type PressableProps,
+  type StyleProp,
+  type TextStyle,
 } from 'react-native';
 
 export type ButtonProps = PressableProps & {

@@ -63,7 +63,7 @@ export function NewTagMenu({ visible, onClose, onCreate }: NewTagMenuProps) {
             value={name}
           />
           {error && (
-            <Text accessibilityRole="alert" style={styles.error}>
+            <Text accessibilityRole="alert" style={[styles.error, {color: Colors.error.urgent}]}>
               {error}
             </Text>
           )}
@@ -112,7 +112,6 @@ const styles = StyleSheet.create({
     fontWeight: "700",
   },
   error: {
-    color: "#9B2C2C",
     fontSize: 14,
   },
   actions: {

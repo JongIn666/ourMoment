@@ -1,12 +1,12 @@
 import { useState } from "react";
 import {
-    KeyboardAvoidingView,
-    Modal,
-    Platform,
-    ScrollView,
-    StyleSheet,
-    Text,
-    View,
+  KeyboardAvoidingView,
+  Modal,
+  Platform,
+  ScrollView,
+  StyleSheet,
+  Text,
+  View,
 } from "react-native";
 
 import { DateTimeFields } from "@/components/date-time-fields";
@@ -18,9 +18,9 @@ import { TagPicker } from "@/components/tag-picker";
 import { TextInputThemed } from "@/components/text-input-themed";
 import { WeatherMenu } from "@/components/weather-menu";
 import { WhiteBox } from "@/components/white-box";
-import { useTheme } from '@/hooks/use-theme';
 import { useAuth } from "@/context/auth";
 import { usePostMedia } from "@/hooks/use-post-media";
+import { useTheme } from '@/hooks/use-theme';
 import * as authApi from "@/lib/auth-api";
 import { parsePostLink } from "@/lib/post-link";
 
@@ -122,7 +122,7 @@ export function CreatePostModal({
                 labelStyle={styles.smallButtonText}
               />
               {mediaError && (
-                <Text accessibilityRole="alert" style={styles.error}>
+                <Text accessibilityRole="alert" style={[styles.error, {color: Colors.error.urgent}]}>
                   {mediaError}
                 </Text>
               )}
@@ -279,7 +279,6 @@ const styles = StyleSheet.create({
     fontSize: 18,
   },
   error: {
-    color: "#9B2C2C",
     fontSize: 14,
   },
   tagSection: {

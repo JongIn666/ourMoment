@@ -1,7 +1,7 @@
 import { PostVideo } from "@/components/post-media";
 import { API_URL } from "@/constants/api";
-import { useTheme } from '@/hooks/use-theme';
 import { useAuth } from "@/context/auth";
+import { useTheme } from '@/hooks/use-theme';
 import type { UserPost } from "@/lib/auth-api";
 import { Image, Pressable, StyleSheet, Text, View } from "react-native";
 
@@ -52,7 +52,7 @@ export function MonthlyMedia({ posts, onPostPress }: {
               };
 
               return media.type === "video" ? (
-                <View key={media.id} style={styles.tile}>
+                <View key={media.id} style={[styles.tile, {backgroundColor: Colors.mediaTile}]}>
                   <PostVideo source={source} tapToFullscreen contentFit="cover" />
                 </View>
               ) : (
@@ -61,7 +61,7 @@ export function MonthlyMedia({ posts, onPostPress }: {
                   accessibilityRole="button"
                   accessibilityLabel="Open photo post"
                   onPress={() => onPostPress(post.id)}
-                  style={styles.tile}
+                  style={[styles.tile, {backgroundColor: Colors.mediaTile}]}
                 >
                   <Image source={source} style={styles.image} resizeMode="cover" />
                 </Pressable>
@@ -94,7 +94,6 @@ const styles = StyleSheet.create({
     width: "32%",
     aspectRatio: 1,
     overflow: "hidden",
-    backgroundColor: "#202020",
   },
   image: {
     width: "100%",

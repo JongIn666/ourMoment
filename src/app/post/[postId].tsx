@@ -2,23 +2,23 @@ import { BackButtonView } from "@/components/back-button-view";
 import { PostVideo } from "@/components/post-media";
 import { SafeAreaViewThemed } from "@/components/safe-area-themed";
 import { API_URL } from "@/constants/api";
-import { useTheme } from '@/hooks/use-theme';
 import { useAuth } from "@/context/auth";
+import { useTheme } from '@/hooks/use-theme';
 import * as authApi from "@/lib/auth-api";
 import { getWeatherOption } from "@/lib/weather";
 import { useFocusEffect, useLocalSearchParams } from "expo-router";
 import { useCallback, useState } from "react";
 import {
-    ActivityIndicator,
-    Image,
-    Linking,
-    Modal,
-    Pressable,
-    ScrollView,
-    StyleSheet,
-    Text,
-    View,
-    useWindowDimensions,
+  ActivityIndicator,
+  Image,
+  Linking,
+  Modal,
+  Pressable,
+  ScrollView,
+  StyleSheet,
+  Text,
+  View,
+  useWindowDimensions,
 } from "react-native";
 import { SafeAreaProvider } from "react-native-safe-area-context";
 
@@ -134,7 +134,7 @@ export default function PostDetail() {
             </View>
 
             {!!post.content && (
-              <Text style={styles.caption}>{post.content}</Text>
+              <Text style={[styles.caption, {color: Colors.text.normal}]}>{post.content}</Text>
             )}
 
             {(post.tags ?? []).length > 0 && (
@@ -156,7 +156,7 @@ export default function PostDetail() {
                       accessibilityRole="button"
                       accessibilityLabel="Enlarge photo"
                       onPress={() => setActiveMedia(media)}
-                      style={styles.mediaTile}
+                      style={[styles.mediaTile, {backgroundColor: Colors.mediaTile}]}
                     >
                       <Image
                         source={getMediaSource(media, token)}
@@ -165,7 +165,7 @@ export default function PostDetail() {
                       />
                     </Pressable>
                   ) : (
-                    <View key={media.id} style={styles.mediaTile}>
+                    <View key={media.id} style={[styles.mediaTile, {backgroundColor: Colors.mediaTile}]}>
                       <PostVideo
                         source={getMediaSource(media, token)}
                         tapToFullscreen
@@ -221,14 +221,14 @@ export default function PostDetail() {
           animationType="fade"
           onRequestClose={() => setActiveMedia(null)}
         >
-          <View style={styles.viewer}>
+          <View style={[styles.viewer, {backgroundColor: Colors.mediaBG}]}>
             <Pressable
               accessibilityRole="button"
               accessibilityLabel="Close media viewer"
               onPress={() => setActiveMedia(null)}
               style={styles.viewerClose}
             >
-              <Text style={styles.viewerCloseText}>×</Text>
+              <Text style={[styles.viewerCloseText, {color: Colors.text.darkBG}]}>×</Text>
             </Pressable>
             {activeMedia?.type === "image" && (
               <Image
@@ -297,7 +297,6 @@ const styles = StyleSheet.create({
   date: {fontSize: 13,
   },
   caption: {
-    color: "#000000",
     fontSize: 17,
     lineHeight: 25,
   },
@@ -310,8 +309,7 @@ const styles = StyleSheet.create({
     width: "48%",
     aspectRatio: 1,
     position: "relative",
-    overflow: "hidden",
-    backgroundColor: "#202020",
+    overflow: "hidden"
   },
   thumbnail: {
     width: "100%",
@@ -331,7 +329,6 @@ const styles = StyleSheet.create({
   },
   viewer: {
     flex: 1,
-    backgroundColor: "#000000",
     justifyContent: "center",
     alignItems: "center",
   },
@@ -348,7 +345,6 @@ const styles = StyleSheet.create({
     backgroundColor: "rgba(0,0,0,0.65)",
   },
   viewerCloseText: {
-    color: "#FFFFFF",
     fontSize: 34,
     lineHeight: 38,
   },

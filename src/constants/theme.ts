@@ -11,8 +11,10 @@ const mintyMemoriesPalette = {
     midLightGray: '#D9D9D9',
     midDarkGray: '#A1A1A1',
     darkGray: '#949494',
+    veryDarkGray: '#202020',
     midRed: '#e61919',
-    darkRed: '#940404'
+    darkRed: '#940404',
+    black: '#000'
 };
 
 const testPalette = {
@@ -26,6 +28,10 @@ const testPalette = {
 
 export const Colors = {
     mintyMemories: {
+        text: {
+            normal: mintyMemoriesPalette.black,
+            darkBG: mintyMemoriesPalette.white
+        },
         background: mintyMemoriesPalette.lightLime,
         box: {
             background: mintyMemoriesPalette.white,
@@ -61,11 +67,20 @@ export const Colors = {
         heading: mintyMemoriesPalette.darkLime,
         timeLine: mintyMemoriesPalette.midLime,
         timeCircle: mintyMemoriesPalette.midLightLime,
-        error: mintyMemoriesPalette.darkGray,
+        error: {
+            normal: mintyMemoriesPalette.darkGray,
+            urgent: mintyMemoriesPalette.darkRed
+        },
         textLink: mintyMemoriesPalette.darkLime,
-        modalBG: mintyMemoriesPalette.veryDarkLimeTranslucent
+        modalBG: mintyMemoriesPalette.veryDarkLimeTranslucent,
+        mediaTile: mintyMemoriesPalette.veryDarkGray,
+        mediaBG: mintyMemoriesPalette.black
     },
     testPalette: {
+        text: {
+            normal: mintyMemoriesPalette.black,
+            darkBG: mintyMemoriesPalette.white
+        },
         background: testPalette.lightBlue,
         box: {
             background: testPalette.red,
@@ -101,8 +116,13 @@ export const Colors = {
         heading: testPalette.blue,
         timeLine: testPalette.blue,
         timeCircle: testPalette.lightBlue,
-        error: mintyMemoriesPalette.darkGray,
+        error: {
+            normal: mintyMemoriesPalette.darkGray,
+            urgent: mintyMemoriesPalette.darkRed
+        },
         textLink: mintyMemoriesPalette.darkLime,
-        modalBG: mintyMemoriesPalette.veryDarkLimeTranslucent
+        modalBG: mintyMemoriesPalette.veryDarkLimeTranslucent,
+        mediaTile: mintyMemoriesPalette.veryDarkGray,
+        mediaBG: mintyMemoriesPalette.black
     }
 } as const;

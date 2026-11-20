@@ -1,11 +1,11 @@
 import { useState } from "react";
 import {
-    Modal,
-    Pressable,
-    ScrollView,
-    StyleSheet,
-    Text,
-    View,
+  Modal,
+  Pressable,
+  ScrollView,
+  StyleSheet,
+  Text,
+  View,
 } from "react-native";
 
 import { useTheme } from '@/hooks/use-theme';
@@ -122,7 +122,7 @@ export function TagColorMenu({
           )}
 
           {error && (
-            <Text accessibilityRole="alert" style={styles.error}>
+            <Text accessibilityRole="alert" style={[styles.error, {color: Colors.error.urgent}]}>
               {error}
             </Text>
           )}
@@ -199,7 +199,6 @@ const styles = StyleSheet.create({
   },
   noneText: {},
   error: {
-    color: "#9B2C2C",
     fontSize: 14,
   },
   actions: {
