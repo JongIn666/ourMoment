@@ -45,7 +45,13 @@
           "photosPermission": "Allow ourMoment to access your photos so you can set a profile picture."
         }
       ],
-      "expo-video"
+      "expo-video",
+      [
+        "expo-notifications",
+        {
+          "defaultChannel": "group-joins"
+        }
+      ]
     ],
     "experiments": {
       "typedRoutes": true,

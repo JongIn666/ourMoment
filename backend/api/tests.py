@@ -1,9 +1,13 @@
 import base64
+import json
+from importlib import import_module
 from pathlib import Path
 from tempfile import TemporaryDirectory
 from unittest.mock import Mock, patch
+from urllib.error import URLError
 
 from django.contrib.auth import get_user_model
+from django.apps import apps
 from django.core.files.storage import default_storage
 from django.core.files.uploadedfile import SimpleUploadedFile
 from django.db import transaction
@@ -11,7 +15,7 @@ from django.test import override_settings
 from django.utils.dateparse import parse_datetime
 from rest_framework.test import APIClient, APITestCase
 
-from .models import Group, GroupMember, Media, Post, Profile
+from .models import Group, GroupMember, Media, Post, Profile, PushToken
 from .storage import save_media_file
 
 User = get_user_model()
@@ -603,6 +607,278 @@ class GroupInviteTests(APITestCase):
         }, format='json')
         self.assertEqual(response.status_code, 200)
         self.assertEqual(response.data['inviteCode'], code)
+
+
+class GroupMemberRemovalTests(APITestCase):
+    @classmethod
+    def setUpTestData(cls):
+        cls.owner = User.objects.create_user(username='group-owner')
+        cls.member = User.objects.create_user(username='group-member')
+        cls.other = User.objects.create_user(username='other-member')
+        cls.outsider = User.objects.create_user(username='outsider')
+        cls.group = Group.objects.create(name='Our group', owner=cls.owner)
+        cls.other_group = Group.objects.create(name='Other group', owner=cls.member)
+        for user in [cls.owner, cls.member, cls.other]:
+            GroupMember.objects.create(user=user, group=cls.group)
+        GroupMember.objects.create(user=cls.member, group=cls.other_group)
+        cls.owner_post = Post.objects.create(author=cls.owner, group=cls.group, content='Owner moment')
+        cls.member_post = Post.objects.create(author=cls.member, group=cls.group, content='Member moment')
+
+    def setUp(self):
+        self.client.force_authenticate(user=self.owner)
+        self.member_url = f'/api/groups/{self.group.id}/members/{self.member.id}/'
+
+    def test_group_creator_is_owner_and_clients_cannot_choose_another_owner(self):
+        response = self.client.post('/api/groups/', {'name': 'New group', 'owner': self.member.id}, format='json')
+        self.assertEqual(response.status_code, 201)
+        self.assertEqual(response.data['owner'], self.owner.id)
+        self.assertTrue(GroupMember.objects.filter(group_id=response.data['id'], user=self.owner).exists())
+        self.client.force_authenticate(user=self.member)
+        response = self.client.patch(f'/api/groups/{self.group.id}/', {'owner': self.member.id}, format='json')
+        self.assertEqual(response.status_code, 200)
+        self.assertEqual(response.data['owner'], self.owner.id)
+        self.group.refresh_from_db()
+        self.assertEqual(self.group.owner, self.owner)
+
+    def test_owner_can_remove_a_member_and_the_updated_list_persists(self):
+        response = self.client.delete(self.member_url)
+        self.assertEqual(response.status_code, 204)
+        self.assertFalse(GroupMember.objects.filter(group=self.group, user=self.member).exists())
+        members = self.client.get(f'/api/groups/{self.group.id}/').data['members']
+        self.assertNotIn(self.member.id, [member['id'] for member in members])
+        self.assertTrue(GroupMember.objects.filter(group=self.group, user=self.owner).exists())
+        self.assertTrue(GroupMember.objects.filter(group=self.group, user=self.other).exists())
+
+    def test_removal_preserves_the_account_posts_and_other_group_memberships(self):
+        self.client.delete(self.member_url)
+        self.assertTrue(User.objects.filter(pk=self.member.id).exists())
+        self.assertTrue(Post.objects.filter(pk=self.member_post.id).exists())
+        self.assertTrue(GroupMember.objects.filter(group=self.other_group, user=self.member).exists())
+        self.client.force_authenticate(user=self.member)
+        self.assertEqual(self.client.get(f'/api/groups/{self.group.id}/').status_code, 404)
+        self.assertEqual(self.client.get(f'/api/groups/{self.group.id}/posts/').status_code, 404)
+        self.assertEqual(self.client.get(f'/api/groups/{self.group.id}/notifications/').status_code, 404)
+        self.assertEqual(self.client.get(f'/api/posts/{self.owner_post.id}/').status_code, 404)
+        self.assertEqual(self.client.get(f'/api/groups/{self.other_group.id}/').status_code, 200)
+        self.assertEqual([group['id'] for group in self.client.get('/api/groups/').data], [self.other_group.id])
+
+    def test_ordinary_members_cannot_remove_other_members_or_the_owner(self):
+        self.client.force_authenticate(user=self.member)
+        for user in [self.other, self.owner]:
+            with self.subTest(user=user.username):
+                response = self.client.delete(f'/api/groups/{self.group.id}/members/{user.id}/')
+                self.assertEqual(response.status_code, 403)
+                self.assertTrue(GroupMember.objects.filter(group=self.group, user=user).exists())
+
+    def test_owner_cannot_remove_themselves(self):
+        response = self.client.delete(f'/api/groups/{self.group.id}/members/{self.owner.id}/')
+        self.assertEqual(response.status_code, 400)
+        self.assertTrue(GroupMember.objects.filter(group=self.group, user=self.owner).exists())
+
+    def test_nonmembers_and_unauthenticated_users_cannot_remove_members(self):
+        self.client.force_authenticate(user=self.outsider)
+        self.assertEqual(self.client.delete(self.member_url).status_code, 404)
+        self.client.force_authenticate(user=None)
+        self.assertEqual(self.client.delete(self.member_url).status_code, 401)
+        self.assertTrue(GroupMember.objects.filter(group=self.group, user=self.member).exists())
+
+    def test_missing_member_returns_not_found_without_changing_membership(self):
+        self.assertEqual(self.client.delete(f'/api/groups/{self.group.id}/members/{self.outsider.id}/').status_code, 404)
+        self.assertEqual(self.group.members.count(), 3)
+
+    def test_removing_a_member_twice_returns_not_found(self):
+        self.assertEqual(self.client.delete(self.member_url).status_code, 204)
+        self.assertEqual(self.client.delete(self.member_url).status_code, 404)
+
+    def test_members_can_still_leave_and_owner_stays_the_same(self):
+        self.client.force_authenticate(user=self.member)
+        self.assertEqual(self.client.delete(f'/api/groups/{self.group.id}/members/me/').status_code, 204)
+        self.group.refresh_from_db()
+        self.assertEqual(self.group.owner, self.owner)
+        self.assertFalse(GroupMember.objects.filter(group=self.group, user=self.member).exists())
+
+    def test_owner_can_still_leave_and_next_member_becomes_owner(self):
+        self.assertEqual(self.client.delete(f'/api/groups/{self.group.id}/members/me/').status_code, 204)
+        self.group.refresh_from_db()
+        self.assertEqual(self.group.owner, self.member)
+        self.client.force_authenticate(user=self.member)
+        self.assertEqual(self.client.delete(f'/api/groups/{self.group.id}/members/{self.other.id}/').status_code, 204)
+
+    def test_empty_group_can_be_rejoined_with_a_new_owner(self):
+        group = Group.objects.create(name='Solo group', owner=self.owner)
+        GroupMember.objects.create(group=group, user=self.owner)
+        self.assertEqual(self.client.delete(f'/api/groups/{group.id}/members/me/').status_code, 204)
+        group.refresh_from_db()
+        self.assertIsNone(group.owner)
+        self.client.force_authenticate(user=self.member)
+        response = self.client.post('/api/groups/join/', {'inviteCode': group.inviteCode}, format='json')
+        self.assertEqual(response.status_code, 200)
+        self.assertEqual(response.data['owner'], self.member.id)
+
+    def test_existing_groups_get_the_earliest_remaining_member_as_owner(self):
+        legacy = Group.objects.create(name='Existing group')
+        GroupMember.objects.create(group=legacy, user=self.other)
+        earlier = GroupMember.objects.create(group=legacy, user=self.member)
+        GroupMember.objects.filter(pk=earlier.pk).update(joinedAt=parse_datetime('2026-01-01T12:00:00Z'))
+        empty = Group.objects.create(name='Empty group')
+        import_module('api.migrations.0013_group_owner').assign_group_owners(apps, None)
+        legacy.refresh_from_db()
+        empty.refresh_from_db()
+        self.group.refresh_from_db()
+        self.assertEqual(legacy.owner, self.member)
+        self.assertEqual(self.group.owner, self.owner)
+        self.assertIsNone(empty.owner)
+
+
+class JoinNotificationTests(APITestCase):
+    @classmethod
+    def setUpTestData(cls):
+        cls.member = User.objects.create_user(username='member')
+        cls.muted = User.objects.create_user(username='muted')
+        cls.joiner = User.objects.create_user(username='newmember')
+        cls.outsider = User.objects.create_user(username='outsider')
+        cls.group = Group.objects.create(name='Our group')
+        cls.other_group = Group.objects.create(name='Other group')
+        GroupMember.objects.create(user=cls.member, group=cls.group)
+        GroupMember.objects.create(user=cls.muted, group=cls.group, notificationsEnabled=False)
+        GroupMember.objects.create(user=cls.member, group=cls.other_group)
+        for user, device in [
+            (cls.member, 'phone'), (cls.member, 'tablet'), (cls.muted, 'phone'),
+            (cls.joiner, 'phone'), (cls.outsider, 'phone'),
+        ]:
+            PushToken.objects.create(user=user, token=f'ExpoPushToken[{user.username}-{device}]')
+
+    def setUp(self):
+        self.client.force_authenticate(user=self.member)
+        self.settings_url = f'/api/groups/{self.group.id}/notifications/'
+        self.token_url = '/api/notifications/push-token/'
+        patcher = patch('api.notifications.urlopen')
+        self.urlopen = patcher.start()
+        self.addCleanup(patcher.stop)
+        self.urlopen.return_value.__enter__.return_value.read.return_value = b'{"data": []}'
+
+    def join(self):
+        self.client.force_authenticate(user=self.joiner)
+        with self.captureOnCommitCallbacks(execute=True):
+            response = self.client.post('/api/groups/join/', {'inviteCode': self.group.inviteCode}, format='json')
+        self.assertEqual(response.status_code, 200)
+        return response
+
+    def test_join_notifies_only_existing_enabled_members_on_each_device(self):
+        self.join()
+        self.urlopen.assert_called_once()
+        request = self.urlopen.call_args.args[0]
+        self.assertEqual(request.full_url, 'https://exp.host/--/api/v2/push/send')
+        messages = json.loads(request.data)
+        self.assertEqual({message['to'] for message in messages}, {
+            'ExpoPushToken[member-phone]', 'ExpoPushToken[member-tablet]',
+        })
+        for message in messages:
+            self.assertEqual(message['body'], 'newmember joined Our group')
+            self.assertEqual(message['channelId'], 'group-joins')
+
+    def test_repeated_join_does_not_send_another_notification(self):
+        self.join()
+        self.join()
+        self.urlopen.assert_called_once()
+
+    def test_notifications_are_sent_only_after_membership_commits(self):
+        self.client.force_authenticate(user=self.joiner)
+        with self.captureOnCommitCallbacks(execute=False) as callbacks:
+            response = self.client.post('/api/groups/join/', {'inviteCode': self.group.inviteCode}, format='json')
+            self.assertEqual(response.status_code, 200)
+            self.urlopen.assert_not_called()
+        self.assertEqual(len(callbacks), 1)
+
+    def test_opt_out_persists_and_prevents_delivery_without_muting_other_groups(self):
+        self.assertEqual(self.client.get(self.settings_url).data, {'notificationsEnabled': True})
+        response = self.client.patch(self.settings_url, {'notificationsEnabled': False}, format='json')
+        self.assertEqual(response.status_code, 200)
+        self.assertEqual(self.client.get(self.settings_url).data, {'notificationsEnabled': False})
+        self.assertTrue(GroupMember.objects.get(user=self.member, group=self.other_group).notificationsEnabled)
+        self.join()
+        self.urlopen.assert_not_called()
+
+    def test_turning_notifications_back_on_restores_delivery(self):
+        self.client.patch(self.settings_url, {'notificationsEnabled': False}, format='json')
+        self.assertEqual(self.client.patch(self.settings_url, {'notificationsEnabled': True}, format='json').status_code, 200)
+        self.join()
+        self.urlopen.assert_called_once()
+
+    def test_former_members_receive_no_join_notification(self):
+        GroupMember.objects.filter(user=self.member, group=self.group).delete()
+        self.join()
+        self.urlopen.assert_not_called()
+
+    def test_settings_are_private_to_the_requesting_membership(self):
+        self.client.patch(self.settings_url, {'notificationsEnabled': False}, format='json')
+        self.client.force_authenticate(user=self.muted)
+        self.client.patch(self.settings_url, {'notificationsEnabled': True}, format='json')
+        self.assertFalse(GroupMember.objects.get(user=self.member, group=self.group).notificationsEnabled)
+        self.assertTrue(GroupMember.objects.get(user=self.muted, group=self.group).notificationsEnabled)
+        self.client.force_authenticate(user=self.outsider)
+        self.assertEqual(self.client.get(self.settings_url).status_code, 404)
+        self.assertEqual(self.client.patch(self.settings_url, {'notificationsEnabled': True}, format='json').status_code, 404)
+
+    def test_notification_endpoints_require_authentication(self):
+        self.client.force_authenticate(user=None)
+        self.assertEqual(self.client.get(self.settings_url).status_code, 401)
+        self.assertEqual(self.client.patch(self.settings_url, {'notificationsEnabled': False}, format='json').status_code, 401)
+        self.assertEqual(self.client.post(self.token_url, {'token': 'ExpoPushToken[device]'}, format='json').status_code, 401)
+
+    def test_invalid_notification_preferences_leave_settings_unchanged(self):
+        for payload in [{}, {'notificationsEnabled': None}, {'notificationsEnabled': 'invalid'}]:
+            with self.subTest(payload=payload):
+                self.assertEqual(self.client.patch(self.settings_url, payload, format='json').status_code, 400)
+        self.assertTrue(GroupMember.objects.get(user=self.member, group=self.group).notificationsEnabled)
+
+    def test_registering_a_device_is_idempotent_and_accepts_both_expo_token_formats(self):
+        for token in ['ExpoPushToken[new-device]', 'ExponentPushToken[old-format]']:
+            for _ in range(2):
+                self.assertEqual(self.client.post(self.token_url, {'token': token}, format='json').status_code, 204)
+            self.assertEqual(PushToken.objects.filter(token=token, user=self.member).count(), 1)
+
+    def test_invalid_push_tokens_are_rejected(self):
+        for token in ['', 'invalid', 'ExpoPushToken[]', 'ExpoPushToken[with spaces]', 'ExpoPushToken[valid]\ninvalid']:
+            with self.subTest(token=token):
+                self.assertEqual(self.client.post(self.token_url, {'token': token}, format='json').status_code, 400)
+
+    def test_device_token_follows_the_signed_in_account(self):
+        self.client.force_authenticate(user=self.outsider)
+        token = 'ExpoPushToken[member-phone]'
+        self.assertEqual(self.client.post(self.token_url, {'token': token}, format='json').status_code, 204)
+        self.assertEqual(PushToken.objects.get(token=token).user, self.outsider)
+        self.assertTrue(PushToken.objects.filter(token='ExpoPushToken[member-tablet]', user=self.member).exists())
+
+    def test_logout_stops_notifications_for_the_signed_out_account(self):
+        self.assertEqual(self.client.post('/api/auth/logout/').status_code, 204)
+        self.assertFalse(PushToken.objects.filter(user=self.member).exists())
+        self.assertTrue(PushToken.objects.filter(user=self.outsider).exists())
+        self.join()
+        self.urlopen.assert_not_called()
+
+    def test_push_service_failure_does_not_prevent_joining(self):
+        self.urlopen.side_effect = URLError('Unavailable')
+        with self.assertLogs('api.notifications', level='ERROR'):
+            self.join()
+        self.assertTrue(GroupMember.objects.filter(user=self.joiner, group=self.group).exists())
+
+    def test_unregistered_devices_are_removed_without_removing_other_devices(self):
+        self.urlopen.return_value.__enter__.return_value.read.return_value = json.dumps({'data': [
+            {'status': 'error', 'details': {'error': 'DeviceNotRegistered'}}, {'status': 'ok'},
+        ]}).encode()
+        self.join()
+        messages = json.loads(self.urlopen.call_args.args[0].data)
+        self.assertFalse(PushToken.objects.filter(token=messages[0]['to']).exists())
+        self.assertTrue(PushToken.objects.filter(token=messages[1]['to']).exists())
+
+    def test_large_groups_are_sent_in_batches_within_expo_limits(self):
+        PushToken.objects.bulk_create([
+            PushToken(user=self.member, token=f'ExpoPushToken[extra-{index}]') for index in range(99)
+        ])
+        self.join()
+        batches = [json.loads(call.args[0].data) for call in self.urlopen.call_args_list]
+        self.assertEqual([len(batch) for batch in batches], [100, 1])
 
 
 @override_settings(AWS_S3_BUCKET='media-test-bucket', AWS_REGION='us-east-1')

@@ -1,7 +1,7 @@
 from django.db import transaction
 from django.shortcuts import get_object_or_404
 from rest_framework.decorators import api_view, permission_classes
-from rest_framework.exceptions import ValidationError
+from rest_framework.exceptions import PermissionDenied, ValidationError
 from rest_framework.permissions import IsAuthenticated
 from rest_framework.response import Response
 from rest_framework import status
@@ -9,6 +9,7 @@ from rest_framework import status
 from ..models.group import Group, GroupMember
 from ..models.post import Post
 from ..models.reaction import Reaction
+from ..notifications import notify_group_join
 from ..serializers import GroupSerializer
 from ..serializers.group import GroupReactionEmojisSerializer, JoinGroupSerializer
 
@@ -19,7 +20,7 @@ def group(request):
         serializer = GroupSerializer(data=request.data)
         serializer.is_valid(raise_exception=True)
         with transaction.atomic():
-            created_group = serializer.save()
+            created_group = serializer.save(owner=request.user)
             created_group.members.add(request.user)
         return Response(
             GroupSerializer(created_group).data,
@@ -43,7 +44,14 @@ def join_group(request):
     user_group = Group.objects.filter(inviteCode=serializer.validated_data['inviteCode']).first()
     if user_group is None:
         raise ValidationError({'inviteCode': 'Invalid invite code.'})
-    GroupMember.objects.get_or_create(user=request.user, group=user_group)
+    with transaction.atomic():
+        user_group = Group.objects.select_for_update().get(pk=user_group.pk)
+        _, created = GroupMember.objects.get_or_create(user=request.user, group=user_group)
+        if user_group.owner_id is None:
+            user_group.owner_id = user_group.groupmember_set.order_by('joinedAt', 'id').values_list('user_id', flat=True).first()
+            user_group.save(update_fields=['owner'])
+        if created:
+            transaction.on_commit(lambda: notify_group_join(user_group.id, request.user.id), robust=True)
     return Response(GroupSerializer(user_group).data)
 
 
@@ -108,9 +116,30 @@ def group_reaction_emojis(request, group_id):
 @api_view(['DELETE'])
 @permission_classes([IsAuthenticated])
 def leave_group(request, group_id):
-    membership = get_object_or_404(
-        GroupMember.objects.filter(user=request.user),
-        group_id=group_id,
-    )
-    membership.delete()
+    with transaction.atomic():
+        user_group = get_object_or_404(
+            Group.objects.select_for_update().filter(groupmember__user=request.user),
+            pk=group_id,
+        )
+        GroupMember.objects.filter(user=request.user, group=user_group).delete()
+        if user_group.owner_id == request.user.id:
+            user_group.owner_id = user_group.groupmember_set.order_by('joinedAt', 'id').values_list('user_id', flat=True).first()
+            user_group.save(update_fields=['owner'])
+    return Response(status=status.HTTP_204_NO_CONTENT)
+
+
+@api_view(['DELETE'])
+@permission_classes([IsAuthenticated])
+def remove_group_member(request, group_id, user_id):
+    with transaction.atomic():
+        user_group = get_object_or_404(
+            Group.objects.select_for_update().filter(groupmember__user=request.user),
+            pk=group_id,
+        )
+        if user_group.owner_id != request.user.id:
+            raise PermissionDenied('Only the group owner can remove members.')
+        if user_id == request.user.id:
+            raise ValidationError('You cannot remove yourself from the group.')
+        membership = get_object_or_404(GroupMember, group=user_group, user_id=user_id)
+        membership.delete()
     return Response(status=status.HTTP_204_NO_CONTENT)

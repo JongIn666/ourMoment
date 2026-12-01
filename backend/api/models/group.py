@@ -14,6 +14,13 @@ def generate_invite_code():
 class Group(models.Model):
     name = models.CharField(max_length=50)
     description = models.TextField(blank=True)
+    owner = models.ForeignKey(
+        settings.AUTH_USER_MODEL,
+        on_delete=models.SET_NULL,
+        related_name='ownedGroups',
+        blank=True,
+        null=True,
+    )
     reactionEmojis = models.JSONField(default=default_reaction_emojis)
     inviteCode = models.CharField(max_length=10, unique=True, default=generate_invite_code, editable=False)
     createdAt = models.DateTimeField(auto_now_add=True)
@@ -33,6 +40,7 @@ class GroupMember(models.Model):
     user = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.CASCADE)
     group = models.ForeignKey(Group, on_delete=models.CASCADE)
     joinedAt = models.DateTimeField(auto_now_add=True)
+    notificationsEnabled = models.BooleanField(default=True)
 
     class Meta:
         db_table = 'group_member'

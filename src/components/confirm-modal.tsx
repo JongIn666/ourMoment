@@ -3,6 +3,7 @@ import { Modal, StyleSheet, Text } from 'react-native';
 import { DangerButton, LoginButton } from '@/components/login-button';
 import { ModalView } from '@/components/modal-view';
 import { WhiteBox } from '@/components/white-box';
+import { Colors } from '@/constants/theme';
 
 export type props = {
   visibleBoolean: boolean,
@@ -10,30 +11,39 @@ export type props = {
   label: string,
   danger?: boolean
   yesLabel?: string,
-  noLabel?: string
+  noLabel?: string,
+  confirmFunction?: () => void | Promise<void>,
+  isConfirming?: boolean,
+  error?: string | null
 };
 
-export function ConfirmModal({visibleBoolean, closeFunction, label, danger, yesLabel, noLabel}: props) {
+export function ConfirmModal({visibleBoolean, closeFunction, label, danger, yesLabel, noLabel, confirmFunction, isConfirming = false, error}: props) {
     return (
         <Modal
             visible={visibleBoolean}
             transparent
+            animationType="fade"
+            onRequestClose={() => { if (!isConfirming) closeFunction(); }}
         >
-            <ModalView style={styles.confirmModal}>
+            <ModalView accessibilityViewIsModal style={styles.confirmModal}>
                 <WhiteBox style={styles.labelBox}>
                     <Text style={styles.label}>
                         {label}
                     </Text>
                 </WhiteBox>
+                {error && <Text accessibilityRole="alert" style={styles.error}>{error}</Text>}
 
                 {danger ? (
                     <>
                         <DangerButton
                             text={(yesLabel != null) ? yesLabel : "Yes"}
+                            disabled={isConfirming}
+                            onPress={confirmFunction}
                         />
                         <LoginButton
                             text={(noLabel != null) ? noLabel : "No"}
                             type="primary"
+                            disabled={isConfirming}
                             onPress={closeFunction}
                         />
                     </>
@@ -43,10 +53,13 @@ export function ConfirmModal({visibleBoolean, closeFunction, label, danger, yesL
                         <LoginButton
                             text={(yesLabel != null) ? yesLabel : "Yes"}
                             type="primary"
+                            disabled={isConfirming}
+                            onPress={confirmFunction}
                         />
                         <LoginButton
                             text={(noLabel != null) ? noLabel : "No"}
                             type="secondary"
+                            disabled={isConfirming}
                             onPress={closeFunction}
                         />
                     </>
@@ -68,6 +81,12 @@ const styles = StyleSheet.create({
     },
     label: {
         fontSize: 16,
+        textAlign: 'center'
+    },
+    error: {
+        color: Colors.button.danger.color,
+        backgroundColor: Colors.box.background,
+        padding: 10,
         textAlign: 'center'
     }
 })

@@ -9,6 +9,7 @@ import {
 } from 'react';
 
 import * as authApi from '@/lib/auth-api';
+import { useNotifications } from '@/hooks/use-notifications';
 import { clearStoredToken, getStoredToken, setStoredToken } from '@/lib/token-storage';
 
 type AuthContextValue = {
@@ -39,6 +40,7 @@ export function AuthProvider({ children }: PropsWithChildren) {
   const [isLoading, setIsLoading] = useState(true);
   const [token, setToken] = useState<string | null>(null);
   const [user, setUser] = useState<authApi.AuthUser | null>(null);
+  const stopNotifications = useNotifications(token);
 
   useEffect(() => {
     let isMounted = true;
@@ -129,11 +131,12 @@ export function AuthProvider({ children }: PropsWithChildren) {
     setToken(null);
     setUser(null);
     await clearStoredToken();
+    await stopNotifications();
 
     if (activeToken) {
       await authApi.logout(activeToken).catch(() => undefined);
     }
-  }, [token]);
+  }, [token, stopNotifications]);
 
   const value = useMemo(
     () => ({

@@ -16,6 +16,7 @@ from rest_framework.permissions import AllowAny, IsAuthenticated
 from rest_framework.response import Response
 
 from ..models.profile import Profile
+from ..models.notification import PushToken
 from ..serializers.auth import (
     ChangeEmailSerializer,
     ChangePasswordSerializer,
@@ -208,6 +209,7 @@ def google_login(request):
 @api_view(['POST'])
 @permission_classes([IsAuthenticated])
 def logout(request):
+    PushToken.objects.filter(user=request.user).delete()
     Token.objects.filter(user=request.user).delete()
     return Response(status=status.HTTP_204_NO_CONTENT)
 

@@ -1,9 +1,12 @@
 import { useFocusEffect, useLocalSearchParams } from 'expo-router';
-import { useCallback, useState } from 'react';
-import { ActivityIndicator, Image, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { useCallback, useRef, useState } from 'react';
+import { ActivityIndicator, Image, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
+import { faTrash } from '@fortawesome/free-solid-svg-icons/faTrash';
+import { FontAwesomeIcon } from '@fortawesome/react-native-fontawesome';
 
 import { BackButtonView } from '@/components/back-button-view';
+import { ConfirmModal } from '@/components/confirm-modal';
 import { SafeAreaViewThemed } from '@/components/safe-area-themed';
 import { WhiteBox } from '@/components/white-box';
 import { Colors } from '@/constants/theme';
@@ -12,10 +15,14 @@ import * as authApi from '@/lib/auth-api';
 
 export default function GroupMembers() {
   const { groupId } = useLocalSearchParams<{ groupId?: string }>();
-  const { token } = useAuth();
+  const { token, user } = useAuth();
   const [group, setGroup] = useState<authApi.UserGroup | null>(null);
   const [isLoading, setIsLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
+  const [memberToRemove, setMemberToRemove] = useState<authApi.GroupMember | null>(null);
+  const [isRemoving, setIsRemoving] = useState(false);
+  const [removalError, setRemovalError] = useState<string | null>(null);
+  const removalInProgress = useRef(false);
 
   useFocusEffect(
     useCallback(() => {
@@ -31,6 +38,8 @@ export default function GroupMembers() {
 
       setIsLoading(true);
       setError(null);
+      setMemberToRemove(null);
+      setRemovalError(null);
       authApi.getGroup(token, id)
         .then((currentGroup) => {
           if (isActive) setGroup(currentGroup);
@@ -49,6 +58,26 @@ export default function GroupMembers() {
       };
     }, [groupId, token]),
   );
+
+  async function handleRemoveMember() {
+    if (!token || !group || !memberToRemove || removalInProgress.current) return;
+    removalInProgress.current = true;
+    setIsRemoving(true);
+    setRemovalError(null);
+    try {
+      await authApi.removeGroupMember(token, group.id, memberToRemove.id);
+      setGroup((current) => current ? {
+        ...current,
+        members: current.members.filter((member) => member.id !== memberToRemove.id),
+      } : current);
+      setMemberToRemove(null);
+    } catch (caughtError) {
+      setRemovalError(caughtError instanceof Error ? caughtError.message : 'Could not remove this member.');
+    } finally {
+      removalInProgress.current = false;
+      setIsRemoving(false);
+    }
+  }
 
   return (
     <SafeAreaProvider>
@@ -95,6 +124,20 @@ export default function GroupMembers() {
                     )}
                     {details.length > 0 && <Text style={styles.birthday}>{details.join(' · ')}</Text>}
                   </View>
+                  {group.owner === user?.id && member.id !== user?.id && (
+                    <Pressable
+                      accessibilityRole="button"
+                      accessibilityLabel={`Remove @${member.username} from group`}
+                      disabled={isRemoving}
+                      onPress={() => {
+                        setRemovalError(null);
+                        setMemberToRemove(member);
+                      }}
+                      style={styles.removeButton}
+                    >
+                      <FontAwesomeIcon icon={faTrash} color={Colors.button.danger.color} size={20} />
+                    </Pressable>
+                  )}
                 </WhiteBox>
               );
             })}
@@ -103,6 +146,17 @@ export default function GroupMembers() {
           <Text style={styles.stateText}>No members found.</Text>
         )}
       </SafeAreaViewThemed>
+      <ConfirmModal
+        visibleBoolean={memberToRemove !== null}
+        closeFunction={() => { if (!isRemoving) setMemberToRemove(null); }}
+        label={`Remove ${memberToRemove?.profile.displayName || memberToRemove?.username || ''} (@${memberToRemove?.username || ''}) from ${group?.name || ''}?`}
+        danger
+        yesLabel={isRemoving ? 'Removing…' : 'Remove'}
+        noLabel="Cancel"
+        confirmFunction={handleRemoveMember}
+        isConfirming={isRemoving}
+        error={removalError}
+      />
     </SafeAreaProvider>
   );
 }
@@ -182,7 +236,15 @@ const styles = StyleSheet.create({
   },
   memberInfo: {
     flex: 1,
+    minWidth: 0,
     gap: 2,
+  },
+  removeButton: {
+    width: 44,
+    minHeight: 44,
+    flexShrink: 0,
+    alignItems: 'center',
+    justifyContent: 'center',
   },
   displayName: {
     fontSize: 20,

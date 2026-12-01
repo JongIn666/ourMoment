@@ -14,6 +14,7 @@ import {
 import { SafeAreaProvider } from 'react-native-safe-area-context';
 
 import { BackButtonView } from '@/components/back-button-view';
+import { GroupNotifications } from '@/components/group-notifications';
 import { LoginButton } from '@/components/login-button';
 import { SafeAreaViewThemed } from '@/components/safe-area-themed';
 import { TextInputThemed } from '@/components/text-input-themed';
@@ -239,6 +240,8 @@ export default function EditGroup() {
                   />
                   <Text style={styles.characterCount}>{description.length}/200</Text>
                 </View>
+
+                <GroupNotifications groupId={Number(groupId)} />
 
                 <View style={styles.reactionSection}>
                   <View style={styles.reactionHeading}>

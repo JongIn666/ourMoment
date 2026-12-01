@@ -24,6 +24,7 @@ export type UserGroup = {
   id: number;
   name: string;
   description: string;
+  owner: number | null;
   reactionEmojis: string[];
   inviteCode: string;
   members: GroupMember[];
@@ -416,6 +417,30 @@ export function updateGroupReactionEmojis(
   );
 }
 
+export function registerPushToken(token: string, pushToken: string) {
+  return apiFetch<void>(
+    "/api/notifications/push-token/",
+    { method: "POST", body: JSON.stringify({ token: pushToken }) },
+    token,
+  );
+}
+
+export function getGroupNotifications(token: string, groupId: number) {
+  return apiFetch<{ notificationsEnabled: boolean }>(
+    `/api/groups/${groupId}/notifications/`,
+    {},
+    token,
+  );
+}
+
+export function updateGroupNotifications(token: string, groupId: number, notificationsEnabled: boolean) {
+  return apiFetch<{ notificationsEnabled: boolean }>(
+    `/api/groups/${groupId}/notifications/`,
+    { method: "PATCH", body: JSON.stringify({ notificationsEnabled }) },
+    token,
+  );
+}
+
 export function deleteGroup(token: string, groupId: number) {
   return apiFetch<void>(
     `/api/groups/${groupId}/`,
@@ -432,6 +457,14 @@ export function leaveGroup(token: string, groupId: number) {
     {
       method: "DELETE",
     },
+    token,
+  );
+}
+
+export function removeGroupMember(token: string, groupId: number, userId: number) {
+  return apiFetch<void>(
+    `/api/groups/${groupId}/members/${userId}/`,
+    { method: "DELETE" },
     token,
   );
 }

@@ -43,8 +43,8 @@ class GroupSerializer(serializers.ModelSerializer):
 
     class Meta:
         model = Group
-        fields = ['id', 'name', 'description', 'reactionEmojis', 'inviteCode', 'members', 'createdAt']
-        read_only_fields = ['inviteCode']
+        fields = ['id', 'name', 'description', 'owner', 'reactionEmojis', 'inviteCode', 'members', 'createdAt']
+        read_only_fields = ['inviteCode', 'owner']
 
     def validate_name(self, value):
         name = value.strip()
