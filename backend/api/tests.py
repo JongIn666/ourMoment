@@ -15,7 +15,7 @@ from django.test import override_settings
 from django.utils.dateparse import parse_datetime
 from rest_framework.test import APIClient, APITestCase
 
-from .models import Group, GroupMember, Media, Post, Profile, PushToken
+from .models import Group, GroupMember, JoinNotification, Media, Post, Profile, PushToken
 from .storage import save_media_file
 
 User = get_user_model()
@@ -879,6 +879,116 @@ class JoinNotificationTests(APITestCase):
         self.join()
         batches = [json.loads(call.args[0].data) for call in self.urlopen.call_args_list]
         self.assertEqual([len(batch) for batch in batches], [100, 1])
+
+    def test_in_app_alerts_work_without_any_registered_phone(self):
+        PushToken.objects.all().delete()
+        baseline = self.client.get('/api/notifications/').data
+        self.assertEqual(baseline, {'notifications': [], 'cursor': 0})
+        self.join()
+        self.client.force_authenticate(user=self.member)
+        response = self.client.get('/api/notifications/', {'after': baseline['cursor']})
+        self.assertEqual(response.status_code, 200)
+        self.assertEqual(len(response.data['notifications']), 1)
+        self.assertEqual(response.data['notifications'][0]['message'], 'newmember joined Our group')
+        self.assertEqual(response.data['cursor'], response.data['notifications'][0]['id'])
+        self.urlopen.assert_not_called()
+
+    def test_opening_the_feed_starts_after_existing_alerts(self):
+        self.join()
+        self.client.force_authenticate(user=self.member)
+        response = self.client.get('/api/notifications/')
+        self.assertEqual(response.data['notifications'], [])
+        self.assertEqual(response.data['cursor'], JoinNotification.objects.get(membership__user=self.member).id)
+
+    def test_cursor_prevents_repeating_delivered_alerts(self):
+        self.join()
+        self.client.force_authenticate(user=self.member)
+        first = self.client.get('/api/notifications/', {'after': 0}).data
+        self.assertEqual(len(first['notifications']), 1)
+        next_feed = self.client.get('/api/notifications/', {'after': first['cursor']}).data
+        self.assertEqual(next_feed, {'notifications': [], 'cursor': first['cursor']})
+
+    def test_repeated_joins_create_only_one_in_app_alert(self):
+        self.join()
+        self.join()
+        self.assertEqual(JoinNotification.objects.filter(membership__user=self.member).count(), 1)
+
+    def test_in_app_alerts_exclude_muted_members_joiners_and_outsiders(self):
+        self.join()
+        for user in [self.muted, self.joiner, self.outsider]:
+            with self.subTest(user=user.username):
+                self.client.force_authenticate(user=user)
+                self.assertEqual(self.client.get('/api/notifications/', {'after': 0}).data['notifications'], [])
+
+    def test_in_app_feed_only_returns_the_authenticated_members_alerts(self):
+        membership = GroupMember.objects.get(user=self.member, group=self.group)
+        other_membership = GroupMember.objects.get(user=self.muted, group=self.group)
+        own = JoinNotification.objects.create(membership=membership, message='Own alert')
+        JoinNotification.objects.create(membership=other_membership, message='Another member alert')
+        response = self.client.get('/api/notifications/', {'after': 0, 'user': self.muted.id})
+        self.assertEqual(response.data['notifications'], [{'id': own.id, 'message': 'Own alert'}])
+
+    def test_muting_discards_pending_alerts_so_reenabling_does_not_replay_them(self):
+        self.join()
+        self.client.force_authenticate(user=self.member)
+        self.assertEqual(self.client.patch(self.settings_url, {'notificationsEnabled': False}, format='json').status_code, 200)
+        self.assertFalse(JoinNotification.objects.filter(membership__user=self.member).exists())
+        self.client.patch(self.settings_url, {'notificationsEnabled': True}, format='json')
+        self.assertEqual(self.client.get('/api/notifications/', {'after': 0}).data['notifications'], [])
+
+    def test_feed_skips_disabled_alerts_and_still_advances_the_cursor(self):
+        membership = GroupMember.objects.get(user=self.muted, group=self.group)
+        alert = JoinNotification.objects.create(membership=membership, message='Muted alert')
+        self.client.force_authenticate(user=self.muted)
+        self.assertEqual(self.client.get('/api/notifications/', {'after': 0}).data, {
+            'notifications': [], 'cursor': alert.id,
+        })
+
+    def test_leaving_a_group_removes_its_pending_alerts(self):
+        self.join()
+        GroupMember.objects.filter(user=self.member, group=self.group).delete()
+        self.client.force_authenticate(user=self.member)
+        self.assertEqual(self.client.get('/api/notifications/', {'after': 0}).data['notifications'], [])
+        self.assertFalse(JoinNotification.objects.filter(membership__user=self.member).exists())
+
+    def test_rolled_back_joins_create_no_alerts(self):
+        self.client.force_authenticate(user=self.joiner)
+        with self.assertRaises(RuntimeError):
+            with transaction.atomic():
+                response = self.client.post('/api/groups/join/', {'inviteCode': self.group.inviteCode}, format='json')
+                self.assertEqual(response.status_code, 200)
+                self.assertTrue(JoinNotification.objects.filter(membership__user=self.member).exists())
+                raise RuntimeError('Rollback')
+        self.assertFalse(JoinNotification.objects.exists())
+        self.assertFalse(GroupMember.objects.filter(user=self.joiner, group=self.group).exists())
+
+    def test_feed_requires_authentication_and_validates_cursors(self):
+        for after in ['invalid', '', '-1', '1.5', '9223372036854775808']:
+            with self.subTest(after=after):
+                self.assertEqual(self.client.get('/api/notifications/', {'after': after}).status_code, 400)
+        self.client.force_authenticate(user=None)
+        self.assertEqual(self.client.get('/api/notifications/').status_code, 401)
+
+    def test_feed_delivers_large_batches_in_order_without_skipping_alerts(self):
+        membership = GroupMember.objects.get(user=self.member, group=self.group)
+        JoinNotification.objects.bulk_create([
+            JoinNotification(membership=membership, message=f'Join {index}') for index in range(51)
+        ])
+        first = self.client.get('/api/notifications/', {'after': 0}).data
+        self.assertEqual(len(first['notifications']), 50)
+        self.assertEqual(first['notifications'][0]['message'], 'Join 0')
+        self.assertEqual(first['notifications'][-1]['message'], 'Join 49')
+        second = self.client.get('/api/notifications/', {'after': first['cursor']}).data
+        self.assertEqual([alert['message'] for alert in second['notifications']], ['Join 50'])
+        self.assertGreater(second['cursor'], first['cursor'])
+
+    def test_in_app_alerts_survive_a_push_service_failure(self):
+        self.urlopen.side_effect = URLError('Unavailable')
+        with self.assertLogs('api.notifications', level='ERROR'):
+            self.join()
+        self.client.force_authenticate(user=self.member)
+        feed = self.client.get('/api/notifications/', {'after': 0}).data
+        self.assertEqual([alert['message'] for alert in feed['notifications']], ['newmember joined Our group'])
 
 
 @override_settings(AWS_S3_BUCKET='media-test-bucket', AWS_REGION='us-east-1')

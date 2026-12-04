@@ -4,10 +4,18 @@ from urllib.error import URLError
 from urllib.request import Request, urlopen
 
 from .models.group import GroupMember
-from .models.notification import PushToken
+from .models.notification import JoinNotification, PushToken
 
 
 logger = logging.getLogger(__name__)
+
+
+def create_join_notifications(group, user):
+    recipients = GroupMember.objects.filter(group=group, notificationsEnabled=True).exclude(user=user)
+    JoinNotification.objects.bulk_create([
+        JoinNotification(membership=recipient, message=f'{user.username} joined {group.name}')
+        for recipient in recipients
+    ])
 
 
 def notify_group_join(group_id, user_id):

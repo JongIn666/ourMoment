@@ -5,6 +5,6 @@ from .post import Post
 from .media import Media
 from .reaction import Reaction
 from .tag import PostTag, Tag
-from .notification import PushToken
+from .notification import JoinNotification, PushToken
 
-__all__ = ['Profile', 'Group', 'GroupMember', 'Post', 'Media', 'Reaction', 'Tag', 'PostTag', 'PushToken']
+__all__ = ['Profile', 'Group', 'GroupMember', 'Post', 'Media', 'Reaction', 'Tag', 'PostTag', 'PushToken', 'JoinNotification']

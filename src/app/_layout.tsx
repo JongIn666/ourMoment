@@ -2,6 +2,7 @@ import { AuthProvider } from '@/context/auth';
 import { Slot } from 'expo-router';
 import * as SplashScreen from 'expo-splash-screen';
 import { useEffect } from 'react';
+import { SafeAreaProvider } from 'react-native-safe-area-context';
 
 SplashScreen.preventAutoHideAsync();
 
@@ -11,8 +12,10 @@ export default function TabLayout() {
   }, []);
 
   return (
-    <AuthProvider>
-      <Slot/>
-    </AuthProvider>
+    <SafeAreaProvider>
+      <AuthProvider>
+        <Slot/>
+      </AuthProvider>
+    </SafeAreaProvider>
   );
 }

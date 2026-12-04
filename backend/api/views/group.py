@@ -9,7 +9,7 @@ from rest_framework import status
 from ..models.group import Group, GroupMember
 from ..models.post import Post
 from ..models.reaction import Reaction
-from ..notifications import notify_group_join
+from ..notifications import create_join_notifications, notify_group_join
 from ..serializers import GroupSerializer
 from ..serializers.group import GroupReactionEmojisSerializer, JoinGroupSerializer
 
@@ -51,6 +51,7 @@ def join_group(request):
             user_group.owner_id = user_group.groupmember_set.order_by('joinedAt', 'id').values_list('user_id', flat=True).first()
             user_group.save(update_fields=['owner'])
         if created:
+            create_join_notifications(user_group, request.user)
             transaction.on_commit(lambda: notify_group_join(user_group.id, request.user.id), robust=True)
     return Response(GroupSerializer(user_group).data)
 

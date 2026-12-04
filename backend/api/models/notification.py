@@ -8,3 +8,13 @@ class PushToken(models.Model):
 
     class Meta:
         db_table = 'push_token'
+
+
+class JoinNotification(models.Model):
+    membership = models.ForeignKey('api.GroupMember', on_delete=models.CASCADE)
+    message = models.CharField(max_length=300)
+    createdAt = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        db_table = 'join_notification'
+        ordering = ['id']

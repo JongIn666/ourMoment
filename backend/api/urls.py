@@ -8,6 +8,7 @@ from .views import (
     group_detail,
     group_reaction_emojis,
     group_notifications,
+    join_notifications,
     join_group,
     leave_group,
     remove_group_member,
@@ -60,4 +61,5 @@ urlpatterns = [
     path('groups/<int:group_id>/tags/', group_tags, name='group-tags'),
     path('tags/<int:tag_id>/', tag_detail, name='tag-detail'),
     path('notifications/push-token/', push_token, name='push-token'),
+    path('notifications/', join_notifications, name='join-notifications'),
 ]

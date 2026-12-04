@@ -122,35 +122,54 @@ async function apiFetch<T>(
   options: RequestInit = {},
   token?: string,
 ): Promise<T> {
-  let response: Response;
+  const controller = new AbortController();
+  const abort = () => controller.abort();
+  const isFormData = options.body instanceof FormData;
+  let timedOut = false;
+  const timeout = setTimeout(() => {
+    timedOut = true;
+    controller.abort();
+  }, isFormData ? 120000 : 15000);
+  const timeoutMessage = "The server took too long to respond. Check your connection and try again.";
+  if (options.signal?.aborted) controller.abort();
+  else options.signal?.addEventListener("abort", abort, { once: true });
+
   try {
-    response = await fetch(`${API_URL}${path}`, {
-      ...options,
-      headers: {
-        ...authHeaders(token, options.body instanceof FormData),
-        ...options.headers,
-      },
-    });
-  } catch {
-    throw new Error(
-      "Unable to reach the server. Check your connection and try again.",
-    );
-  }
+    let response: Response;
+    try {
+      response = await fetch(`${API_URL}${path}`, {
+        ...options,
+        signal: controller.signal,
+        headers: {
+          ...authHeaders(token, isFormData),
+          ...options.headers,
+        },
+      });
+    } catch {
+      throw new Error(timedOut
+        ? timeoutMessage
+        : "Unable to reach the server. Check your connection and try again.");
+    }
 
-  if (response.status === 204) {
-    return undefined as T;
-  }
+    if (response.status === 204) {
+      return undefined as T;
+    }
 
-  const data = await readApiBody(response);
-  if (!data) {
-    throw new Error("Something went wrong. Please try again.");
-  }
+    const data = await readApiBody(response);
+    if (timedOut) throw new Error(timeoutMessage);
+    if (!data) {
+      throw new Error("Something went wrong. Please try again.");
+    }
 
-  if (!response.ok) {
-    throw new Error(readApiError(data));
-  }
+    if (!response.ok) {
+      throw new Error(readApiError(data));
+    }
 
-  return data as T;
+    return data as T;
+  } finally {
+    clearTimeout(timeout);
+    options.signal?.removeEventListener("abort", abort);
+  }
 }
 
 export function login(identifier: string, password: string) {
@@ -421,6 +440,20 @@ export function registerPushToken(token: string, pushToken: string) {
   return apiFetch<void>(
     "/api/notifications/push-token/",
     { method: "POST", body: JSON.stringify({ token: pushToken }) },
+    token,
+  );
+}
+
+export type JoinNotification = {
+  id: number;
+  message: string;
+};
+
+export function getJoinNotifications(token: string, after?: number, signal?: AbortSignal) {
+  const query = after === undefined ? '' : `?after=${after}`;
+  return apiFetch<{ notifications: JoinNotification[]; cursor: number }>(
+    `/api/notifications/${query}`,
+    { signal },
     token,
   );
 }

@@ -9,6 +9,8 @@ import {
 } from 'react';
 
 import * as authApi from '@/lib/auth-api';
+import { JoinNotificationBanner } from '@/components/join-notification-banner';
+import { useJoinNotifications } from '@/hooks/use-join-notifications';
 import { useNotifications } from '@/hooks/use-notifications';
 import { clearStoredToken, getStoredToken, setStoredToken } from '@/lib/token-storage';
 
@@ -41,6 +43,7 @@ export function AuthProvider({ children }: PropsWithChildren) {
   const [token, setToken] = useState<string | null>(null);
   const [user, setUser] = useState<authApi.AuthUser | null>(null);
   const stopNotifications = useNotifications(token);
+  const { notification, dismissNotification, stopJoinNotifications } = useJoinNotifications(token);
 
   useEffect(() => {
     let isMounted = true;
@@ -130,13 +133,14 @@ export function AuthProvider({ children }: PropsWithChildren) {
     const activeToken = token;
     setToken(null);
     setUser(null);
+    stopJoinNotifications();
     await clearStoredToken();
     await stopNotifications();
 
     if (activeToken) {
       await authApi.logout(activeToken).catch(() => undefined);
     }
-  }, [token, stopNotifications]);
+  }, [token, stopNotifications, stopJoinNotifications]);
 
   const value = useMemo(
     () => ({
@@ -152,7 +156,12 @@ export function AuthProvider({ children }: PropsWithChildren) {
     [isLoading, signIn, signInWithGoogle, signInWithGoogleCode, signOut, signUp, token, user],
   );
 
-  return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;
+  return (
+    <AuthContext.Provider value={value}>
+      {children}
+      <JoinNotificationBanner notification={notification} onDismiss={dismissNotification} />
+    </AuthContext.Provider>
+  );
 }
 
 export function useAuth() {

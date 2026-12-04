@@ -13,7 +13,7 @@ export function useNotifications(token: string | null) {
   const currentRegistration = useRef<Registration | null>(null);
 
   useEffect(() => {
-    if (!token || Platform.OS === 'web' || Constants.executionEnvironment === ExecutionEnvironment.StoreClient) return;
+    if (!token || Constants.expoConfig?.extra?.pushNotificationsEnabled !== true || Platform.OS === 'web' || Constants.executionEnvironment === ExecutionEnvironment.StoreClient) return;
 
     const registration: Registration = { active: true, pending: null };
     currentRegistration.current = registration;

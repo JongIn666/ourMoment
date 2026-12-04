@@ -104,7 +104,7 @@ export default function LogIn() {
                     </LoginPanel>
 
                     <LoginButton
-                        text="Login"
+                        text={isSubmitting ? 'Logging in…' : 'Login'}
                         type="primary"
                         labelStyle={{fontSize: 32}}
                         disabled={!canSubmit}
