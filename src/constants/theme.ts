@@ -60,6 +60,35 @@ const sonicSpeedPalette = {
     midDarkRed: '#851515'
 }
 
+const christmasCheerPalette = {
+    white: '#fff',
+    black: '#000',
+    midRed: '#DF0000',
+    darkGreen: '#2D7B00',
+    green: '#48D900',
+    goldYellow: '#FFD900',
+    gold: '#CFAD31',
+    darkGold: '#9F7800',
+    midBrown: '#A35A12',
+    veryDarkGreenTranslucent: 'rgba(22, 50, 0, 0.5)',
+    darkGray: '#151414',
+    midDarkGray: '#282525'
+}
+
+const rainbowOfTheSkyPalette = {
+    white: '#fff',
+    black: '#000',
+    skyBlue: '#A9DDFD',
+    deepSkyBlue: '#5D93FF',
+    radiantRed: '#FF2E4D',
+    vibrantOrange: '#ff6a00',
+    warmBrown: '#943400',
+    sunYellow: '#FFE500',
+    forestGreen: '#3C9A02',
+    darkPurple: '#250096',
+    muskyYellowTranslucent: '#484700'
+}
+
 /* Color themes themselves */
 
 export const Colors = {
@@ -262,5 +291,105 @@ export const Colors = {
         modalBG: sonicSpeedPalette.veryDarkBlueTranslucent,
         mediaTile: mintyMemoriesPalette.veryDarkGray,
         mediaBG: strikingSunsetPalette.black
+    },
+    /* Christmas Cheer */
+    christmasCheer: {
+        text: {
+            normal: christmasCheerPalette.black,
+            darkBG: christmasCheerPalette.white
+        },
+        background: christmasCheerPalette.midRed,
+        box: {
+            background: sonicSpeedPalette.white,
+            border: christmasCheerPalette.darkGold
+        },
+        interface: {
+            border: christmasCheerPalette.darkGold,
+            text: christmasCheerPalette.midBrown,
+            box: christmasCheerPalette.darkGold
+        },
+        button: {
+            primary: {
+                color: christmasCheerPalette.darkGreen,
+                border: christmasCheerPalette.green,
+                label: strikingSunsetPalette.white
+            },
+            secondary: {
+                color: christmasCheerPalette.midRed,
+                border: christmasCheerPalette.green,
+                label: christmasCheerPalette.green,
+            },
+            danger: {
+                color: christmasCheerPalette.darkGray,
+                border: christmasCheerPalette.midDarkGray,
+                label: sonicSpeedPalette.white
+            }
+        },
+        icon: {
+            white: sonicSpeedPalette.white,
+            darkLime: christmasCheerPalette.darkGreen
+        },
+        label: christmasCheerPalette.darkGreen,
+        heading: christmasCheerPalette.darkGreen,
+        timeLine: christmasCheerPalette.darkGreen,
+        timeCircle: christmasCheerPalette.goldYellow,
+        error: {
+            normal: christmasCheerPalette.midBrown,
+            urgent: christmasCheerPalette.darkGray
+        },
+        textLink: christmasCheerPalette.darkGreen,
+        modalBG: christmasCheerPalette.veryDarkGreenTranslucent,
+        mediaTile: mintyMemoriesPalette.veryDarkGray,
+        mediaBG: strikingSunsetPalette.black
+    },
+    /* Rainbow of the Sky */
+    rainbowOfTheSky: {
+        text: {
+            normal: rainbowOfTheSkyPalette.black,
+            darkBG: rainbowOfTheSkyPalette.white
+        },
+        background: rainbowOfTheSkyPalette.skyBlue,
+        box: {
+            background: rainbowOfTheSkyPalette.white,
+            border: rainbowOfTheSkyPalette.deepSkyBlue
+        },
+        interface: {
+            border: rainbowOfTheSkyPalette.warmBrown,
+            text: rainbowOfTheSkyPalette.warmBrown,
+            box: rainbowOfTheSkyPalette.vibrantOrange
+        },
+        button: {
+            primary: {
+                color: rainbowOfTheSkyPalette.radiantRed,
+                border: rainbowOfTheSkyPalette.warmBrown,
+                label: rainbowOfTheSkyPalette.white
+            },
+            secondary: {
+                color: rainbowOfTheSkyPalette.skyBlue,
+                border: rainbowOfTheSkyPalette.radiantRed,
+                label: rainbowOfTheSkyPalette.radiantRed,
+            },
+            danger: {
+                color: christmasCheerPalette.darkGray,
+                border: christmasCheerPalette.midDarkGray,
+                label: rainbowOfTheSkyPalette.white
+            }
+        },
+        icon: {
+            white: rainbowOfTheSkyPalette.white,
+            darkLime: rainbowOfTheSkyPalette.forestGreen
+        },
+        label: rainbowOfTheSkyPalette.forestGreen,
+        heading: rainbowOfTheSkyPalette.darkPurple,
+        timeLine: rainbowOfTheSkyPalette.radiantRed,
+        timeCircle: rainbowOfTheSkyPalette.sunYellow,
+        error: {
+            normal: rainbowOfTheSkyPalette.deepSkyBlue,
+            urgent: christmasCheerPalette.darkGray
+        },
+        textLink: rainbowOfTheSkyPalette.forestGreen,
+        modalBG: rainbowOfTheSkyPalette.muskyYellowTranslucent,
+        mediaTile: mintyMemoriesPalette.veryDarkGray,
+        mediaBG: rainbowOfTheSkyPalette.black
     },
 } as const;
