@@ -86,7 +86,7 @@ const rainbowOfTheSkyPalette = {
     sunYellow: '#FFE500',
     forestGreen: '#3C9A02',
     darkPurple: '#250096',
-    muskyYellowTranslucent: '#484700'
+    muskyYellowTranslucent: 'rgba(72, 71, 0, 0.5)'
 }
 
 /* Color themes themselves */
@@ -329,8 +329,8 @@ export const Colors = {
             white: sonicSpeedPalette.white,
             darkLime: christmasCheerPalette.darkGreen
         },
-        label: christmasCheerPalette.darkGreen,
-        heading: christmasCheerPalette.darkGreen,
+        label: christmasCheerPalette.green,
+        heading: christmasCheerPalette.green,
         timeLine: christmasCheerPalette.darkGreen,
         timeCircle: christmasCheerPalette.goldYellow,
         error: {
@@ -354,9 +354,9 @@ export const Colors = {
             border: rainbowOfTheSkyPalette.deepSkyBlue
         },
         interface: {
-            border: rainbowOfTheSkyPalette.warmBrown,
-            text: rainbowOfTheSkyPalette.warmBrown,
-            box: rainbowOfTheSkyPalette.vibrantOrange
+            border: rainbowOfTheSkyPalette.deepSkyBlue,
+            text: rainbowOfTheSkyPalette.darkPurple,
+            box: rainbowOfTheSkyPalette.deepSkyBlue
         },
         button: {
             primary: {
