@@ -89,6 +89,16 @@ const rainbowOfTheSkyPalette = {
     muskyYellowTranslucent: 'rgba(72, 71, 0, 0.5)'
 }
 
+const dwellingDarknessPalette = {
+    white: '#fff',
+    black: '#000',
+    lightGray: '#D7D7D7',
+    gray: '#939393',
+    bitDarkGray: '#6A6A6A',
+    darkGray: '#484848',
+    blackTranslucent: 'rgba(0, 0, 0, 0.5)'
+}
+
 /* Color themes themselves */
 
 export const Colors = {
@@ -391,5 +401,55 @@ export const Colors = {
         modalBG: rainbowOfTheSkyPalette.muskyYellowTranslucent,
         mediaTile: mintyMemoriesPalette.veryDarkGray,
         mediaBG: rainbowOfTheSkyPalette.black
+    },
+    /* Dwelling Darkness */
+    dwellingDarkness: {
+        text: {
+            normal: dwellingDarknessPalette.black,
+            darkBG: dwellingDarknessPalette.white
+        },
+        background: dwellingDarknessPalette.black,
+        box: {
+            background: dwellingDarknessPalette.white,
+            border: dwellingDarknessPalette.lightGray
+        },
+        interface: {
+            border: dwellingDarknessPalette.bitDarkGray,
+            text: dwellingDarknessPalette.darkGray,
+            box: dwellingDarknessPalette.bitDarkGray
+        },
+        button: {
+            primary: {
+                color: dwellingDarknessPalette.bitDarkGray,
+                border: dwellingDarknessPalette.white,
+                label: dwellingDarknessPalette.white
+            },
+            secondary: {
+                color: dwellingDarknessPalette.black,
+                border: dwellingDarknessPalette.bitDarkGray,
+                label: dwellingDarknessPalette.bitDarkGray,
+            },
+            danger: {
+                color: sonicSpeedPalette.veryDarkRed,
+                border: sonicSpeedPalette.red,
+                label: dwellingDarknessPalette.white
+            }
+        },
+        icon: {
+            white: dwellingDarknessPalette.white,
+            darkLime: dwellingDarknessPalette.white
+        },
+        label: dwellingDarknessPalette.bitDarkGray,
+        heading: dwellingDarknessPalette.bitDarkGray,
+        timeLine: dwellingDarknessPalette.bitDarkGray,
+        timeCircle: dwellingDarknessPalette.lightGray,
+        error: {
+            normal: dwellingDarknessPalette.gray,
+            urgent: sonicSpeedPalette.veryDarkRed
+        },
+        textLink: dwellingDarknessPalette.bitDarkGray,
+        modalBG: dwellingDarknessPalette.blackTranslucent,
+        mediaTile: mintyMemoriesPalette.veryDarkGray,
+        mediaBG: dwellingDarknessPalette.black
     },
 } as const;
