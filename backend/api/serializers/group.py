@@ -75,3 +75,6 @@ class GroupReactionEmojisSerializer(serializers.Serializer):
         if len(set(value)) != len(value):
             raise serializers.ValidationError('Reaction emojis must not contain duplicates.')
         return value
+
+class TransferOwnershipSerializer(serializers.Serializer):
+    userId = serializers.IntegerField(min_value=1)

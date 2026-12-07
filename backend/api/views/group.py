@@ -11,7 +11,7 @@ from ..models.post import Post
 from ..models.reaction import Reaction
 from ..notifications import create_join_notifications, notify_group_join
 from ..serializers import GroupSerializer
-from ..serializers.group import GroupReactionEmojisSerializer, JoinGroupSerializer
+from ..serializers.group import GroupReactionEmojisSerializer, JoinGroupSerializer, TransferOwnershipSerializer
 
 @api_view(['GET', 'POST'])
 @permission_classes([IsAuthenticated])
@@ -144,3 +144,26 @@ def remove_group_member(request, group_id, user_id):
         membership = get_object_or_404(GroupMember, group=user_group, user_id=user_id)
         membership.delete()
     return Response(status=status.HTTP_204_NO_CONTENT)
+
+@api_view(['POST'])
+@permission_classes([IsAuthenticated])
+def transfer_group_ownership(request, group_id):
+    serializer = TransferOwnershipSerializer(data=request.data)
+    serializer.is_valid(raise_exception=True)
+    new_owner_id = serializer.validated_data['userId']
+
+    with transaction.atomic():
+        user_group = get_object_or_404(
+            Group.objects.select_for_update().filter(groupmember__user=request.user),
+            pk=group_id,
+        )
+        if user_group.owner_id != request.user.id:
+            raise PermissionDenied('Only the group owner can transfer ownership.')
+        if new_owner_id == request.user.id:
+            raise ValidationError({'userId': 'You already own this group.'})
+        if not GroupMember.objects.filter(group=user_group, user_id=new_owner_id).exists():
+            raise ValidationError({'userId': 'Choose a member of this group.'})
+        user_group.owner_id = new_owner_id
+        user_group.save(update_fields=['owner'])
+
+    return Response(GroupSerializer(user_group).data)

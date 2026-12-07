@@ -27,7 +27,10 @@ import { Timeline } from "@/components/timeline";
 import { TimelinePost } from "@/components/timeline-post";
 import { useAuth } from "@/context/auth";
 import * as authApi from "@/lib/auth-api";
-import { getStoredGroupView, setStoredGroupView } from "@/lib/group-view-storage";
+import {
+  getStoredGroupView,
+  setStoredGroupView,
+} from "@/lib/group-view-storage";
 
 import { PostFilterMenu } from "@/components/post-filter-menu";
 import {
@@ -140,7 +143,9 @@ export default function Group() {
             </Pressable>
             <Pressable
               accessibilityRole="button"
-              accessibilityLabel={isCalendarView ? "Show timeline" : "Show calendar"}
+              accessibilityLabel={
+                isCalendarView ? "Show timeline" : "Show calendar"
+              }
               accessibilityState={{ selected: isCalendarView }}
               disabled={isLoading || isSavingView || !group || !user}
               hitSlop={8}
@@ -161,7 +166,11 @@ export default function Group() {
               <FontAwesomeIcon
                 icon={faCalendar}
                 size={32}
-                color={isCalendarView ? Colors.button.primary.color : Colors.icon.darkLime}
+                color={
+                  isCalendarView
+                    ? Colors.button.primary.color
+                    : Colors.icon.darkLime
+                }
               />
             </Pressable>
 
@@ -215,7 +224,7 @@ export default function Group() {
             settingButton
             onSettingPress={() =>
               router.push({
-                pathname: "/edit-group",
+                pathname: "/group-settings",
                 params: { groupId: String(group.id) },
               })
             }

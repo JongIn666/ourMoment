@@ -126,11 +126,15 @@ async function apiFetch<T>(
   const abort = () => controller.abort();
   const isFormData = options.body instanceof FormData;
   let timedOut = false;
-  const timeout = setTimeout(() => {
-    timedOut = true;
-    controller.abort();
-  }, isFormData ? 120000 : 15000);
-  const timeoutMessage = "The server took too long to respond. Check your connection and try again.";
+  const timeout = setTimeout(
+    () => {
+      timedOut = true;
+      controller.abort();
+    },
+    isFormData ? 120000 : 15000,
+  );
+  const timeoutMessage =
+    "The server took too long to respond. Check your connection and try again.";
   if (options.signal?.aborted) controller.abort();
   else options.signal?.addEventListener("abort", abort, { once: true });
 
@@ -146,9 +150,11 @@ async function apiFetch<T>(
         },
       });
     } catch {
-      throw new Error(timedOut
-        ? timeoutMessage
-        : "Unable to reach the server. Check your connection and try again.");
+      throw new Error(
+        timedOut
+          ? timeoutMessage
+          : "Unable to reach the server. Check your connection and try again.",
+      );
     }
 
     if (response.status === 204) {
@@ -449,8 +455,12 @@ export type JoinNotification = {
   message: string;
 };
 
-export function getJoinNotifications(token: string, after?: number, signal?: AbortSignal) {
-  const query = after === undefined ? '' : `?after=${after}`;
+export function getJoinNotifications(
+  token: string,
+  after?: number,
+  signal?: AbortSignal,
+) {
+  const query = after === undefined ? "" : `?after=${after}`;
   return apiFetch<{ notifications: JoinNotification[]; cursor: number }>(
     `/api/notifications/${query}`,
     { signal },
@@ -466,7 +476,11 @@ export function getGroupNotifications(token: string, groupId: number) {
   );
 }
 
-export function updateGroupNotifications(token: string, groupId: number, notificationsEnabled: boolean) {
+export function updateGroupNotifications(
+  token: string,
+  groupId: number,
+  notificationsEnabled: boolean,
+) {
   return apiFetch<{ notificationsEnabled: boolean }>(
     `/api/groups/${groupId}/notifications/`,
     { method: "PATCH", body: JSON.stringify({ notificationsEnabled }) },
@@ -494,10 +508,26 @@ export function leaveGroup(token: string, groupId: number) {
   );
 }
 
-export function removeGroupMember(token: string, groupId: number, userId: number) {
+export function removeGroupMember(
+  token: string,
+  groupId: number,
+  userId: number,
+) {
   return apiFetch<void>(
     `/api/groups/${groupId}/members/${userId}/`,
     { method: "DELETE" },
+    token,
+  );
+}
+
+export function transferGroupOwnership(
+  token: string,
+  groupId: number,
+  userId: number,
+) {
+  return apiFetch<UserGroup>(
+    `/api/groups/${groupId}/owner/`,
+    { method: "POST", body: JSON.stringify({ userId }) },
     token,
   );
 }
