@@ -31,6 +31,8 @@ from .views import (
     group_tags,
     tag_detail,
     transfer_group_ownership,
+    group_permissions,
+    member_permissions,
 )
 
 urlpatterns = [
@@ -64,4 +66,6 @@ urlpatterns = [
     path('notifications/push-token/', push_token, name='push-token'),
     path('notifications/', join_notifications, name='join-notifications'),
     path('groups/<int:group_id>/owner/', transfer_group_ownership, name='group-transfer-owner'),
+    path('groups/<int:group_id>/permissions/', group_permissions, name='group-permissions'),
+    path('groups/<int:group_id>/members/<int:user_id>/permissions/', member_permissions, name='member-permissions'),
 ]

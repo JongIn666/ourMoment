@@ -51,3 +51,20 @@ class GroupMember(models.Model):
     def __str__(self):
         return f'{self.user.username} in {self.group.name}'
     
+class GroupMemberPermission(models.Model):
+    MANAGE_EMOJIS = 'manage_emojis'
+    CHOICES = [
+        (MANAGE_EMOJIS, 'Add and delete custom emojis'),
+    ]
+
+    member = models.ForeignKey(GroupMember, on_delete=models.CASCADE, related_name='permissions')
+    permission = models.CharField(max_length=40, choices=CHOICES)
+
+    class Meta:
+        db_table = 'group_member_permission'
+        constraints = [
+            models.UniqueConstraint(fields=['member', 'permission'], name='unique_member_permission'),
+        ]
+
+    def __str__(self):
+        return f'{self.member} can {self.permission}'

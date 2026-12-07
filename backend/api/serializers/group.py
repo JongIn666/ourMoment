@@ -1,8 +1,9 @@
 from rest_framework import serializers
 
 from django.contrib.auth import get_user_model
-from ..models.group import Group
+from ..models.group import Group, GroupMemberPermission
 from ..models.profile import Profile
+from ..permission_utils import get_group_permissions
 
 User = get_user_model()
 
@@ -40,11 +41,18 @@ class GroupSerializer(serializers.ModelSerializer):
     members = GroupMemberSerializer(many=True, read_only=True)
     description = serializers.CharField(max_length=200, allow_blank=True, required=False)
     reactionEmojis = serializers.ListField(read_only=True)
+    myPermissions = serializers.SerializerMethodField()
 
     class Meta:
         model = Group
-        fields = ['id', 'name', 'description', 'owner', 'reactionEmojis', 'inviteCode', 'members', 'createdAt']
+        fields = ['id', 'name', 'description', 'owner', 'reactionEmojis', 'inviteCode', 'members', 'createdAt', 'myPermissions']
         read_only_fields = ['inviteCode', 'owner']
+
+    def get_myPermissions(self, group):
+        request = self.context.get('request')
+        if request is None:
+            return []
+        return get_group_permissions(group, request.user)
 
     def validate_name(self, value):
         name = value.strip()
@@ -78,3 +86,9 @@ class GroupReactionEmojisSerializer(serializers.Serializer):
 
 class TransferOwnershipSerializer(serializers.Serializer):
     userId = serializers.IntegerField(min_value=1)
+
+class MemberPermissionsSerializer(serializers.Serializer):
+    permissions = serializers.ListField(
+        child=serializers.ChoiceField(choices=GroupMemberPermission.CHOICES),
+        allow_empty=True,
+    )

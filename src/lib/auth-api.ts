@@ -29,6 +29,7 @@ export type UserGroup = {
   inviteCode: string;
   members: GroupMember[];
   createdAt: string;
+  myPermissions: string[];
 };
 
 export type UserPost = {
@@ -528,6 +529,32 @@ export function transferGroupOwnership(
   return apiFetch<UserGroup>(
     `/api/groups/${groupId}/owner/`,
     { method: "POST", body: JSON.stringify({ userId }) },
+    token,
+  );
+}
+
+export type GroupPermissions = {
+  available: { key: string; label: string }[];
+  members: { userId: number; permissions: string[] }[];
+};
+
+export function getGroupPermissions(token: string, groupId: number) {
+  return apiFetch<GroupPermissions>(
+    `/api/groups/${groupId}/permissions/`,
+    {},
+    token,
+  );
+}
+
+export function setMemberPermissions(
+  token: string,
+  groupId: number,
+  userId: number,
+  permissions: string[],
+) {
+  return apiFetch<{ userId: number; permissions: string[] }>(
+    `/api/groups/${groupId}/members/${userId}/permissions/`,
+    { method: "PUT", body: JSON.stringify({ permissions }) },
     token,
   );
 }

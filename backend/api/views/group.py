@@ -6,12 +6,13 @@ from rest_framework.permissions import IsAuthenticated
 from rest_framework.response import Response
 from rest_framework import status
 
-from ..models.group import Group, GroupMember
+from ..models.group import Group, GroupMember, GroupMemberPermission
 from ..models.post import Post
 from ..models.reaction import Reaction
 from ..notifications import create_join_notifications, notify_group_join
 from ..serializers import GroupSerializer
-from ..serializers.group import GroupReactionEmojisSerializer, JoinGroupSerializer, TransferOwnershipSerializer
+from ..permission_utils import has_group_permission
+from ..serializers.group import GroupReactionEmojisSerializer, JoinGroupSerializer, MemberPermissionsSerializer, TransferOwnershipSerializer
 
 @api_view(['GET', 'POST'])
 @permission_classes([IsAuthenticated])
@@ -64,7 +65,7 @@ def group_detail(request, group_id):
         pk=group_id,
     )
     if request.method == 'PATCH':
-        serializer = GroupSerializer(user_group, data=request.data, partial=True)
+        serializer = GroupSerializer(user_group, data=request.data, partial=True, context={'request': request})
         serializer.is_valid(raise_exception=True)
         serializer.save()
         return Response(serializer.data)
@@ -73,7 +74,7 @@ def group_detail(request, group_id):
         user_group.delete()
         return Response(status=204)
 
-    return Response(GroupSerializer(user_group).data)
+    return Response(GroupSerializer(user_group, context={'request': request}).data)
 
 
 @api_view(['GET', 'PATCH'])
@@ -85,6 +86,8 @@ def group_reaction_emojis(request, group_id):
     )
 
     if request.method == 'PATCH':
+        if not has_group_permission(user_group, request.user, GroupMemberPermission.MANAGE_EMOJIS):
+            raise PermissionDenied('You do not have permission to change custom emojis.')
         serializer = GroupReactionEmojisSerializer(data=request.data)
         serializer.is_valid(raise_exception=True)
         reaction_emojis = serializer.validated_data['reactionEmojis']
@@ -166,4 +169,48 @@ def transfer_group_ownership(request, group_id):
         user_group.owner_id = new_owner_id
         user_group.save(update_fields=['owner'])
 
-    return Response(GroupSerializer(user_group).data)
+    return Response(GroupSerializer(user_group, context={'request': request}).data)
+
+@api_view(['GET'])
+@permission_classes([IsAuthenticated])
+def group_permissions(request, group_id):
+    user_group = get_object_or_404(Group.objects.filter(groupmember__user=request.user), pk=group_id)
+    if user_group.owner_id != request.user.id:
+        raise PermissionDenied('Only the group owner can view member permissions.')
+
+    grants = {}
+    for user_id, permission in GroupMemberPermission.objects.filter(
+        member__group=user_group,
+    ).values_list('member__user_id', 'permission'):
+        grants.setdefault(user_id, []).append(permission)
+
+    member_ids = user_group.groupmember_set.exclude(user_id=user_group.owner_id).values_list('user_id', flat=True)
+    return Response({
+        'available': [{'key': key, 'label': label} for key, label in GroupMemberPermission.CHOICES],
+        'members': [{'userId': user_id, 'permissions': grants.get(user_id, [])} for user_id in member_ids],
+    })
+
+
+@api_view(['PUT'])
+@permission_classes([IsAuthenticated])
+def member_permissions(request, group_id, user_id):
+    serializer = MemberPermissionsSerializer(data=request.data)
+    serializer.is_valid(raise_exception=True)
+    wanted = set(serializer.validated_data['permissions'])
+
+    with transaction.atomic():
+        user_group = get_object_or_404(
+            Group.objects.select_for_update().filter(groupmember__user=request.user),
+            pk=group_id,
+        )
+        if user_group.owner_id != request.user.id:
+            raise PermissionDenied('Only the group owner can change permissions.')
+        if user_id == user_group.owner_id:
+            raise ValidationError('The owner already has every permission.')
+        membership = get_object_or_404(GroupMember, group=user_group, user_id=user_id)
+
+        GroupMemberPermission.objects.filter(member=membership).exclude(permission__in=wanted).delete()
+        for permission in wanted:
+            GroupMemberPermission.objects.get_or_create(member=membership, permission=permission)
+
+    return Response({'userId': user_id, 'permissions': sorted(wanted)})
