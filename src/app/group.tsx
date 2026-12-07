@@ -45,6 +45,10 @@ import { TagColorMenu } from "@/components/tag-color-menu";
 import { faPalette } from "@fortawesome/free-solid-svg-icons/faPalette";
 import { faTag } from "@fortawesome/free-solid-svg-icons/faTag";
 
+import { HolidayMenu } from "@/components/holiday-menu";
+import { getHolidaysOn } from "@/lib/holidays";
+import { faGift } from "@fortawesome/free-solid-svg-icons/faGift";
+
 export default function Group() {
   const router = useRouter();
   const { groupId } = useLocalSearchParams<{ groupId?: string }>();
@@ -61,6 +65,7 @@ export default function Group() {
   const [isTagColorsOpen, setIsTagColorsOpen] = useState(false);
   const [isCalendarView, setIsCalendarView] = useState(false);
   const [isSavingView, setIsSavingView] = useState(false);
+  const [isHolidaysOpen, setIsHolidaysOpen] = useState(false);
 
   useFocusEffect(
     useCallback(() => {
@@ -137,6 +142,17 @@ export default function Group() {
             >
               <FontAwesomeIcon
                 icon={faPalette}
+                size={32}
+                color={Colors.icon.darkLime}
+              />
+            </Pressable>
+            <Pressable
+              accessibilityLabel="Holidays"
+              hitSlop={8}
+              onPress={() => setIsHolidaysOpen(true)}
+            >
+              <FontAwesomeIcon
+                icon={faGift}
                 size={32}
                 color={Colors.icon.darkLime}
               />
@@ -257,6 +273,7 @@ export default function Group() {
             ) : isCalendarView ? (
               <MonthlyMedia
                 posts={visiblePosts}
+                members={group?.members ?? []}
                 onPostPress={(postId) =>
                   router.push({
                     pathname: "/post/[postId]",
@@ -289,6 +306,9 @@ export default function Group() {
                     media={post.media}
                     link={post.link}
                     weather={post.weather}
+                    holidays={
+                      group ? getHolidaysOn(postDate, group.members) : []
+                    }
                     tags={post.tags ?? []}
                     emojiReacts={[]}
                     reactionEmojis={group?.reactionEmojis ?? []}
@@ -371,6 +391,11 @@ export default function Group() {
           members={group ? group.members : []}
           onChange={setFilters}
           onClose={() => setIsFilterMenuOpen(false)}
+        />
+        <HolidayMenu
+          visible={isHolidaysOpen}
+          members={group?.members ?? []}
+          onClose={() => setIsHolidaysOpen(false)}
         />
         <NewTagMenu
           visible={isNewTagOpen}
