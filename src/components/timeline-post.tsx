@@ -3,6 +3,7 @@ import { ReactionMenu } from "@/components/reaction-menu";
 import { WhiteBox } from "@/components/white-box";
 import { Colors } from "@/constants/theme";
 import type { Media, Tag } from "@/lib/auth-api";
+import type { Holiday } from "@/lib/holidays";
 import { getWeatherOption } from "@/lib/weather";
 import { useState } from "react";
 import {
@@ -40,6 +41,7 @@ export type TimelinePostProps = ViewProps & {
   reactionCounts?: Record<string, number>;
   myReactions?: string[];
   onReact?: (emoji: string) => Promise<void>;
+  holidays?: Holiday[];
 };
 
 export function TimelinePost({
@@ -62,6 +64,7 @@ export function TimelinePost({
   reactionCounts = {},
   myReactions = [],
   onReact,
+  holidays = [],
 }: TimelinePostProps) {
   const [showMoreActions, setShowMoreActions] = useState(false);
   const [showDeleteConfirmation, setShowDeleteConfirmation] = useState(false);
@@ -80,6 +83,7 @@ export function TimelinePost({
   const [posterName, ...excerptLines] = excerpt.split("\n");
   const postContent = excerptLines.join("\n");
   const postColor = tags[0]?.color || undefined;
+  const holiday = holidays[0];
 
   async function handleReactionSelect(emoji: string) {
     if (!onReact) return;
@@ -104,13 +108,27 @@ export function TimelinePost({
               {dateLabel}
             </Text>
             <Text style={styles.timeLabel}>{timeLabel}</Text>
+            {holiday && (
+              <Text style={styles.holidayLabel} numberOfLines={1}>
+                {holiday.name}
+              </Text>
+            )}
           </View>
         )}
 
         {!startOfDate && <Text style={styles.timeLabel}>{timeLabel}</Text>}
 
         <View style={styles.timeCircleContain}>
-          <View style={styles.timeCircle} />
+          {holiday ? (
+            <View
+              accessibilityLabel={holiday.name}
+              style={styles.holidayMarker}
+            >
+              <Text style={styles.holidayEmoji}>{holiday.emoji}</Text>
+            </View>
+          ) : (
+            <View style={styles.timeCircle} />
+          )}
         </View>
       </View>
       <WhiteBox
@@ -497,5 +515,24 @@ const styles = StyleSheet.create({
   },
   reactionCountText: {
     fontSize: 14,
+  },
+  holidayMarker: {
+    width: 26,
+    height: 26,
+    justifyContent: "center",
+    alignItems: "center",
+    borderRadius: 13,
+    borderWidth: 2,
+    borderColor: Colors.button.primary.border,
+    backgroundColor: Colors.box.background,
+  },
+  holidayEmoji: {
+    fontSize: 14,
+  },
+  holidayLabel: {
+    color: Colors.heading,
+    fontSize: 10,
+    fontWeight: "700",
+    maxWidth: 70,
   },
 });
