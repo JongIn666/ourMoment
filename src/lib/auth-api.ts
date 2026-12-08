@@ -1,6 +1,7 @@
 import { API_URL } from "@/constants/api";
 import { File } from "expo-file-system";
 import type { ImagePickerAsset } from "expo-image-picker";
+import { emptyLocation, type PostLocation } from "@/lib/post-location";
 
 export type Profile = {
   username: string;
@@ -32,7 +33,7 @@ export type UserGroup = {
   myPermissions: string[];
 };
 
-export type UserPost = {
+export type UserPost = PostLocation & {
   id: number;
   author: {
     id: number;
@@ -333,6 +334,7 @@ export function createPost(
   isDraft = false,
   weather = "",
   tagIds: number[] = [],
+  location: PostLocation = emptyLocation,
 ) {
   const body = new FormData();
   body.append("content", post.content);
@@ -341,6 +343,7 @@ export function createPost(
   body.append("weather", weather);
   body.append("tagIds", JSON.stringify(tagIds));
   body.append("isDraft", String(isDraft));
+  appendPostLocation(body, location);
   media.forEach((asset) => {
     body.append("uploads", asset.file ?? new File(asset.uri));
   });
@@ -391,6 +394,7 @@ export function updatePost(
   isDraft?: boolean,
   weather?: string,
   tagIds?: number[],
+  location?: PostLocation,
 ) {
   const body = new FormData();
   body.append("content", content);
@@ -399,6 +403,7 @@ export function updatePost(
   if (isDraft !== undefined) body.append("isDraft", String(isDraft));
   if (weather !== undefined) body.append("weather", weather);
   if (tagIds !== undefined) body.append("tagIds", JSON.stringify(tagIds));
+  if (location !== undefined) appendPostLocation(body, location);
   media.forEach((asset) =>
     body.append("uploads", asset.file ?? new File(asset.uri)),
   );
@@ -411,6 +416,12 @@ export function updatePost(
     },
     token,
   );
+}
+
+function appendPostLocation(body: FormData, value: PostLocation) {
+  body.append("location", value.location.trim());
+  body.append("latitude", value.latitude === null ? "" : String(value.latitude));
+  body.append("longitude", value.longitude === null ? "" : String(value.longitude));
 }
 
 export function updateGroup(

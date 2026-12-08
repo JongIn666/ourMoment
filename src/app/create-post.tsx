@@ -15,6 +15,7 @@ import { BackButtonView } from "@/components/back-button-view";
 import { DateTimeFields } from "@/components/date-time-fields";
 import { LoginButton } from "@/components/login-button";
 import { PostMedia } from "@/components/post-media";
+import { PostLocationField } from "@/components/post-location-field";
 import { SafeAreaViewThemed } from "@/components/safe-area-themed";
 import { TagPicker } from "@/components/tag-picker";
 import { TextInputThemed } from "@/components/text-input-themed";
@@ -22,8 +23,10 @@ import { WeatherMenu } from "@/components/weather-menu";
 import { Colors } from "@/constants/theme";
 import { useAuth } from "@/context/auth";
 import { usePostMedia } from "@/hooks/use-post-media";
+import { usePostLocation } from "@/hooks/use-post-location";
 import * as authApi from "@/lib/auth-api";
 import { parsePostLink } from "@/lib/post-link";
+import { getPostLocation } from "@/lib/post-location";
 
 export default function CreatePost() {
   const router = useRouter();
@@ -32,6 +35,8 @@ export default function CreatePost() {
     draftId?: string;
   }>();
   const { token } = useAuth();
+  const postLocation = usePostLocation(!draftId);
+  const setLocation = postLocation.setLocation;
   const [draftPost, setDraftPost] = useState<authApi.UserPost | null>(null);
   const [content, setContent] = useState("");
   const [link, setLink] = useState("");
@@ -80,6 +85,7 @@ export default function CreatePost() {
         setContent(post.content);
         setLink(post.link);
         setWeather(post.weather ?? "");
+        setLocation(getPostLocation(post));
         setTagIds(post.tags.map((tag) => tag.id));
         setPostDate(new Date(post.createdAt));
         setRemovedMedia([]);
@@ -101,7 +107,7 @@ export default function CreatePost() {
     return () => {
       isActive = false;
     };
-  }, [draftId, groupId, token, setMedia]);
+  }, [draftId, groupId, token, setMedia, setLocation]);
 
   useEffect(() => {
     const id = Number(groupId);
@@ -174,6 +180,7 @@ export default function CreatePost() {
           isDraft,
           weather,
           tagIds,
+          postLocation.location,
         );
       } else {
         await authApi.createPost(
@@ -188,6 +195,7 @@ export default function CreatePost() {
           isDraft,
           weather,
           tagIds,
+          postLocation.location,
         );
       }
       router.dismissTo({ pathname: "/group", params: { groupId: String(id) } });
@@ -282,6 +290,14 @@ export default function CreatePost() {
               value={link}
             />
 
+            <PostLocationField
+              value={postLocation.location}
+              onChange={setLocation}
+              onUseCurrent={postLocation.useCurrentLocation}
+              isLocating={postLocation.isLocating}
+              error={postLocation.locationError}
+              disabled={isLoadingDraft || isSaving || isPicking}
+            />
             <View style={styles.weatherSection}>
               <Text style={styles.label}>Weather</Text>
               <WeatherMenu

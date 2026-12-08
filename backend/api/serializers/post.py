@@ -1,3 +1,4 @@
+import math
 import uuid
 
 from django.contrib.auth import get_user_model
@@ -72,10 +73,12 @@ class PostSerializer(serializers.ModelSerializer):
     )
     tags = serializers.SerializerMethodField()
     tagIds = serializers.JSONField(required=False, write_only=True)
+    latitude = serializers.FloatField(required=False, allow_null=True, min_value=-90, max_value=90)
+    longitude = serializers.FloatField(required=False, allow_null=True, min_value=-180, max_value=180)
 
     class Meta:
         model = Post
-        fields = ['id', 'author', 'group', 'createdAt', 'content', 'link', 'weather', 'isDraft', 'editedAt', 'media', 'uploads', 'removedMedia', 'reactionCounts', 'myReactions', 'tags', 'tagIds']
+        fields = ['id', 'author', 'group', 'createdAt', 'content', 'link', 'weather', 'location', 'latitude', 'longitude', 'isDraft', 'editedAt', 'media', 'uploads', 'removedMedia', 'reactionCounts', 'myReactions', 'tags', 'tagIds']
         read_only_fields = ['id', 'author', 'group', 'editedAt']
 
     def get_myReactions(self, post):
@@ -105,6 +108,13 @@ class PostSerializer(serializers.ModelSerializer):
         return uploads
 
     def validate(self, attrs):
+        latitude = attrs.get('latitude', self.instance.latitude if self.instance else None)
+        longitude = attrs.get('longitude', self.instance.longitude if self.instance else None)
+        if (latitude is None) != (longitude is None):
+            raise serializers.ValidationError({'location': 'Provide both latitude and longitude, or clear both.'})
+        for field, value in [('latitude', latitude), ('longitude', longitude)]:
+            if value is not None and not math.isfinite(value):
+                raise serializers.ValidationError({field: 'Enter a valid coordinate.'})
         content = attrs.get('content', self.instance.content if self.instance else '')
         link = attrs.get('link', self.instance.link if self.instance else '')
         is_draft = attrs.get('isDraft', self.instance.isDraft if self.instance else False)

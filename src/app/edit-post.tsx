@@ -15,6 +15,7 @@ import { BackButtonView } from "@/components/back-button-view";
 import { DateTimeFields } from "@/components/date-time-fields";
 import { LoginButton } from "@/components/login-button";
 import { PostMedia } from "@/components/post-media";
+import { PostLocationField } from "@/components/post-location-field";
 import { SafeAreaViewThemed } from "@/components/safe-area-themed";
 import { TagPicker } from "@/components/tag-picker";
 import { TextInputThemed } from "@/components/text-input-themed";
@@ -22,8 +23,10 @@ import { WeatherMenu } from "@/components/weather-menu";
 import { Colors } from "@/constants/theme";
 import { useAuth } from "@/context/auth";
 import { usePostMedia } from "@/hooks/use-post-media";
+import { usePostLocation } from "@/hooks/use-post-location";
 import * as authApi from "@/lib/auth-api";
 import { parsePostLink } from "@/lib/post-link";
+import { getPostLocation } from "@/lib/post-location";
 
 export default function EditPost() {
   const router = useRouter();
@@ -37,6 +40,8 @@ export default function EditPost() {
     createdAt?: string;
   }>();
   const { token } = useAuth();
+  const postLocation = usePostLocation();
+  const setLocation = postLocation.setLocation;
   const { media, setMedia, isPicking, mediaError, handlePickMedia } =
     usePostMedia();
   const [loadedPost, setPost] = useState<authApi.UserPost | null>(null);
@@ -68,6 +73,7 @@ export default function EditPost() {
           setContent(currentPost.content);
           setLink(currentPost.link);
           setWeather(currentPost.weather ?? "");
+          setLocation(getPostLocation(currentPost));
           setTagIds(currentPost.tags.map((tag) => tag.id));
           if (currentPost.group) {
             authApi
@@ -96,7 +102,7 @@ export default function EditPost() {
     return () => {
       isActive = false;
     };
-  }, [postId, token, setMedia]);
+  }, [postId, token, setMedia, setLocation]);
 
   const attachments = [
     ...(post?.media ?? []).filter((item) => !removedMedia.includes(item.id)),
@@ -133,6 +139,7 @@ export default function EditPost() {
         undefined,
         weather,
         post.group ? tagIds : undefined,
+        postLocation.location,
       );
       if (router.canGoBack()) {
         router.back();
@@ -232,6 +239,14 @@ export default function EditPost() {
               value={link}
             />
 
+            <PostLocationField
+              value={postLocation.location}
+              onChange={setLocation}
+              onUseCurrent={postLocation.useCurrentLocation}
+              isLocating={postLocation.isLocating}
+              error={postLocation.locationError}
+              disabled={!post || isSaving || isPicking}
+            />
             <View style={styles.weatherSection}>
               <Text style={styles.label}>Weather</Text>
               <WeatherMenu

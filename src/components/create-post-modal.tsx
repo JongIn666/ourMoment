@@ -14,6 +14,7 @@ import { LoginButton } from "@/components/login-button";
 import { ModalClose } from "@/components/modal-close";
 import { ModalView } from "@/components/modal-view";
 import { PostMedia } from "@/components/post-media";
+import { PostLocationField } from "@/components/post-location-field";
 import { TagPicker } from "@/components/tag-picker";
 import { TextInputThemed } from "@/components/text-input-themed";
 import { WeatherMenu } from "@/components/weather-menu";
@@ -21,6 +22,7 @@ import { WhiteBox } from "@/components/white-box";
 import { Colors } from "@/constants/theme";
 import { useAuth } from "@/context/auth";
 import { usePostMedia } from "@/hooks/use-post-media";
+import { usePostLocation } from "@/hooks/use-post-location";
 import * as authApi from "@/lib/auth-api";
 import { parsePostLink } from "@/lib/post-link";
 
@@ -40,6 +42,7 @@ export function CreatePostModal({
   onCreated,
 }: CreatePostModalProps) {
   const { token } = useAuth();
+  const postLocation = usePostLocation(visibleBoolean);
   const [content, setContent] = useState("");
   const [link, setLink] = useState("");
   const [weather, setWeather] = useState("");
@@ -74,11 +77,13 @@ export function CreatePostModal({
         isDraft,
         weather,
         tagIds,
+        postLocation.location,
       );
       onCreated(createdPost, isDraft);
       setContent("");
       setLink("");
       setWeather("");
+      postLocation.resetLocation();
       setTagIds([]);
       setMedia([]);
       setPostDate(new Date());
@@ -165,6 +170,14 @@ export function CreatePostModal({
                 onChangeText={setLink}
                 placeholder="https://example.com"
                 value={link}
+              />
+              <PostLocationField
+                value={postLocation.location}
+                onChange={postLocation.setLocation}
+                onUseCurrent={postLocation.useCurrentLocation}
+                isLocating={postLocation.isLocating}
+                error={postLocation.locationError}
+                disabled={isSaving || isPicking}
               />
               <View style={styles.section}>
                 <Text style={styles.label}>Weather</Text>

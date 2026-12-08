@@ -35,6 +35,7 @@ export type TimelinePostProps = ViewProps & {
   media?: Media[];
   link?: string;
   weather?: string;
+  location?: string;
   reactionEmojis?: string[];
   reactionCounts?: Record<string, number>;
   myReactions?: string[];
@@ -56,6 +57,7 @@ export function TimelinePost({
   media = [],
   link = "",
   weather = "",
+  location = "",
   reactionEmojis = [],
   reactionCounts = {},
   myReactions = [],
@@ -197,6 +199,7 @@ export function TimelinePost({
             </Text>
           </Pressable>
         )}
+        {!!location && <Text style={styles.postLocation}>📍 {location}</Text>}
         {media.length > 0 && <PostMedia compact media={media} />}
         {!!weather && (
           <Text accessibilityLabel="Post weather" style={styles.weather}>
@@ -466,6 +469,10 @@ const styles = StyleSheet.create({
     color: Colors.textLink,
     fontSize: 14,
     textDecorationLine: "underline",
+  },
+  postLocation: {
+    color: Colors.heading,
+    fontSize: 13,
   },
   weather: {
     alignSelf: "flex-start",

@@ -249,6 +249,7 @@ export default function Profile() {
                     media={post.media}
                     link={post.link}
                     weather={post.weather}
+                    location={post.location}
                     reactionCounts={post.reactionCounts ?? {}}
                     tags={post.tags ?? []}
                     emojiReacts={[]}

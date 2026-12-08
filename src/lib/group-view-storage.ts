@@ -1,7 +1,7 @@
 import * as SecureStore from "expo-secure-store";
 import { Platform } from "react-native";
 
-type GroupView = "timeline" | "calendar";
+export type GroupView = "timeline" | "calendar" | "map";
 
 function storageKey(userId: number, groupId: number) {
   return `ourmoment.groupView.${userId}.${groupId}`;
@@ -12,7 +12,7 @@ export async function getStoredGroupView(userId: number, groupId: number): Promi
   const view = Platform.OS === "web"
     ? window.localStorage.getItem(key)
     : await SecureStore.getItemAsync(key);
-  return view === "calendar" ? "calendar" : "timeline";
+  return view === "calendar" || view === "map" ? view : "timeline";
 }
 
 export async function setStoredGroupView(userId: number, groupId: number, view: GroupView) {

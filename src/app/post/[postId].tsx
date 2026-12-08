@@ -132,6 +132,8 @@ export default function PostDetail() {
               </View>
             </View>
 
+            {!!post.location && <Text style={styles.location}>📍 {post.location}</Text>}
+
             {!!post.content && (
               <Text style={styles.caption}>{post.content}</Text>
             )}
@@ -309,6 +311,10 @@ const styles = StyleSheet.create({
     color: "#000000",
     fontSize: 17,
     lineHeight: 25,
+  },
+  location: {
+    color: Colors.heading,
+    fontSize: 15,
   },
   mediaGrid: {
     flexDirection: "row",

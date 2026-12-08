@@ -23,6 +23,7 @@ import { BackButtonView } from "@/components/back-button-view";
 import { CreatePostModal } from "@/components/create-post-modal";
 import { HomeEntry } from "@/components/home-entry";
 import { MonthlyMedia } from "@/components/monthly-media";
+import { PostsMap } from "@/components/posts-map";
 import { Timeline } from "@/components/timeline";
 import { TimelinePost } from "@/components/timeline-post";
 import { useAuth } from "@/context/auth";
@@ -30,6 +31,7 @@ import * as authApi from "@/lib/auth-api";
 import {
   getStoredGroupView,
   setStoredGroupView,
+  type GroupView,
 } from "@/lib/group-view-storage";
 
 import { PostFilterMenu } from "@/components/post-filter-menu";
@@ -44,6 +46,7 @@ import { NewTagMenu } from "@/components/new-tag-menu";
 import { TagColorMenu } from "@/components/tag-color-menu";
 import { faPalette } from "@fortawesome/free-solid-svg-icons/faPalette";
 import { faTag } from "@fortawesome/free-solid-svg-icons/faTag";
+import { faMapLocationDot } from "@fortawesome/free-solid-svg-icons/faMapLocationDot";
 
 export default function Group() {
   const router = useRouter();
@@ -59,7 +62,8 @@ export default function Group() {
   const [tags, setTags] = useState<authApi.Tag[]>([]);
   const [isNewTagOpen, setIsNewTagOpen] = useState(false);
   const [isTagColorsOpen, setIsTagColorsOpen] = useState(false);
-  const [isCalendarView, setIsCalendarView] = useState(false);
+  const [view, setView] = useState<GroupView>("timeline");
+  const isCalendarView = view === "calendar";
   const [isSavingView, setIsSavingView] = useState(false);
 
   useFocusEffect(
@@ -81,14 +85,14 @@ export default function Group() {
         authApi.getGroup(token, id),
         authApi.getGroupPosts(token, id),
         authApi.getGroupTags(token, id),
-        getStoredGroupView(userId, id).catch(() => "timeline"),
+        getStoredGroupView(userId, id).catch((): GroupView => "timeline"),
       ])
         .then(([currentGroup, currentPosts, currentTags, storedView]) => {
           if (isActive) {
             setGroup(currentGroup);
             setPosts(currentPosts);
             setTags(currentTags);
-            setIsCalendarView(storedView === "calendar");
+            setView(storedView);
           }
         })
         .catch((caughtError: unknown) => {
@@ -111,6 +115,19 @@ export default function Group() {
   );
 
   const visiblePosts = filterPosts(posts, filters);
+
+  async function changeView(nextView: GroupView) {
+    if (!user || !group || isSavingView) return;
+    setIsSavingView(true);
+    try {
+      await setStoredGroupView(user.id, group.id, nextView);
+      setView(nextView);
+    } catch {
+      Alert.alert("Could not save view", "Please try again.");
+    } finally {
+      setIsSavingView(false);
+    }
+  }
 
   return (
     <SafeAreaProvider>
@@ -149,19 +166,7 @@ export default function Group() {
               accessibilityState={{ selected: isCalendarView }}
               disabled={isLoading || isSavingView || !group || !user}
               hitSlop={8}
-              onPress={async () => {
-                if (!user || !group) return;
-                setIsSavingView(true);
-                try {
-                  const nextView = isCalendarView ? "timeline" : "calendar";
-                  await setStoredGroupView(user.id, group.id, nextView);
-                  setIsCalendarView(nextView === "calendar");
-                } catch {
-                  Alert.alert("Could not save view", "Please try again.");
-                } finally {
-                  setIsSavingView(false);
-                }
-              }}
+              onPress={() => changeView(isCalendarView ? "timeline" : "calendar")}
             >
               <FontAwesomeIcon
                 icon={faCalendar}
@@ -172,6 +177,17 @@ export default function Group() {
                     : Colors.icon.darkLime
                 }
               />
+            </Pressable>
+
+            <Pressable
+              accessibilityRole="button"
+              accessibilityLabel={view === "map" ? "Show timeline" : "Show map"}
+              accessibilityState={{ selected: view === "map" }}
+              disabled={isLoading || isSavingView || !group || !user}
+              hitSlop={8}
+              onPress={() => changeView(view === "map" ? "timeline" : "map")}
+            >
+              <FontAwesomeIcon icon={faMapLocationDot} size={32} color={view === "map" ? Colors.button.primary.color : Colors.icon.darkLime} />
             </Pressable>
 
             <Pressable
@@ -231,119 +247,127 @@ export default function Group() {
           />
         ) : null}
 
-        <ScrollView
-          key={isCalendarView ? "calendar" : "timeline"}
-          contentContainerStyle={[
-            styles.mainContainer,
-            isCalendarView && styles.calendarContainer,
-          ]}
-          style={styles.mainContainerSelf}
-        >
-          {!isCalendarView && <Timeline />}
+        {view === "map" && group && !isLoading && !error ? (
+          <PostsMap
+            posts={visiblePosts}
+            onPostPress={(postId) => router.push({ pathname: "/post/[postId]", params: { postId: String(postId) } })}
+          />
+        ) : (
+          <ScrollView
+            key={isCalendarView ? "calendar" : "timeline"}
+            contentContainerStyle={[
+              styles.mainContainer,
+              isCalendarView && styles.calendarContainer,
+            ]}
+            style={styles.mainContainerSelf}
+          >
+            {!isCalendarView && <Timeline />}
 
-          <View style={styles.postsContain}>
-            {isLoading ? (
-              <View style={styles.postsState}>
-                <ActivityIndicator color={Colors.heading} />
-              </View>
-            ) : error ? (
-              <Text style={styles.postsEmpty}>{error}</Text>
-            ) : posts.length === 0 ? (
-              <Text style={styles.postsEmpty}>No posts in this group yet.</Text>
-            ) : visiblePosts.length === 0 ? (
-              <Text style={styles.postsEmpty}>
-                No posts match these filters.
-              </Text>
-            ) : isCalendarView ? (
-              <MonthlyMedia
-                posts={visiblePosts}
-                onPostPress={(postId) =>
-                  router.push({
-                    pathname: "/post/[postId]",
-                    params: { postId: String(postId) },
-                  })
-                }
-              />
-            ) : (
-              visiblePosts.map((post, index) => {
-                const postDate = new Date(post.createdAt);
-                const previousDate =
-                  index > 0
-                    ? new Date(visiblePosts[index - 1].createdAt)
-                    : null;
-                const startsNewDate =
-                  !previousDate ||
-                  postDate.toDateString() !== previousDate.toDateString();
+            <View style={styles.postsContain}>
+              {isLoading ? (
+                <View style={styles.postsState}>
+                  <ActivityIndicator color={Colors.heading} />
+                </View>
+              ) : error ? (
+                <Text style={styles.postsEmpty}>{error}</Text>
+              ) : posts.length === 0 ? (
+                <Text style={styles.postsEmpty}>No posts in this group yet.</Text>
+              ) : visiblePosts.length === 0 ? (
+                <Text style={styles.postsEmpty}>
+                  No posts match these filters.
+                </Text>
+              ) : isCalendarView ? (
+                <MonthlyMedia
+                  posts={visiblePosts}
+                  onPostPress={(postId) =>
+                    router.push({
+                      pathname: "/post/[postId]",
+                      params: { postId: String(postId) },
+                    })
+                  }
+                />
+              ) : (
+                visiblePosts.map((post, index) => {
+                  const postDate = new Date(post.createdAt);
+                  const previousDate =
+                    index > 0
+                      ? new Date(visiblePosts[index - 1].createdAt)
+                      : null;
+                  const startsNewDate =
+                    !previousDate ||
+                    postDate.toDateString() !== previousDate.toDateString();
 
-                return (
-                  <TimelinePost
-                    key={post.id}
-                    date={postDate}
-                    startOfDate={startsNewDate}
-                    userIcon={
-                      post.author.profilePicUrl
-                        ? { uri: post.author.profilePicUrl }
-                        : require("@/assets/images/placeholder/jet-the-hmmmawk.png")
-                    }
-                    excerpt={`${post.author.displayName || post.author.username}\n${post.content}`}
-                    media={post.media}
-                    link={post.link}
-                    weather={post.weather}
-                    tags={post.tags ?? []}
-                    emojiReacts={[]}
-                    reactionEmojis={group?.reactionEmojis ?? []}
-                    reactionCounts={post.reactionCounts ?? {}}
-                    myReactions={post.myReactions ?? []}
-                    commentNum={0}
-                    onOpenPress={() =>
-                      router.push({
-                        pathname: "/post/[postId]",
-                        params: { postId: String(post.id) },
-                      })
-                    }
-                    isOwnPost={post.author.id === user?.id}
-                    onReact={async (emoji) => {
-                      if (!token)
-                        throw new Error("Please sign in again to react.");
-                      const updatedPost = await authApi.setPostReaction(
-                        token,
-                        post.id,
-                        emoji,
-                        !post.myReactions.includes(emoji),
-                      );
-                      setPosts((currentPosts) =>
-                        currentPosts.map((item) =>
-                          item.id === updatedPost.id ? updatedPost : item,
-                        ),
-                      );
-                    }}
-                    onDelete={async () => {
-                      if (!token)
-                        throw new Error(
-                          "Please sign in again to delete this post.",
+                  return (
+                    <TimelinePost
+                      key={post.id}
+                      date={postDate}
+                      startOfDate={startsNewDate}
+                      userIcon={
+                        post.author.profilePicUrl
+                          ? { uri: post.author.profilePicUrl }
+                          : require("@/assets/images/placeholder/jet-the-hmmmawk.png")
+                      }
+                      excerpt={`${post.author.displayName || post.author.username}\n${post.content}`}
+                      media={post.media}
+                      link={post.link}
+                      weather={post.weather}
+                      location={post.location}
+                      tags={post.tags ?? []}
+                      emojiReacts={[]}
+                      reactionEmojis={group?.reactionEmojis ?? []}
+                      reactionCounts={post.reactionCounts ?? {}}
+                      myReactions={post.myReactions ?? []}
+                      commentNum={0}
+                      onOpenPress={() =>
+                        router.push({
+                          pathname: "/post/[postId]",
+                          params: { postId: String(post.id) },
+                        })
+                      }
+                      isOwnPost={post.author.id === user?.id}
+                      onReact={async (emoji) => {
+                        if (!token)
+                          throw new Error("Please sign in again to react.");
+                        const updatedPost = await authApi.setPostReaction(
+                          token,
+                          post.id,
+                          emoji,
+                          !post.myReactions.includes(emoji),
                         );
-                      await authApi.deletePost(token, post.id);
-                      setPosts((currentPosts) =>
-                        currentPosts.filter(({ id }) => id !== post.id),
-                      );
-                    }}
-                    onEditPress={() => {
-                      router.push({
-                        pathname: "/edit-post",
-                        params: {
-                          postId: String(post.id),
-                          groupId: String(post.group),
-                          content: post.content,
-                          createdAt: post.createdAt,
-                        },
-                      });
-                    }}
-                  />
-                );
-              })
-            )}
-          </View>
-        </ScrollView>
+                        setPosts((currentPosts) =>
+                          currentPosts.map((item) =>
+                            item.id === updatedPost.id ? updatedPost : item,
+                          ),
+                        );
+                      }}
+                      onDelete={async () => {
+                        if (!token)
+                          throw new Error(
+                            "Please sign in again to delete this post.",
+                          );
+                        await authApi.deletePost(token, post.id);
+                        setPosts((currentPosts) =>
+                          currentPosts.filter(({ id }) => id !== post.id),
+                        );
+                      }}
+                      onEditPress={() => {
+                        router.push({
+                          pathname: "/edit-post",
+                          params: {
+                            postId: String(post.id),
+                            groupId: String(post.group),
+                            content: post.content,
+                            createdAt: post.createdAt,
+                          },
+                        });
+                      }}
+                    />
+                  );
+                })
+              )}
+            </View>
+          </ScrollView>
+        )}
         {group && (
           <>
             <Pressable
