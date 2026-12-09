@@ -19,16 +19,21 @@ import { LoginButton } from '@/components/login-button';
 import { SafeAreaViewThemed } from '@/components/safe-area-themed';
 import { TextInputThemed } from '@/components/text-input-themed';
 import { useAuth } from '@/context/auth';
-import { useTheme } from '@/hooks/use-theme';
+import { GroupThemeProvider } from '@/context/group-theme';
+import { getGroupThemeColors, GROUP_THEMES, type GroupThemeName } from '@/constants/theme';
 import * as authApi from '@/lib/auth-api';
 
 export default function EditGroup() {
-  const Colors = useTheme();
   const router = useRouter();
-  const { groupId } = useLocalSearchParams<{ groupId?: string }>();
+  const { groupId, theme: initialTheme } = useLocalSearchParams<{ groupId?: string; theme?: string }>();
   const { token } = useAuth();
   const [name, setName] = useState('');
   const [description, setDescription] = useState('');
+  const [groupTheme, setGroupTheme] = useState<GroupThemeName>(() =>
+    initialTheme && initialTheme in GROUP_THEMES
+      ? initialTheme as GroupThemeName
+      : 'mintyMemories',
+  );
   const [reactionEmojis, setReactionEmojis] = useState<string[]>([]);
   const [newReactionEmoji, setNewReactionEmoji] = useState('');
   const [isLoading, setIsLoading] = useState(true);
@@ -38,6 +43,7 @@ export default function EditGroup() {
   const [showDeleteConfirmation, setShowDeleteConfirmation] = useState(false);
   const [showLeaveConfirmation, setShowLeaveConfirmation] = useState(false);
   const [errorPopup, setErrorPopup] = useState<{ title: string; message: string } | null>(null);
+  const Colors = getGroupThemeColors(groupTheme);
 
   useEffect(() => {
     let isActive = true;
@@ -53,6 +59,7 @@ export default function EditGroup() {
         if (!isActive) return;
         setName(group.name);
         setDescription(group.description);
+        setGroupTheme(group.theme);
         setReactionEmojis(group.reactionEmojis);
       })
       .catch((caughtError: unknown) => {
@@ -199,6 +206,7 @@ export default function EditGroup() {
   }
 
   return (
+    <GroupThemeProvider theme={groupTheme}>
     <SafeAreaProvider>
       <SafeAreaViewThemed style={styles.screen}>
         <BackButtonView />
@@ -418,6 +426,7 @@ export default function EditGroup() {
         </View>
       </Modal>
     </SafeAreaProvider>
+    </GroupThemeProvider>
   );
 }
 

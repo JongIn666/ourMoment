@@ -1,7 +1,6 @@
-import { Colors } from '@/constants/theme';
-import { useState } from 'react';
+import { getGroupThemeColors } from '@/constants/theme';
+import { useGroupTheme } from '@/context/group-theme';
 
 export function useTheme() {
-    const [theme, setTheme] = useState<keyof typeof Colors>('dwellingDarkness');
-    return Colors[theme];
+    return getGroupThemeColors(useGroupTheme());
 }

@@ -12,8 +12,24 @@ def generate_invite_code():
 
 
 class Group(models.Model):
+    THEME_MINTY_MEMORIES = 'mintyMemories'
+    THEME_STRIKING_SUNSET = 'strikingSunset'
+    THEME_SONIC_SPEED = 'sonicSpeed'
+    THEME_CHRISTMAS_CHEER = 'christmasCheer'
+    THEME_RAINBOW_OF_THE_SKY = 'rainbowOfTheSky'
+    THEME_DWELLING_DARKNESS = 'dwellingDarkness'
+    THEME_CHOICES = [
+        (THEME_MINTY_MEMORIES, 'Minty Memories'),
+        (THEME_STRIKING_SUNSET, 'Striking Sunset'),
+        (THEME_SONIC_SPEED, 'Sonic Speed'),
+        (THEME_CHRISTMAS_CHEER, 'Christmas Cheer'),
+        (THEME_RAINBOW_OF_THE_SKY, 'Rainbow of the Sky'),
+        (THEME_DWELLING_DARKNESS, 'Dwelling Darkness'),
+    ]
+
     name = models.CharField(max_length=50)
     description = models.TextField(blank=True)
+    theme = models.CharField(max_length=20, choices=THEME_CHOICES, default=THEME_MINTY_MEMORIES)
     owner = models.ForeignKey(
         settings.AUTH_USER_MODEL,
         on_delete=models.SET_NULL,

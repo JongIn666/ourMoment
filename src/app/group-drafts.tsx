@@ -1,7 +1,8 @@
 import { BackButtonView } from '@/components/back-button-view';
 import { SafeAreaViewThemed } from '@/components/safe-area-themed';
 import { useAuth } from '@/context/auth';
-import { useTheme } from '@/hooks/use-theme';
+import { GroupThemeProvider } from '@/context/group-theme';
+import { getGroupThemeColors } from '@/constants/theme';
 import * as authApi from '@/lib/auth-api';
 import { useFocusEffect, useLocalSearchParams, useRouter } from 'expo-router';
 import { useCallback, useState } from 'react';
@@ -9,9 +10,9 @@ import { ActivityIndicator, Modal, Pressable, ScrollView, StyleSheet, Text, View
 import { SafeAreaProvider } from 'react-native-safe-area-context';
 
 export default function GroupDrafts() {
-  const Colors = useTheme();
   const router = useRouter();
-  const { groupId } = useLocalSearchParams<{ groupId?: string }>();
+  const { groupId, theme } = useLocalSearchParams<{ groupId?: string; theme?: string }>();
+  const Colors = getGroupThemeColors(theme);
   const { token } = useAuth();
   const [drafts, setDrafts] = useState<authApi.UserPost[]>([]);
   const [isLoading, setIsLoading] = useState(true);
@@ -71,6 +72,7 @@ export default function GroupDrafts() {
   }
 
   return (
+    <GroupThemeProvider theme={theme}>
     <SafeAreaProvider>
       <SafeAreaViewThemed style={styles.screen}>
         <BackButtonView />
@@ -92,7 +94,7 @@ export default function GroupDrafts() {
                   accessibilityLabel="Open draft"
                   onPress={() => router.push({
                     pathname: '/create-post',
-                    params: { groupId: String(id), draftId: String(draft.id) },
+                    params: { groupId: String(id), draftId: String(draft.id), theme: theme ?? 'mintyMemories' },
                   })}
                   style={styles.draftBody}
                 >
@@ -154,6 +156,7 @@ export default function GroupDrafts() {
         </Modal>
       </SafeAreaViewThemed>
     </SafeAreaProvider>
+    </GroupThemeProvider>
   );
 }
 

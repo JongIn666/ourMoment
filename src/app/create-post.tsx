@@ -23,18 +23,20 @@ import { WeatherMenu } from "@/components/weather-menu";
 import { useAuth } from "@/context/auth";
 import { usePostMedia } from "@/hooks/use-post-media";
 import { usePostLocation } from "@/hooks/use-post-location";
-import { useTheme } from '@/hooks/use-theme';
+import { GroupThemeProvider } from '@/context/group-theme';
+import { getGroupThemeColors } from '@/constants/theme';
 import * as authApi from "@/lib/auth-api";
 import { parsePostLink } from "@/lib/post-link";
 import { getPostLocation } from "@/lib/post-location";
 
 export default function CreatePost() {
-  const Colors = useTheme();
   const router = useRouter();
-  const { groupId, draftId } = useLocalSearchParams<{
+  const { groupId, draftId, theme } = useLocalSearchParams<{
     groupId?: string;
     draftId?: string;
+    theme?: string;
   }>();
+  const Colors = getGroupThemeColors(theme);
   const { token } = useAuth();
   const postLocation = usePostLocation(!draftId);
   const setLocation = postLocation.setLocation;
@@ -199,7 +201,7 @@ export default function CreatePost() {
           postLocation.location,
         );
       }
-      router.dismissTo({ pathname: "/group", params: { groupId: String(id) } });
+      router.dismissTo({ pathname: "/group", params: { groupId: String(id), theme: theme ?? "mintyMemories" } });
     } catch (caughtError) {
       setError(
         caughtError instanceof Error
@@ -213,6 +215,7 @@ export default function CreatePost() {
   }
 
   return (
+    <GroupThemeProvider theme={theme}>
     <SafeAreaProvider>
       <SafeAreaViewThemed style={styles.screen}>
         <BackButtonView />
@@ -359,6 +362,7 @@ export default function CreatePost() {
         </View>
       </SafeAreaViewThemed>
     </SafeAreaProvider>
+    </GroupThemeProvider>
   );
 }
 

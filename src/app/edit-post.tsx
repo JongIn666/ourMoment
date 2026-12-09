@@ -23,22 +23,24 @@ import { WeatherMenu } from "@/components/weather-menu";
 import { useAuth } from "@/context/auth";
 import { usePostMedia } from "@/hooks/use-post-media";
 import { usePostLocation } from "@/hooks/use-post-location";
-import { useTheme } from '@/hooks/use-theme';
+import { GroupThemeProvider } from '@/context/group-theme';
+import { getGroupThemeColors } from '@/constants/theme';
 import * as authApi from "@/lib/auth-api";
 import { parsePostLink } from "@/lib/post-link";
 import { getPostLocation } from "@/lib/post-location";
 
 export default function EditPost() {
-  const Colors = useTheme();
   const router = useRouter();
   const {
     postId,
     content: initialContent,
     createdAt,
+    theme: initialTheme,
   } = useLocalSearchParams<{
     postId?: string;
     content?: string;
     createdAt?: string;
+    theme?: string;
   }>();
   const { token } = useAuth();
   const postLocation = usePostLocation();
@@ -60,6 +62,8 @@ export default function EditPost() {
   const [tagIds, setTagIds] = useState<number[]>([]);
   const [isSaving, setIsSaving] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const [groupTheme, setGroupTheme] = useState(initialTheme ?? 'mintyMemories');
+  const Colors = getGroupThemeColors(groupTheme);
   const post = loadedPost?.id === Number(postId) ? loadedPost : null;
 
   useEffect(() => {
@@ -71,6 +75,13 @@ export default function EditPost() {
       .then((currentPost) => {
         if (isActive) {
           setPost(currentPost);
+          if (currentPost.group && !initialTheme) {
+            authApi.getGroup(token, currentPost.group)
+              .then((currentGroup) => {
+                if (isActive) setGroupTheme(currentGroup.theme);
+              })
+              .catch(() => {});
+          }
           setContent(currentPost.content);
           setLink(currentPost.link);
           setWeather(currentPost.weather ?? "");
@@ -103,7 +114,7 @@ export default function EditPost() {
     return () => {
       isActive = false;
     };
-  }, [postId, token, setMedia, setLocation]);
+  }, [postId, token, setMedia, setLocation, initialTheme]);
 
   const attachments = [
     ...(post?.media ?? []).filter((item) => !removedMedia.includes(item.id)),
@@ -147,7 +158,7 @@ export default function EditPost() {
       } else if (post.group) {
         router.replace({
           pathname: "/group",
-          params: { groupId: String(post.group) },
+          params: { groupId: String(post.group), theme: groupTheme },
         });
       } else {
         router.replace("/profile");
@@ -164,6 +175,7 @@ export default function EditPost() {
   }
 
   return (
+    <GroupThemeProvider theme={groupTheme}>
     <SafeAreaProvider>
       <SafeAreaViewThemed style={styles.screen}>
         <BackButtonView />
@@ -292,6 +304,7 @@ export default function EditPost() {
         </View>
       </SafeAreaViewThemed>
     </SafeAreaProvider>
+    </GroupThemeProvider>
   );
 }
 

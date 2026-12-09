@@ -32,7 +32,7 @@ export default function JoinGroup() {
     setIsJoining(true);
     try {
       const group = await authApi.joinGroup(token, code);
-      router.replace({ pathname: '/group', params: { groupId: String(group.id) } });
+      router.replace({ pathname: '/group', params: { groupId: String(group.id), theme: group.theme } });
     } catch (caughtError) {
       setError(caughtError instanceof Error ? caughtError.message : 'Could not join the group.');
     } finally {

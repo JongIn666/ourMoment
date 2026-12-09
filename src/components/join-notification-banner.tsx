@@ -1,13 +1,14 @@
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
-import { Colors } from '@/constants/theme';
+import { useTheme } from '@/hooks/use-theme';
 import type { JoinNotification } from '@/lib/auth-api';
 
 export function JoinNotificationBanner({ notification, onDismiss }: {
   notification: JoinNotification | null;
   onDismiss: () => void;
 }) {
+  const Colors = useTheme();
   const insets = useSafeAreaInsets();
   if (!notification) return null;
 
@@ -18,9 +19,9 @@ export function JoinNotificationBanner({ notification, onDismiss }: {
         accessibilityLabel={notification.message}
         accessibilityHint="Dismiss notification"
         onPress={onDismiss}
-        style={styles.banner}
+        style={[styles.banner, { borderColor: Colors.button.primary.border, backgroundColor: Colors.box.background }]}
       >
-        <Text accessibilityRole="alert" accessibilityLiveRegion="polite" style={styles.message}>
+        <Text accessibilityRole="alert" accessibilityLiveRegion="polite" style={[styles.message, { color: Colors.heading }]}>
           {notification.message}
         </Text>
       </Pressable>
@@ -46,12 +47,9 @@ const styles = StyleSheet.create({
     paddingHorizontal: 16,
     paddingVertical: 12,
     borderWidth: 2,
-    borderColor: Colors.button.primary.border,
-    backgroundColor: Colors.box.background,
     elevation: 4,
   },
   message: {
-    color: Colors.heading,
     fontSize: 16,
     fontWeight: '600',
   },

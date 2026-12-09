@@ -101,7 +101,7 @@ const dwellingDarknessPalette = {
 
 /* Color themes themselves */
 
-export const Colors = {
+const ThemePalettes = {
     /* Minty Memories */
     mintyMemories: {
         text: {
@@ -453,3 +453,29 @@ export const Colors = {
         mediaBG: dwellingDarknessPalette.black
     },
 } as const;
+
+// Keep the original single-palette fields available for components that still
+// use static styles. Theme-aware screens use useTheme() to select a palette.
+export const Colors = {
+    ...ThemePalettes,
+    ...ThemePalettes.mintyMemories,
+};
+
+export const GROUP_THEMES = {
+    mintyMemories: { label: 'Minty Memories', colors: Colors.mintyMemories },
+    strikingSunset: { label: 'Striking Sunset', colors: Colors.strikingSunset },
+    sonicSpeed: { label: 'Sonic Speed', colors: Colors.sonicSpeed },
+    christmasCheer: { label: 'Christmas Cheer', colors: Colors.christmasCheer },
+    rainbowOfTheSky: { label: 'Rainbow of the Sky', colors: Colors.rainbowOfTheSky },
+    dwellingDarkness: { label: 'Dwelling Darkness', colors: Colors.dwellingDarkness },
+} as const;
+
+export type GroupThemeName = keyof typeof GROUP_THEMES;
+
+export function isGroupThemeName(theme: string | undefined): theme is GroupThemeName {
+    return !!theme && Object.prototype.hasOwnProperty.call(GROUP_THEMES, theme);
+}
+
+export function getGroupThemeColors(theme: string | undefined) {
+    return GROUP_THEMES[theme as GroupThemeName]?.colors ?? Colors.mintyMemories;
+}

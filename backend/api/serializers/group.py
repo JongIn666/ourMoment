@@ -45,7 +45,7 @@ class GroupSerializer(serializers.ModelSerializer):
 
     class Meta:
         model = Group
-        fields = ['id', 'name', 'description', 'owner', 'reactionEmojis', 'inviteCode', 'members', 'createdAt', 'myPermissions']
+        fields = ['id', 'name', 'description', 'theme', 'owner', 'reactionEmojis', 'inviteCode', 'members', 'createdAt', 'myPermissions']
         read_only_fields = ['inviteCode', 'owner']
 
     def get_myPermissions(self, group):

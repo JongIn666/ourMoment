@@ -12,7 +12,8 @@ import {
 } from "react-native";
 import { SafeAreaProvider } from "react-native-safe-area-context";
 
-import { useTheme } from '@/hooks/use-theme';
+import { GroupThemeProvider } from '@/context/group-theme';
+import { getGroupThemeColors } from '@/constants/theme';
 import { faCalendar } from "@fortawesome/free-solid-svg-icons/faCalendar";
 import { faFilter } from "@fortawesome/free-solid-svg-icons/faFilter";
 import { faUserGroup } from "@fortawesome/free-solid-svg-icons/faUserGroup";
@@ -57,9 +58,8 @@ function getLocalDateKey(date: Date) {
 }
 
 export default function Group() {
-  const Colors = useTheme();
   const router = useRouter();
-  const { groupId } = useLocalSearchParams<{ groupId?: string }>();
+  const { groupId, theme: initialTheme } = useLocalSearchParams<{ groupId?: string; theme?: string }>();
   const { token, user } = useAuth();
   const [group, setGroup] = useState<authApi.UserGroup | null>(null);
   const [posts, setPosts] = useState<authApi.UserPost[]>([]);
@@ -77,6 +77,7 @@ export default function Group() {
   const [isHolidaysOpen, setIsHolidaysOpen] = useState(false);
   const timelineScrollRef = useRef<ScrollView | null>(null);
   const pendingTimelineDate = useRef<string | null>(null);
+  const Colors = getGroupThemeColors(group?.theme ?? initialTheme);
 
   useFocusEffect(
     useCallback(() => {
@@ -157,6 +158,7 @@ export default function Group() {
   }
 
   return (
+    <GroupThemeProvider theme={group?.theme ?? initialTheme}>
     <SafeAreaProvider>
       <SafeAreaViewThemed style={styles.container}>
         <View style={styles.buttonHeader}>
@@ -251,7 +253,7 @@ export default function Group() {
                 group &&
                 router.push({
                   pathname: "/group-members",
-                  params: { groupId: String(group.id) },
+                  params: { groupId: String(group.id), theme: group.theme },
                 })
               }
             >
@@ -279,7 +281,7 @@ export default function Group() {
             onSettingPress={() =>
               router.push({
                 pathname: "/group-settings",
-                params: { groupId: String(group.id) },
+                params: { groupId: String(group.id), theme: group.theme },
               })
             }
           />
@@ -288,7 +290,7 @@ export default function Group() {
         {view === "map" && group && !isLoading && !error ? (
           <PostsMap
             posts={visiblePosts}
-            onPostPress={(postId) => router.push({ pathname: "/post/[postId]", params: { postId: String(postId) } })}
+            onPostPress={(postId) => router.push({ pathname: "/post/[postId]", params: { postId: String(postId), theme: group.theme } })}
           />
         ) : (
           <ScrollView
@@ -365,7 +367,7 @@ export default function Group() {
                         onOpenPress={() =>
                           router.push({
                             pathname: "/post/[postId]",
-                            params: { postId: String(post.id) },
+                            params: { postId: String(post.id), theme: group?.theme ?? "mintyMemories" },
                           })
                         }
                         isOwnPost={post.author.id === user?.id}
@@ -400,6 +402,7 @@ export default function Group() {
                             params: {
                               postId: String(post.id),
                               groupId: String(post.group),
+                              theme: group?.theme ?? "mintyMemories",
                               content: post.content,
                               createdAt: post.createdAt,
                             },
@@ -420,7 +423,7 @@ export default function Group() {
               onPress={() =>
                 router.push({
                   pathname: "/group-drafts",
-                  params: { groupId: String(group.id) },
+                  params: { groupId: String(group.id), theme: group.theme },
                 })
               }
               style={[styles.draftsButton, { borderColor: Colors.box.border, backgroundColor: Colors.box.background }]}
@@ -509,6 +512,7 @@ export default function Group() {
         )}
       </SafeAreaViewThemed>
     </SafeAreaProvider>
+    </GroupThemeProvider>
   );
 }
 

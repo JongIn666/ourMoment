@@ -65,6 +65,8 @@ def group_detail(request, group_id):
         pk=group_id,
     )
     if request.method == 'PATCH':
+        if 'theme' in request.data and user_group.owner_id != request.user.id:
+            raise PermissionDenied('Only the group owner can change the group theme.')
         serializer = GroupSerializer(user_group, data=request.data, partial=True, context={'request': request})
         serializer.is_valid(raise_exception=True)
         serializer.save()

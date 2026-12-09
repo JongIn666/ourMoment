@@ -115,7 +115,7 @@ export default function Home() {
                                     moreButton
                                     onPress={() => router.push({
                                         pathname: '/group',
-                                        params: { groupId: String(group.id) },
+                                        params: { groupId: String(group.id), theme: group.theme },
                                     })}
                                 />
                             ))}

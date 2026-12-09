@@ -3,7 +3,8 @@ import { PostVideo } from "@/components/post-media";
 import { SafeAreaViewThemed } from "@/components/safe-area-themed";
 import { API_URL } from "@/constants/api";
 import { useAuth } from "@/context/auth";
-import { useTheme } from '@/hooks/use-theme';
+import { GroupThemeProvider } from '@/context/group-theme';
+import { getGroupThemeColors } from '@/constants/theme';
 import * as authApi from "@/lib/auth-api";
 import { getWeatherOption } from "@/lib/weather";
 import { useFocusEffect, useLocalSearchParams } from "expo-router";
@@ -37,14 +38,15 @@ function getMediaSource(media: authApi.Media, token: string | null) {
 }
 
 export default function PostDetail() {
-  const Colors = useTheme();
-  const { postId } = useLocalSearchParams<{ postId?: string }>();
+  const { postId, theme: initialTheme } = useLocalSearchParams<{ postId?: string; theme?: string }>();
   const { token } = useAuth();
   const { width, height } = useWindowDimensions();
   const [post, setPost] = useState<authApi.UserPost | null>(null);
   const [isLoading, setIsLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
   const [activeMedia, setActiveMedia] = useState<authApi.Media | null>(null);
+  const [groupTheme, setGroupTheme] = useState(initialTheme ?? 'mintyMemories');
+  const Colors = getGroupThemeColors(groupTheme);
 
   useFocusEffect(
     useCallback(() => {
@@ -63,7 +65,16 @@ export default function PostDetail() {
       authApi
         .getPost(token, id)
         .then((currentPost) => {
-          if (isActive) setPost(currentPost);
+          if (isActive) {
+            setPost(currentPost);
+            if (currentPost.group && !initialTheme) {
+              authApi.getGroup(token, currentPost.group)
+                .then((currentGroup) => {
+                  if (isActive) setGroupTheme(currentGroup.theme);
+                })
+                .catch(() => {});
+            }
+          }
         })
         .catch((caughtError: unknown) => {
           if (isActive) {
@@ -81,13 +92,14 @@ export default function PostDetail() {
       return () => {
         isActive = false;
       };
-    }, [postId, token]),
+    }, [postId, token, initialTheme]),
   );
 
   const postDate = post ? new Date(post.createdAt) : null;
   const postColor = post?.tags?.[0]?.color || undefined;
 
   return (
+    <GroupThemeProvider theme={groupTheme}>
     <SafeAreaProvider>
       <SafeAreaViewThemed style={styles.screen}>
         <View style={styles.header}>
@@ -133,7 +145,7 @@ export default function PostDetail() {
               </View>
             </View>
 
-            {!!post.location && <Text style={styles.location}>📍 {post.location}</Text>}
+                {!!post.location && <Text style={[styles.location, { color: Colors.heading }]}>📍 {post.location}</Text>}
 
             {!!post.content && (
               <Text style={[styles.caption, {color: Colors.text.normal}]}>{post.content}</Text>
@@ -243,6 +255,7 @@ export default function PostDetail() {
         </Modal>
       </SafeAreaViewThemed>
     </SafeAreaProvider>
+    </GroupThemeProvider>
   );
 }
 
@@ -303,7 +316,6 @@ const styles = StyleSheet.create({
     lineHeight: 25,
   },
   location: {
-    color: Colors.heading,
     fontSize: 15,
   },
   mediaGrid: {

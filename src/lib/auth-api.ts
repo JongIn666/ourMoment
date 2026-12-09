@@ -1,4 +1,5 @@
 import { API_URL } from "@/constants/api";
+import type { GroupThemeName } from "@/constants/theme";
 import { File } from "expo-file-system";
 import type { ImagePickerAsset } from "expo-image-picker";
 import { emptyLocation, type PostLocation } from "@/lib/post-location";
@@ -25,6 +26,7 @@ export type UserGroup = {
   id: number;
   name: string;
   description: string;
+  theme: GroupThemeName;
   owner: number | null;
   reactionEmojis: string[];
   inviteCode: string;
@@ -427,7 +429,7 @@ function appendPostLocation(body: FormData, value: PostLocation) {
 export function updateGroup(
   token: string,
   groupId: number,
-  updates: Pick<UserGroup, "name" | "description">,
+  updates: Partial<Pick<UserGroup, "name" | "description" | "theme">>,
 ) {
   return apiFetch<UserGroup>(
     `/api/groups/${groupId}/`,

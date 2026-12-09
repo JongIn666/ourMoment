@@ -110,7 +110,7 @@ export function TimelinePost({
             </Text>
             <Text style={[styles.timeLabel, { color: Colors.label }]}>{timeLabel}</Text>
             {holiday && (
-              <Text style={styles.holidayLabel} numberOfLines={1}>
+              <Text style={[styles.holidayLabel, { color: Colors.heading }]} numberOfLines={1}>
                 {holiday.name}
               </Text>
             )}
@@ -123,7 +123,7 @@ export function TimelinePost({
           {holiday ? (
             <View
               accessibilityLabel={holiday.name}
-              style={styles.holidayMarker}
+              style={[styles.holidayMarker, { borderColor: Colors.button.primary.border, backgroundColor: Colors.box.background }]}
             >
               <Text style={styles.holidayEmoji}>{holiday.emoji}</Text>
             </View>
@@ -218,7 +218,7 @@ export function TimelinePost({
             </Text>
           </Pressable>
         )}
-        {!!location && <Text style={styles.postLocation}>📍 {location}</Text>}
+        {!!location && <Text style={[styles.postLocation, { color: Colors.heading }]}>📍 {location}</Text>}
         {media.length > 0 && <PostMedia compact media={media} />}
         {!!weather && (
           <Text accessibilityLabel="Post weather" style={styles.weather}>
@@ -464,7 +464,6 @@ const styles = StyleSheet.create({
     textDecorationLine: "underline",
   },
   postLocation: {
-    color: Colors.heading,
     fontSize: 13,
   },
   weather: {
@@ -496,14 +495,11 @@ const styles = StyleSheet.create({
     alignItems: "center",
     borderRadius: 13,
     borderWidth: 2,
-    borderColor: Colors.button.primary.border,
-    backgroundColor: Colors.box.background,
   },
   holidayEmoji: {
     fontSize: 14,
   },
   holidayLabel: {
-    color: Colors.heading,
     fontSize: 10,
     fontWeight: "700",
     maxWidth: 70,

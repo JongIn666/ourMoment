@@ -57,7 +57,7 @@ export function CreateGroupModal({visibleBoolean, closeFunction}: props) {
             closeFunction();
             router.push({
                 pathname: '/group',
-                params: { groupId: String(createdGroup.id) },
+                params: { groupId: String(createdGroup.id), theme: createdGroup.theme },
             });
         } catch (caughtError) {
             setErrorPopup({

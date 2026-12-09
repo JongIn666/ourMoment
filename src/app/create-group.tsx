@@ -60,7 +60,7 @@ export default function CreateGroup() {
       });
       router.replace({
         pathname: '/group',
-        params: { groupId: String(createdGroup.id) },
+        params: { groupId: String(createdGroup.id), theme: createdGroup.theme },
       });
     } catch (caughtError) {
       setErrorPopup({
