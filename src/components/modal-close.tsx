@@ -2,16 +2,17 @@ import { faXmark } from '@fortawesome/free-solid-svg-icons/faXmark';
 import { FontAwesomeIcon } from '@fortawesome/react-native-fontawesome';
 import { Pressable, PressableProps, StyleSheet } from 'react-native';
 
-import { Colors } from '@/constants/theme';
+import { useTheme } from '@/hooks/use-theme';
 
 export type ModalCloseProps = PressableProps & {
   closeFunction: () => void,
 };
 
 export function ModalClose({ closeFunction, ...rest }: ModalCloseProps) {
+    const Colors = useTheme();
     return (
             <Pressable
-            style={styles.closeButton}
+            style={[styles.closeButton, { backgroundColor: Colors.button.primary.color }]}
             onPress={closeFunction}
             accessibilityRole="button"
             hitSlop={10}
@@ -34,6 +35,5 @@ const styles = StyleSheet.create({
     borderRadius: 20,
     alignItems: 'center',
     justifyContent: 'center',
-    backgroundColor: Colors.button.primary.color,
   }
 })

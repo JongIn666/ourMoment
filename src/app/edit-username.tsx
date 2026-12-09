@@ -8,7 +8,7 @@ import { LoginButton } from '@/components/login-button';
 import { LoginError, LoginPanel } from '@/components/other-login-ui';
 import { SafeAreaViewThemed } from '@/components/safe-area-themed';
 import { TextInputThemed } from '@/components/text-input-themed';
-import { Colors } from '@/constants/theme';
+import { useTheme } from '@/hooks/use-theme';
 
 import { useAuth } from '@/context/auth';
 import * as authApi from '@/lib/auth-api';
@@ -29,6 +29,7 @@ function checkUsername(username: string) {
 }
 
 export default function EditUsername() {
+    const Colors = useTheme();
     const auth = useAuth();
     const router = useRouter();
 
@@ -103,7 +104,7 @@ export default function EditUsername() {
                 <SafeAreaViewThemed style={styles.container}>
                     <BackButtonView/>
 
-                    <Text style={styles.heading}>
+                    <Text style={[styles.heading, { color: Colors.heading }]}>
                         Edit username
                     </Text>
 
@@ -123,7 +124,7 @@ export default function EditUsername() {
                             </LoginError>
                         )}
 
-                        <Text style={styles.hint}>
+                        <Text style={[styles.hint, { color: Colors.interface.text }]}>
                             Letters and numbers only, up to {USERNAME_MAX_LENGTH} characters.
                         </Text>
                     </LoginPanel>
@@ -149,13 +150,9 @@ const styles = StyleSheet.create({
         alignItems: 'center'
     },
     heading: {
-        alignSelf: 'flex-start',
-        color: Colors.heading,
-        fontSize: 24
+        alignSelf: 'flex-start', fontSize: 24
     },
     hint: {
-        alignSelf: 'flex-start',
-        color: Colors.interface.text,
-        fontSize: 14
+        alignSelf: 'flex-start', fontSize: 14
     }
 });

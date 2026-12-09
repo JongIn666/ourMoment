@@ -1,10 +1,11 @@
-import { Colors } from '@/constants/theme';
+import { useTheme } from '@/hooks/use-theme';
 import { StyleSheet, TextInput, type TextInputProps } from 'react-native';
 
 export function TextInputThemed({style, ...rest }: TextInputProps) {
+    const Colors = useTheme();
     return (
         <TextInput
-            style={[ styles.input , style]}
+            style={[ [styles.input, { borderColor: Colors.interface.border }] , style]}
             placeholderTextColor={Colors.interface.text}
             { ...rest }
         />
@@ -12,9 +13,7 @@ export function TextInputThemed({style, ...rest }: TextInputProps) {
 }
 
 const styles = StyleSheet.create({
-    input: {
-        borderColor: Colors.interface.border,
-        borderWidth: 1,
+    input: {borderWidth: 1,
         padding: 14,
         fontSize: 22,
         alignSelf: 'stretch'

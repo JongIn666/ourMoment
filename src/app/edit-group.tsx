@@ -18,11 +18,12 @@ import { GroupNotifications } from '@/components/group-notifications';
 import { LoginButton } from '@/components/login-button';
 import { SafeAreaViewThemed } from '@/components/safe-area-themed';
 import { TextInputThemed } from '@/components/text-input-themed';
-import { Colors } from '@/constants/theme';
 import { useAuth } from '@/context/auth';
+import { useTheme } from '@/hooks/use-theme';
 import * as authApi from '@/lib/auth-api';
 
 export default function EditGroup() {
+  const Colors = useTheme();
   const router = useRouter();
   const { groupId } = useLocalSearchParams<{ groupId?: string }>();
   const { token } = useAuth();
@@ -202,8 +203,8 @@ export default function EditGroup() {
       <SafeAreaViewThemed style={styles.screen}>
         <BackButtonView />
         <View style={styles.headingBlock}>
-          <Text style={styles.eyebrow}>GROUP SETTINGS</Text>
-          <Text style={styles.title}>Edit group</Text>
+          <Text style={[styles.eyebrow, { color: Colors.heading }]}>GROUP SETTINGS</Text>
+          <Text style={[styles.title, { color: Colors.heading }]}>Edit group</Text>
         </View>
 
         {isLoading ? (
@@ -216,7 +217,7 @@ export default function EditGroup() {
             >
               <ScrollView contentContainerStyle={styles.form} keyboardShouldPersistTaps="handled">
                 <View style={styles.field}>
-                  <Text style={styles.label}>Group name</Text>
+                  <Text style={[styles.label, { color: Colors.heading }]}>Group name</Text>
                   <TextInputThemed
                     autoCapitalize="words"
                     maxLength={50}
@@ -224,11 +225,11 @@ export default function EditGroup() {
                     placeholder="Name your group"
                     value={name}
                   />
-                  <Text style={styles.characterCount}>{name.length}/50</Text>
+                  <Text style={[styles.characterCount, { color: Colors.interface.text }]}>{name.length}/50</Text>
                 </View>
 
                 <View style={styles.field}>
-                  <Text style={styles.label}>Description</Text>
+                  <Text style={[styles.label, { color: Colors.heading }]}>Description</Text>
                   <TextInputThemed
                     multiline
                     onChangeText={setDescription}
@@ -238,19 +239,19 @@ export default function EditGroup() {
                     textAlignVertical="top"
                     value={description}
                   />
-                  <Text style={styles.characterCount}>{description.length}/200</Text>
+                  <Text style={[styles.characterCount, { color: Colors.interface.text }]}>{description.length}/200</Text>
                 </View>
 
                 <GroupNotifications groupId={Number(groupId)} />
 
                 <View style={styles.reactionSection}>
                   <View style={styles.reactionHeading}>
-                    <Text style={styles.label}>Custom reactions</Text>
-                    <Text style={styles.characterCount}>{reactionEmojis.length}/20</Text>
+                    <Text style={[styles.label, { color: Colors.heading }]}>Custom reactions</Text>
+                    <Text style={[styles.characterCount, { color: Colors.interface.text }]}>{reactionEmojis.length}/20</Text>
                   </View>
                   <View style={styles.reactionList}>
                     {reactionEmojis.map((emoji, index) => (
-                      <View key={`${emoji}-${index}`} style={styles.reactionChip}>
+                      <View key={`${emoji}-${index}`} style={[styles.reactionChip, { borderColor: Colors.box.border, backgroundColor: Colors.box.background }]}>
                         <Text style={styles.reactionEmoji}>{emoji}</Text>
                         <Pressable
                           accessibilityRole="button"
@@ -259,7 +260,7 @@ export default function EditGroup() {
                           onPress={() => removeReactionEmoji(emoji)}
                           style={styles.removeEmojiButton}
                         >
-                          <Text style={styles.removeEmojiText}>×</Text>
+                          <Text style={[styles.removeEmojiText, { color: Colors.interface.text }]}>×</Text>
                         </Pressable>
                       </View>
                     ))}
@@ -281,11 +282,11 @@ export default function EditGroup() {
                       disabled={reactionEmojis.length >= 20 || !newReactionEmoji.trim()}
                       onPress={addReactionEmoji}
                       style={[
-                        styles.addEmojiButton,
+                        [styles.addEmojiButton, { borderColor: Colors.button.primary.border, backgroundColor: Colors.button.primary.color }],
                         (reactionEmojis.length >= 20 || !newReactionEmoji.trim()) && styles.disabledButton,
                       ]}
                     >
-                      <Text style={styles.addEmojiText}>Add</Text>
+                      <Text style={[styles.addEmojiText, { color: Colors.button.primary.label }]}>Add</Text>
                     </Pressable>
                   </View>
                 </View>
@@ -303,9 +304,9 @@ export default function EditGroup() {
                 accessibilityRole="button"
                 disabled={isSaving || isDeleting || isLeaving}
                 onPress={() => setShowDeleteConfirmation(true)}
-                style={styles.deleteButton}
+                style={[styles.deleteButton, { borderColor: Colors.button.danger.color }]}
               >
-                <Text style={styles.deleteButtonText}>
+                <Text style={[styles.deleteButtonText, { color: Colors.button.danger.color }]}>
                   {isDeleting ? 'Deleting…' : 'Delete group'}
                 </Text>
               </Pressable>
@@ -313,9 +314,9 @@ export default function EditGroup() {
                 accessibilityRole="button"
                 disabled={isSaving || isDeleting || isLeaving}
                 onPress={() => setShowLeaveConfirmation(true)}
-                style={styles.leaveButton}
+                style={[styles.leaveButton, {borderColor: Colors.button.danger.color}]}
               >
-                <Text style={styles.deleteButtonText}>
+                <Text style={[styles.deleteButtonText, { color: Colors.button.danger.color }]}>
                   {isLeaving ? 'Leaving…' : 'Leave group'}
                 </Text>
               </Pressable>
@@ -330,12 +331,12 @@ export default function EditGroup() {
         transparent
         visible={errorPopup !== null}
       >
-        <View style={styles.modalBackdrop}>
-          <View accessibilityViewIsModal style={styles.errorDialog}>
-            <Text accessibilityRole="header" style={styles.errorTitle}>{errorPopup?.title}</Text>
-            <Text style={styles.errorMessage}>{errorPopup?.message}</Text>
-            <Pressable onPress={() => setErrorPopup(null)} style={styles.errorButton}>
-              <Text style={styles.errorButtonText}>OK</Text>
+        <View style={[styles.modalBackdrop, { backgroundColor: Colors.modalBG }]}>
+          <View accessibilityViewIsModal style={[styles.errorDialog, { backgroundColor: Colors.box.background, borderColor: Colors.box.border }]}>
+            <Text accessibilityRole="header" style={[styles.errorTitle, { color: Colors.heading }]}>{errorPopup?.title}</Text>
+            <Text style={[styles.errorMessage, { color: Colors.interface.text }]}>{errorPopup?.message}</Text>
+            <Pressable onPress={() => setErrorPopup(null)} style={[styles.errorButton, { backgroundColor: Colors.button.primary.color, borderColor: Colors.button.primary.border }]}>
+              <Text style={[styles.errorButtonText, { color: Colors.button.primary.label }]}>OK</Text>
             </Pressable>
           </View>
         </View>
@@ -349,10 +350,10 @@ export default function EditGroup() {
         transparent
         visible={showDeleteConfirmation}
       >
-        <View style={styles.modalBackdrop}>
-          <View accessibilityViewIsModal style={styles.errorDialog}>
-            <Text accessibilityRole="header" style={styles.errorTitle}>Delete this group?</Text>
-            <Text style={styles.errorMessage}>
+        <View style={[styles.modalBackdrop, { backgroundColor: Colors.modalBG }]}>
+          <View accessibilityViewIsModal style={[styles.errorDialog, { backgroundColor: Colors.box.background, borderColor: Colors.box.border }]}>
+            <Text accessibilityRole="header" style={[styles.errorTitle, { color: Colors.heading }]}>Delete this group?</Text>
+            <Text style={[styles.errorMessage, { color: Colors.interface.text }]}>
               “{name}” and its membership will be permanently deleted. This action cannot be undone.
             </Text>
             <View style={styles.confirmationActions}>
@@ -362,15 +363,15 @@ export default function EditGroup() {
                 onPress={() => setShowDeleteConfirmation(false)}
                 style={styles.cancelButton}
               >
-                <Text style={styles.cancelButtonText}>Cancel</Text>
+                <Text style={[styles.cancelButtonText, { color: Colors.interface.text }]}>Cancel</Text>
               </Pressable>
               <Pressable
                 accessibilityRole="button"
                 disabled={isDeleting}
                 onPress={handleDelete}
-                style={styles.confirmDeleteButton}
+                style={[styles.confirmDeleteButton, {backgroundColor: Colors.button.danger.color}]}
               >
-                <Text style={styles.confirmDeleteButtonText}>
+                <Text style={[styles.confirmDeleteButtonText, {color: Colors.button.danger.color}]}>
                   {isDeleting ? 'Deleting…' : 'Delete'}
                 </Text>
               </Pressable>
@@ -387,10 +388,10 @@ export default function EditGroup() {
         transparent
         visible={showLeaveConfirmation}
       >
-        <View style={styles.modalBackdrop}>
-          <View accessibilityViewIsModal style={styles.errorDialog}>
-            <Text accessibilityRole="header" style={styles.errorTitle}>Leave this group?</Text>
-            <Text style={styles.errorMessage}>
+        <View style={[styles.modalBackdrop, { backgroundColor: Colors.modalBG }]}>
+          <View accessibilityViewIsModal style={[styles.errorDialog, { backgroundColor: Colors.box.background, borderColor: Colors.box.border }]}>
+            <Text accessibilityRole="header" style={[styles.errorTitle, { color: Colors.heading }]}>Leave this group?</Text>
+            <Text style={[styles.errorMessage, { color: Colors.interface.text }]}>
               You will leave “{name}” and lose access to its posts and members.
             </Text>
             <View style={styles.confirmationActions}>
@@ -400,15 +401,15 @@ export default function EditGroup() {
                 onPress={() => setShowLeaveConfirmation(false)}
                 style={styles.cancelButton}
               >
-                <Text style={styles.cancelButtonText}>Cancel</Text>
+                <Text style={[styles.cancelButtonText, { color: Colors.interface.text }]}>Cancel</Text>
               </Pressable>
               <Pressable
                 accessibilityRole="button"
                 disabled={isLeaving}
                 onPress={handleLeave}
-                style={styles.confirmDeleteButton}
+                style={[styles.confirmDeleteButton, {backgroundColor: Colors.button.danger.color}]}
               >
-                <Text style={styles.confirmDeleteButtonText}>
+                <Text style={[styles.confirmDeleteButtonText, {color: Colors.button.danger.color}]}>
                   {isLeaving ? 'Leaving…' : 'Leave group'}
                 </Text>
               </Pressable>
@@ -429,14 +430,10 @@ const styles = StyleSheet.create({
     gap: 2,
     paddingBottom: 6,
   },
-  eyebrow: {
-    color: Colors.heading,
-    fontSize: 12,
+  eyebrow: {fontSize: 12,
     fontWeight: '700',
   },
-  title: {
-    color: Colors.heading,
-    fontSize: 28,
+  title: {fontSize: 28,
     fontWeight: '700',
   },
   formArea: {
@@ -449,18 +446,14 @@ const styles = StyleSheet.create({
   field: {
     gap: 6,
   },
-  label: {
-    color: Colors.heading,
-    fontSize: 15,
+  label: {fontSize: 15,
     fontWeight: '600',
   },
   descriptionInput: {
     minHeight: 120,
   },
   characterCount: {
-    alignSelf: 'flex-end',
-    color: Colors.interface.text,
-    fontSize: 12,
+    alignSelf: 'flex-end', fontSize: 12,
   },
   reactionSection: {
     gap: 10,
@@ -483,8 +476,6 @@ const styles = StyleSheet.create({
     paddingLeft: 10,
     paddingRight: 7,
     borderWidth: 1,
-    borderColor: Colors.box.border,
-    backgroundColor: Colors.box.background,
   },
   reactionEmoji: {
     fontSize: 21,
@@ -495,9 +486,7 @@ const styles = StyleSheet.create({
     width: 25,
     height: 25,
   },
-  removeEmojiText: {
-    color: Colors.interface.text,
-    fontSize: 21,
+  removeEmojiText: {fontSize: 21,
   },
   addEmojiRow: {
     flexDirection: 'row',
@@ -512,12 +501,8 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
     paddingHorizontal: 16,
     borderWidth: 1,
-    borderColor: Colors.button.primary.border,
-    backgroundColor: Colors.button.primary.color,
   },
-  addEmojiText: {
-    color: Colors.button.primary.label,
-    fontWeight: '700',
+  addEmojiText: {fontWeight: '700',
   },
   disabledButton: {
     opacity: 0.45,
@@ -532,13 +517,11 @@ const styles = StyleSheet.create({
     minWidth: 180,
     justifyContent: 'center',
     alignItems: 'center',
-    borderColor: '#A12E2E',
     borderWidth: 1,
     paddingHorizontal: 18,
     paddingVertical: 10,
   },
   deleteButtonText: {
-    color: '#A12E2E',
     fontSize: 16,
     fontWeight: '700',
   },
@@ -547,7 +530,6 @@ const styles = StyleSheet.create({
     minWidth: 180,
     justifyContent: 'center',
     alignItems: 'center',
-    borderColor: '#A12E2E',
     borderWidth: 1,
     paddingHorizontal: 18,
     paddingVertical: 10,
@@ -558,38 +540,25 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
     alignItems: 'center',
     padding: 24,
-    backgroundColor: 'rgba(0, 0, 0, 0.45)',
   },
   errorDialog: {
     alignSelf: 'stretch',
     maxWidth: 420,
     padding: 22,
-    gap: 12,
-    backgroundColor: Colors.box.background,
-    borderColor: Colors.box.border,
-    borderWidth: 1,
+    gap: 12, borderWidth: 1,
   },
-  errorTitle: {
-    color: Colors.heading,
-    fontSize: 20,
+  errorTitle: {fontSize: 20,
     fontWeight: '700',
   },
-  errorMessage: {
-    color: Colors.interface.text,
-    fontSize: 16,
+  errorMessage: {fontSize: 16,
     lineHeight: 23,
   },
   errorButton: {
     alignSelf: 'flex-end',
     paddingHorizontal: 18,
-    paddingVertical: 10,
-    backgroundColor: Colors.button.primary.color,
-    borderColor: Colors.button.primary.border,
-    borderWidth: 1,
+    paddingVertical: 10, borderWidth: 1,
   },
-  errorButtonText: {
-    color: Colors.button.primary.label,
-    fontSize: 16,
+  errorButtonText: {fontSize: 16,
     fontWeight: '700',
   },
   confirmationActions: {
@@ -603,19 +572,15 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
     paddingHorizontal: 16,
   },
-  cancelButtonText: {
-    color: Colors.interface.text,
-    fontSize: 16,
+  cancelButtonText: {fontSize: 16,
     fontWeight: '600',
   },
   confirmDeleteButton: {
     minHeight: 44,
     justifyContent: 'center',
-    backgroundColor: '#A12E2E',
     paddingHorizontal: 16,
   },
   confirmDeleteButtonText: {
-    color: '#FFFFFF',
     fontSize: 16,
     fontWeight: '700',
   },

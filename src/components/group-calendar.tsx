@@ -1,5 +1,6 @@
 import type { GroupMember, UserPost } from "@/lib/auth-api";
-import { Colors } from "@/constants/theme";
+import { Colors as DefaultColors } from "@/constants/theme";
+import { useTheme } from "@/hooks/use-theme";
 import { getHolidaysOn } from "@/lib/holidays";
 import { useState } from "react";
 import { Pressable, StyleSheet, Text, View } from "react-native";
@@ -30,6 +31,7 @@ export function GroupCalendar({
   disabled?: boolean;
   onSelectDate: (dateKey: string) => void;
 }) {
+  const Colors = useTheme();
   const [visibleMonth, setVisibleMonth] = useState(() => firstVisibleMonth(posts));
   const year = visibleMonth.getFullYear();
   const month = visibleMonth.getMonth();
@@ -54,18 +56,18 @@ export function GroupCalendar({
   }
 
   return (
-    <View style={styles.calendar}>
+    <View style={[styles.calendar, { borderColor: Colors.box.border, backgroundColor: Colors.box.background }]}>
       <View style={styles.monthHeader}>
         <Pressable
           accessibilityRole="button"
           accessibilityLabel="Previous month"
           disabled={disabled}
           onPress={() => moveMonth(-1)}
-          style={styles.monthButton}
+          style={[styles.monthButton, { borderColor: Colors.box.border, backgroundColor: Colors.box.background }]}
         >
-          <Text style={styles.monthButtonText}>‹</Text>
+          <Text style={[styles.monthButtonText, { color: Colors.heading }]}>‹</Text>
         </Pressable>
-        <Text accessibilityRole="header" style={styles.monthTitle}>
+        <Text accessibilityRole="header" style={[styles.monthTitle, { color: Colors.heading }]}>
           {visibleMonth.toLocaleDateString(undefined, {
             month: "long",
             year: "numeric",
@@ -76,16 +78,16 @@ export function GroupCalendar({
           accessibilityLabel="Next month"
           disabled={disabled}
           onPress={() => moveMonth(1)}
-          style={styles.monthButton}
+          style={[styles.monthButton, { borderColor: Colors.box.border, backgroundColor: Colors.box.background }]}
         >
-          <Text style={styles.monthButtonText}>›</Text>
+          <Text style={[styles.monthButtonText, { color: Colors.heading }]}>›</Text>
         </Pressable>
       </View>
 
       <View style={styles.grid}>
         {weekdays.map((weekday, index) => (
           <View key={`${weekday}-${index}`} style={styles.weekdayCell}>
-            <Text style={styles.weekdayText}>{weekday}</Text>
+            <Text style={[styles.weekdayText, { color: Colors.interface.text }]}>{weekday}</Text>
           </View>
         ))}
         {days.map((day, index) => {
@@ -114,19 +116,23 @@ export function GroupCalendar({
               style={[
                 styles.dayCell,
                 styles.dateCell,
+                { borderColor: Colors.box.border, backgroundColor: Colors.box.background },
                 postCount > 0 && styles.dateWithPosts,
+                postCount > 0 && { borderColor: Colors.heading, backgroundColor: Colors.background },
               ]}
             >
               <Text
                 style={[
                   styles.dayNumber,
+                  { color: Colors.interface.text },
                   postCount > 0 && styles.dayNumberWithPosts,
+                  postCount > 0 && { color: Colors.heading },
                 ]}
               >
                 {day}
               </Text>
               {holidays.length > 0 && (
-                <Text numberOfLines={1} style={styles.holidayEmojis}>
+                <Text numberOfLines={1} style={[styles.holidayEmojis, { color: Colors.heading }]}>
                   {holidays.map((holiday) => holiday.emoji).join("")}
                 </Text>
               )}
@@ -135,7 +141,7 @@ export function GroupCalendar({
         })}
       </View>
 
-      <Text style={styles.hint}>
+      <Text style={[styles.hint, { color: Colors.interface.text }]}>
         Dates with posts are marked. Tap one to open its posts in the timeline.
       </Text>
     </View>
@@ -148,8 +154,8 @@ const styles = StyleSheet.create({
     gap: 14,
     padding: 12,
     borderWidth: 2,
-    borderColor: Colors.box.border,
-    backgroundColor: Colors.box.background,
+    borderColor: DefaultColors.box.border,
+    backgroundColor: DefaultColors.box.background,
   },
   monthHeader: {
     flexDirection: "row",
@@ -162,16 +168,16 @@ const styles = StyleSheet.create({
     alignItems: "center",
     justifyContent: "center",
     borderWidth: 1,
-    borderColor: Colors.box.border,
-    backgroundColor: Colors.box.background,
+    borderColor: DefaultColors.box.border,
+    backgroundColor: DefaultColors.box.background,
   },
   monthButtonText: {
-    color: Colors.heading,
+    color: DefaultColors.heading,
     fontSize: 30,
     lineHeight: 34,
   },
   monthTitle: {
-    color: Colors.heading,
+    color: DefaultColors.heading,
     fontSize: 19,
     fontWeight: "700",
   },
@@ -188,7 +194,7 @@ const styles = StyleSheet.create({
     justifyContent: "center",
   },
   weekdayText: {
-    color: Colors.interface.text,
+    color: DefaultColors.interface.text,
     fontSize: 12,
     fontWeight: "700",
   },
@@ -201,20 +207,20 @@ const styles = StyleSheet.create({
     alignItems: "center",
     justifyContent: "center",
     borderWidth: 1,
-    borderColor: Colors.box.border,
-    backgroundColor: Colors.box.background,
+    borderColor: DefaultColors.box.border,
+    backgroundColor: DefaultColors.box.background,
   },
   dateWithPosts: {
-    borderColor: Colors.heading,
-    backgroundColor: Colors.background,
+    borderColor: DefaultColors.heading,
+    backgroundColor: DefaultColors.background,
   },
   dayNumber: {
-    color: Colors.interface.text,
+    color: DefaultColors.interface.text,
     fontSize: 14,
     textAlign: "center",
   },
   dayNumberWithPosts: {
-    color: Colors.heading,
+    color: DefaultColors.heading,
     fontWeight: "700",
   },
   holidayEmojis: {
@@ -223,13 +229,13 @@ const styles = StyleSheet.create({
     bottom: 2,
     left: 1,
     maxWidth: "100%",
-    color: Colors.heading,
+    color: DefaultColors.heading,
     fontSize: 10,
     lineHeight: 12,
     textAlign: "center",
   },
   hint: {
-    color: Colors.interface.text,
+    color: DefaultColors.interface.text,
     fontSize: 13,
     textAlign: "center",
   },

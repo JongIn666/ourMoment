@@ -11,9 +11,10 @@ import { LoginButton } from '@/components/login-button';
 import { LoginError, LoginHeader, LoginPanel } from '@/components/other-login-ui';
 import { SafeAreaViewThemed } from '@/components/safe-area-themed';
 import { TextInputThemed } from '@/components/text-input-themed';
-import { Colors } from '@/constants/theme';
+import { useTheme } from '@/hooks/use-theme';
 
 export default function LogIn() {
+    const Colors = useTheme();
     const auth = useAuth();
     const router = useRouter(); 
 
@@ -100,7 +101,7 @@ export default function LogIn() {
                             </LoginError>
                         )}
 
-                        <Link style={ styles.forgotLink } href="/forgot-password">Forgot password?</Link>
+                        <Link style={ [styles.forgotLink, { color: Colors.textLink }] } href="/forgot-password">Forgot password?</Link>
                     </LoginPanel>
 
                     <LoginButton
@@ -126,8 +127,6 @@ const styles = StyleSheet.create({
         flex: 1,
         alignItems: 'center',
     },
-    forgotLink: {
-        color: Colors.textLink,
-        fontSize: 16  
+    forgotLink: {fontSize: 16
     }
 });

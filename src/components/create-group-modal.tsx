@@ -12,7 +12,7 @@ import { TextInputThemed } from '@/components/text-input-themed';
 import { WhiteBox } from '@/components/white-box';
 import { LoginError } from './other-login-ui';
 
-import { Colors } from '@/constants/theme';
+import { useTheme } from '@/hooks/use-theme';
 
 import { useAuth } from '@/context/auth';
 import * as authApi from '@/lib/auth-api';
@@ -23,6 +23,7 @@ export type props = {
 };
 
 export function CreateGroupModal({visibleBoolean, closeFunction}: props) {
+    const Colors = useTheme();
     const { token } = useAuth();
     const router = useRouter();
 
@@ -76,7 +77,7 @@ export function CreateGroupModal({visibleBoolean, closeFunction}: props) {
             <ModalView style={styles.addGroupModal}>
                 <WhiteBox style={styles.addGroupBox}>
                     <View style={styles.mainView}>
-                        <Pressable style={styles.uploadGroupButton}>
+                        <Pressable style={[styles.uploadGroupButton, { borderColor: Colors.box.border }]}>
                             <FontAwesomeIcon icon={faUpload} color={Colors.interface.text} size={40} />
                         </Pressable>
                         <TextInputThemed
@@ -126,9 +127,7 @@ const styles = StyleSheet.create({
   uploadGroupButton: {
     width: 70,
     height: 70,
-    borderWidth: 2,
-    borderColor: Colors.box.border,
-    alignItems: 'center',
+    borderWidth: 2, alignItems: 'center',
     justifyContent: 'center'
   },
   groupNameInput: {

@@ -19,10 +19,10 @@ import { TagPicker } from "@/components/tag-picker";
 import { TextInputThemed } from "@/components/text-input-themed";
 import { WeatherMenu } from "@/components/weather-menu";
 import { WhiteBox } from "@/components/white-box";
-import { Colors } from "@/constants/theme";
 import { useAuth } from "@/context/auth";
 import { usePostMedia } from "@/hooks/use-post-media";
 import { usePostLocation } from "@/hooks/use-post-location";
+import { useTheme } from '@/hooks/use-theme';
 import * as authApi from "@/lib/auth-api";
 import { parsePostLink } from "@/lib/post-link";
 
@@ -44,6 +44,7 @@ export function CreatePostModal({
   tags,
   onCreated,
 }: CreatePostModalProps) {
+  const Colors = useTheme();
   const { token } = useAuth();
   const postLocation = usePostLocation(visibleBoolean);
   const [content, setContent] = useState("");
@@ -119,7 +120,7 @@ export function CreatePostModal({
               contentContainerStyle={styles.form}
               keyboardShouldPersistTaps="handled"
             >
-              <Text style={styles.title}>Create post</Text>
+              <Text style={[styles.title, { color: Colors.heading }]}>Create post</Text>
               <LoginButton
                 text={isPicking ? "Selecting…" : "Upload images / video"}
                 type="secondary"
@@ -129,7 +130,7 @@ export function CreatePostModal({
                 labelStyle={styles.smallButtonText}
               />
               {mediaError && (
-                <Text accessibilityRole="alert" style={styles.error}>
+                <Text accessibilityRole="alert" style={[styles.error, {color: Colors.error.urgent}]}>
                   {mediaError}
                 </Text>
               )}
@@ -151,7 +152,7 @@ export function CreatePostModal({
                   }
                 />
               )}
-              <Text style={styles.label}>Caption</Text>
+              <Text style={[styles.label, { color: Colors.heading }]}>Caption</Text>
               <TextInputThemed
                 editable={!isSaving && !isPicking}
                 maxLength={100}
@@ -162,7 +163,7 @@ export function CreatePostModal({
                 textAlignVertical="top"
                 value={content}
               />
-              <Text style={styles.label}>Link</Text>
+              <Text style={[styles.label, { color: Colors.heading }]}>Link</Text>
               <TextInputThemed
                 accessibilityLabel="External link"
                 autoCapitalize="none"
@@ -183,7 +184,7 @@ export function CreatePostModal({
                 disabled={isSaving || isPicking}
               />
               <View style={styles.section}>
-                <Text style={styles.label}>Weather</Text>
+                <Text style={[styles.label, { color: Colors.heading }]}>Weather</Text>
                 <WeatherMenu
                   value={weather}
                   onChange={setWeather}
@@ -191,7 +192,7 @@ export function CreatePostModal({
                 />
               </View>
               <View style={styles.tagSection}>
-                <Text style={styles.label}>Tags</Text>
+                <Text style={[styles.label, { color: Colors.heading }]}>Tags</Text>
                 <TagPicker
                   tags={tags}
                   selectedIds={tagIds}
@@ -200,7 +201,7 @@ export function CreatePostModal({
                 />
               </View>
               <View style={styles.section}>
-                <Text style={styles.label}>Post time</Text>
+                <Text style={[styles.label, { color: Colors.heading }]}>Post time</Text>
                 <DateTimeFields value={postDate} onChange={setPostDate} />
               </View>
               {error && (
@@ -258,14 +259,10 @@ const styles = StyleSheet.create({
     paddingBottom: 8,
   },
   title: {
-    alignSelf: "flex-start",
-    color: Colors.heading,
-    fontSize: 24,
+    alignSelf: "flex-start", fontSize: 24,
     fontWeight: "700",
   },
-  label: {
-    color: Colors.heading,
-    fontSize: 15,
+  label: {fontSize: 15,
     fontWeight: "600",
   },
   contentInput: {
@@ -298,7 +295,6 @@ const styles = StyleSheet.create({
     fontSize: 18,
   },
   error: {
-    color: "#9B2C2C",
     fontSize: 14,
   },
   tagSection: {

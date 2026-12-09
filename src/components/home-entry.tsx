@@ -4,7 +4,7 @@ import { FontAwesomeIcon } from '@fortawesome/react-native-fontawesome';
 import { Image, Pressable, StyleSheet, Text, View, type ImageSourcePropType, type PressableProps } from 'react-native';
 
 import { WhiteBox } from '@/components/white-box';
-import { Colors } from '@/constants/theme';
+import { useTheme } from '@/hooks/use-theme';
 
 export type HomeEntryProps = PressableProps & {
   imageSrc: ImageSourcePropType,
@@ -16,12 +16,13 @@ export type HomeEntryProps = PressableProps & {
 };
 
 export function HomeEntry({ imageSrc, label, description, moreButton, settingButton, onSettingPress, ...rest }: HomeEntryProps) {
+    const Colors = useTheme();
     return (
     <Pressable style={styles.entryPressable} {...rest}>
             <WhiteBox style={styles.groupEntry}>
                 <Image
                     source={imageSrc}
-                    style={styles.entryIcon}
+                    style={[styles.entryIcon, { borderColor: Colors.box.border }]}
                 />
 
                 <View style={styles.entryText}>
@@ -29,7 +30,7 @@ export function HomeEntry({ imageSrc, label, description, moreButton, settingBut
                     { label }
                   </Text>
                   {description ? (
-                    <Text style={styles.entryDescription} numberOfLines={2}>
+                    <Text style={[styles.entryDescription, { color: Colors.interface.text }]} numberOfLines={2}>
                       {description}
                     </Text>
                   ) : null}
@@ -72,8 +73,7 @@ const styles = StyleSheet.create({
   entryIcon: {
     width: 70,
     height: 70,
-    borderWidth: 2,
-    borderColor: Colors.box.border
+    borderWidth: 2
   },
   entryLabel: {
     fontSize: 28
@@ -82,9 +82,7 @@ const styles = StyleSheet.create({
     flex: 1,
     gap: 2,
   },
-  entryDescription: {
-    color: Colors.interface.text,
-    fontSize: 14,
+  entryDescription: {fontSize: 14,
   },
   button: {
     position: "absolute",

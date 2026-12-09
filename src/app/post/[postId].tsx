@@ -2,8 +2,8 @@ import { BackButtonView } from "@/components/back-button-view";
 import { PostVideo } from "@/components/post-media";
 import { SafeAreaViewThemed } from "@/components/safe-area-themed";
 import { API_URL } from "@/constants/api";
-import { Colors } from "@/constants/theme";
 import { useAuth } from "@/context/auth";
+import { useTheme } from '@/hooks/use-theme';
 import * as authApi from "@/lib/auth-api";
 import { getWeatherOption } from "@/lib/weather";
 import { useFocusEffect, useLocalSearchParams } from "expo-router";
@@ -37,6 +37,7 @@ function getMediaSource(media: authApi.Media, token: string | null) {
 }
 
 export default function PostDetail() {
+  const Colors = useTheme();
   const { postId } = useLocalSearchParams<{ postId?: string }>();
   const { token } = useAuth();
   const { width, height } = useWindowDimensions();
@@ -91,14 +92,14 @@ export default function PostDetail() {
       <SafeAreaViewThemed style={styles.screen}>
         <View style={styles.header}>
           <BackButtonView />
-          <Text style={styles.heading}>Post</Text>
+          <Text style={[styles.heading, { color: Colors.heading }]}>Post</Text>
           <View style={styles.headerSpacer} />
         </View>
 
         {isLoading ? (
           <ActivityIndicator color={Colors.heading} style={styles.status} />
         ) : error || !post ? (
-          <Text accessibilityRole="alert" style={styles.message}>
+          <Text accessibilityRole="alert" style={[styles.message, { color: Colors.interface.text }]}>
             {error ?? "This post could not be found."}
           </Text>
         ) : (
@@ -119,10 +120,10 @@ export default function PostDetail() {
                 style={styles.avatar}
               />
               <View style={styles.authorInfo}>
-                <Text style={styles.authorName}>
+                <Text style={[styles.authorName, { color: Colors.heading }]}>
                   {post.author.displayName || post.author.username}
                 </Text>
-                <Text style={styles.date}>
+                <Text style={[styles.date, { color: Colors.interface.text }]}>
                   {postDate?.toLocaleDateString()} ·{" "}
                   {postDate?.toLocaleTimeString([], {
                     hour: "numeric",
@@ -135,13 +136,13 @@ export default function PostDetail() {
             {!!post.location && <Text style={styles.location}>📍 {post.location}</Text>}
 
             {!!post.content && (
-              <Text style={styles.caption}>{post.content}</Text>
+              <Text style={[styles.caption, {color: Colors.text.normal}]}>{post.content}</Text>
             )}
 
             {(post.tags ?? []).length > 0 && (
               <View style={styles.tags}>
                 {post.tags.map((tag) => (
-                  <Text key={tag.id} style={styles.tag}>
+                  <Text key={tag.id} style={[styles.tag, { color: Colors.interface.text }]}>
                     #{tag.name}
                   </Text>
                 ))}
@@ -157,7 +158,7 @@ export default function PostDetail() {
                       accessibilityRole="button"
                       accessibilityLabel="Enlarge photo"
                       onPress={() => setActiveMedia(media)}
-                      style={styles.mediaTile}
+                      style={[styles.mediaTile, {backgroundColor: Colors.mediaTile}]}
                     >
                       <Image
                         source={getMediaSource(media, token)}
@@ -166,7 +167,7 @@ export default function PostDetail() {
                       />
                     </Pressable>
                   ) : (
-                    <View key={media.id} style={styles.mediaTile}>
+                    <View key={media.id} style={[styles.mediaTile, {backgroundColor: Colors.mediaTile}]}>
                       <PostVideo
                         source={getMediaSource(media, token)}
                         tapToFullscreen
@@ -187,7 +188,7 @@ export default function PostDetail() {
                   )
                 }
               >
-                <Text style={styles.link}>{post.link}</Text>
+                <Text style={[styles.link, { color: Colors.textLink }]}>{post.link}</Text>
               </Pressable>
             )}
 
@@ -207,7 +208,7 @@ export default function PostDetail() {
                 {Object.entries(post.reactionCounts)
                   .filter(([, count]) => count > 0)
                   .map(([emoji, count]) => (
-                    <Text key={emoji} style={styles.reaction}>
+                    <Text key={emoji} style={[styles.reaction, { color: Colors.interface.text }]}>
                       {emoji} {count}
                     </Text>
                   ))}
@@ -222,14 +223,14 @@ export default function PostDetail() {
           animationType="fade"
           onRequestClose={() => setActiveMedia(null)}
         >
-          <View style={styles.viewer}>
+          <View style={[styles.viewer, {backgroundColor: Colors.mediaBG}]}>
             <Pressable
               accessibilityRole="button"
               accessibilityLabel="Close media viewer"
               onPress={() => setActiveMedia(null)}
-              style={styles.viewerClose}
+              style={[styles.viewerClose, { backgroundColor: Colors.modalBG }]}
             >
-              <Text style={styles.viewerCloseText}>×</Text>
+              <Text style={[styles.viewerCloseText, {color: Colors.text.darkBG}]}>×</Text>
             </Pressable>
             {activeMedia?.type === "image" && (
               <Image
@@ -255,9 +256,7 @@ const styles = StyleSheet.create({
     justifyContent: "space-between",
     alignSelf: "stretch",
   },
-  heading: {
-    color: Colors.heading,
-    fontSize: 22,
+  heading: {fontSize: 22,
     fontWeight: "700",
   },
   headerSpacer: {
@@ -271,9 +270,7 @@ const styles = StyleSheet.create({
     alignSelf: "stretch",
     width: "100%",
   },
-  message: {
-    color: Colors.interface.text,
-    padding: 18,
+  message: {padding: 18,
   },
   content: {
     flexGrow: 1,
@@ -282,8 +279,6 @@ const styles = StyleSheet.create({
     padding: 14,
     paddingBottom: 32,
     borderWidth: 2,
-    borderColor: Colors.box.border,
-    backgroundColor: Colors.box.background,
   },
   authorRow: {
     flexDirection: "row",
@@ -298,17 +293,12 @@ const styles = StyleSheet.create({
     flex: 1,
     gap: 3,
   },
-  authorName: {
-    color: Colors.heading,
-    fontSize: 17,
+  authorName: {fontSize: 17,
     fontWeight: "700",
   },
-  date: {
-    color: Colors.interface.text,
-    fontSize: 13,
+  date: {fontSize: 13,
   },
   caption: {
-    color: "#000000",
     fontSize: 17,
     lineHeight: 25,
   },
@@ -325,16 +315,13 @@ const styles = StyleSheet.create({
     width: "48%",
     aspectRatio: 1,
     position: "relative",
-    overflow: "hidden",
-    backgroundColor: "#202020",
+    overflow: "hidden"
   },
   thumbnail: {
     width: "100%",
     height: "100%",
   },
-  link: {
-    color: Colors.textLink,
-    textDecorationLine: "underline",
+  link: {textDecorationLine: "underline",
   },
   weather: {
     fontSize: 28,
@@ -344,13 +331,10 @@ const styles = StyleSheet.create({
     flexWrap: "wrap",
     gap: 8,
   },
-  reaction: {
-    color: Colors.interface.text,
-    fontSize: 15,
+  reaction: {fontSize: 15,
   },
   viewer: {
     flex: 1,
-    backgroundColor: "#000000",
     justifyContent: "center",
     alignItems: "center",
   },
@@ -364,10 +348,8 @@ const styles = StyleSheet.create({
     borderRadius: 22,
     alignItems: "center",
     justifyContent: "center",
-    backgroundColor: "rgba(0,0,0,0.65)",
   },
   viewerCloseText: {
-    color: "#FFFFFF",
     fontSize: 34,
     lineHeight: 38,
   },
@@ -376,8 +358,6 @@ const styles = StyleSheet.create({
     flexWrap: "wrap",
     gap: 6,
   },
-  tag: {
-    color: Colors.interface.text,
-    fontSize: 15,
+  tag: {fontSize: 15,
   },
 });

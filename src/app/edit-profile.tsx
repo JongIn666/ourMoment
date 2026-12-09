@@ -1,17 +1,17 @@
 import { useRouter } from 'expo-router';
 import { useEffect, useState } from 'react';
 import {
-    ActivityIndicator,
-    Image,
-    KeyboardAvoidingView,
-    Modal,
-    Platform,
-    Pressable,
-    ScrollView,
-    StyleSheet,
-    Switch,
-    Text,
-    View,
+  ActivityIndicator,
+  Image,
+  KeyboardAvoidingView,
+  Modal,
+  Platform,
+  Pressable,
+  ScrollView,
+  StyleSheet,
+  Switch,
+  Text,
+  View,
 } from 'react-native';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
 
@@ -20,11 +20,12 @@ import { LoginButton } from '@/components/login-button';
 import { SafeAreaViewThemed } from '@/components/safe-area-themed';
 import { TextInputThemed } from '@/components/text-input-themed';
 import { WhiteBox } from '@/components/white-box';
-import { Colors } from '@/constants/theme';
 import { useAuth } from '@/context/auth';
+import { useTheme } from '@/hooks/use-theme';
 import * as authApi from '@/lib/auth-api';
 
 export default function EditProfile() {
+  const Colors = useTheme();
   const router = useRouter();
   const { token } = useAuth();
   const [profile, setProfile] = useState<authApi.Profile | null>(null);
@@ -131,8 +132,8 @@ export default function EditProfile() {
       <SafeAreaViewThemed style={styles.screen}>
         <BackButtonView />
         <View style={styles.headingBlock}>
-          <Text style={styles.eyebrow}>YOUR ACCOUNT</Text>
-          <Text style={styles.title}>Edit profile</Text>
+          <Text style={[styles.eyebrow, { color: Colors.heading }]}>YOUR ACCOUNT</Text>
+          <Text style={[styles.title, { color: Colors.heading }]}>Edit profile</Text>
         </View>
 
         {isLoading ? (
@@ -149,7 +150,7 @@ export default function EditProfile() {
                     source={profile?.profilePicUrl
                       ? { uri: profile.profilePicUrl }
                       : require('@/assets/images/placeholder/jet-the-hmmmawk.png')}
-                    style={styles.userIcon}
+                    style={[styles.userIcon, { borderColor: Colors.box.border }]}
                   />
                   <View style={styles.userNames}>
                   <TextInputThemed
@@ -166,7 +167,7 @@ export default function EditProfile() {
                     autoCorrect={false}
                     onChangeText={(value) => updateProfileField('username', value)}
                     placeholder="Your username"
-                    style={styles.usernameInput}
+                    style={[styles.usernameInput, { color: Colors.interface.text }]}
                     value={profile?.username ?? ''}
                   />
                   </View>
@@ -183,11 +184,11 @@ export default function EditProfile() {
                     textAlignVertical="top"
                     value={profile?.bio ?? ''}
                   />
-                  <Text style={styles.characterCount}>{profile?.bio.length ?? 0}/200</Text>
+                  <Text style={[styles.characterCount, { color: Colors.interface.text }]}>{profile?.bio.length ?? 0}/200</Text>
                 </WhiteBox>
 
                 <View style={styles.section}>
-                  <Text style={styles.sectionTitle}>Birthday and age</Text>
+                  <Text style={[styles.sectionTitle, { color: Colors.heading }]}>Birthday and age</Text>
                   <Field label="Birthday" hint="Use YYYY-MM-DD">
                     <TextInputThemed
                       autoCapitalize="none"
@@ -210,7 +211,7 @@ export default function EditProfile() {
                 </View>
 
                 <View style={styles.section}>
-                  <Text style={styles.sectionTitle}>Email</Text>
+                  <Text style={[styles.sectionTitle, { color: Colors.heading }]}>Email</Text>
                   <WhiteBox style={styles.emailBox}>
                     <TextInputThemed
                       autoCapitalize="none"
@@ -244,18 +245,18 @@ export default function EditProfile() {
         transparent
         visible={errorPopup !== null}
       >
-        <View style={styles.modalBackdrop}>
-          <View accessibilityViewIsModal style={styles.errorDialog}>
-            <Text accessibilityRole="header" style={styles.errorTitle}>
+        <View style={[styles.modalBackdrop, { backgroundColor: Colors.modalBG }]}>
+          <View accessibilityViewIsModal style={[styles.errorDialog, { backgroundColor: Colors.box.background, borderColor: Colors.box.border }]}>
+            <Text accessibilityRole="header" style={[styles.errorTitle, { color: Colors.heading }]}>
               {errorPopup?.title}
             </Text>
-            <Text style={styles.errorMessage}>{errorPopup?.message}</Text>
+            <Text style={[styles.errorMessage, { color: Colors.interface.text }]}>{errorPopup?.message}</Text>
             <Pressable
               accessibilityRole="button"
               onPress={() => setErrorPopup(null)}
-              style={styles.errorButton}
+              style={[styles.errorButton, { backgroundColor: Colors.button.primary.color, borderColor: Colors.button.primary.border }]}
             >
-              <Text style={styles.errorButtonText}>OK</Text>
+              <Text style={[styles.errorButtonText, { color: Colors.button.primary.label }]}>OK</Text>
             </Pressable>
           </View>
         </View>
@@ -265,11 +266,12 @@ export default function EditProfile() {
 }
 
 function Field({ label, hint, children }: { label: string; hint?: string; children: React.ReactNode }) {
+  const Colors = useTheme();
   return (
     <View style={styles.field}>
       <View style={styles.labelRow}>
-        <Text style={styles.label}>{label}</Text>
-        {hint && <Text style={styles.hint}>{hint}</Text>}
+        <Text style={[styles.label, { color: Colors.heading }]}>{label}</Text>
+        {hint && <Text style={[styles.hint, { color: Colors.interface.text }]}>{hint}</Text>}
       </View>
       {children}
     </View>
@@ -285,9 +287,10 @@ function PreferenceRow({
   value: boolean;
   onValueChange: (value: boolean) => void;
 }) {
+  const Colors = useTheme();
   return (
     <View style={styles.preferenceRow}>
-      <Text style={styles.preferenceLabel}>{label}</Text>
+      <Text style={[styles.preferenceLabel, { color: Colors.interface.text }]}>{label}</Text>
       <Switch
         accessibilityLabel={label}
         onValueChange={onValueChange}
@@ -307,14 +310,10 @@ const styles = StyleSheet.create({
     gap: 2,
     paddingBottom: 6,
   },
-  eyebrow: {
-    color: Colors.heading,
-    fontSize: 12,
+  eyebrow: {fontSize: 12,
     fontWeight: '700',
   },
-  title: {
-    color: Colors.heading,
-    fontSize: 28,
+  title: {fontSize: 28,
     fontWeight: '700',
   },
   formArea: {
@@ -337,7 +336,6 @@ const styles = StyleSheet.create({
     width: 70,
     height: 70,
     borderWidth: 2,
-    borderColor: Colors.box.border,
   },
   userNames: {
     flex: 1,
@@ -349,9 +347,7 @@ const styles = StyleSheet.create({
     padding: 3,
   },
   usernameInput: {
-    height: 28,
-    color: Colors.interface.text,
-    fontSize: 14,
+    height: 28, fontSize: 14,
     padding: 2,
   },
   bioBox: {
@@ -375,32 +371,22 @@ const styles = StyleSheet.create({
     justifyContent: 'space-between',
     alignItems: 'baseline',
   },
-  label: {
-    color: Colors.heading,
-    fontSize: 15,
+  label: {fontSize: 15,
     fontWeight: '600',
   },
-  hint: {
-    color: Colors.interface.text,
-    fontSize: 12,
+  hint: {fontSize: 12,
   },
   bioInput: {
     minHeight: 104,
   },
   characterCount: {
-    alignSelf: 'flex-end',
-    color: Colors.interface.text,
-    fontSize: 12,
+    alignSelf: 'flex-end', fontSize: 12,
   },
   preferences: {
-    borderTopWidth: 1,
-    borderTopColor: Colors.box.border,
-    paddingTop: 12,
+    borderTopWidth: 1, paddingTop: 12,
     gap: 4,
   },
-  sectionTitle: {
-    color: Colors.heading,
-    fontSize: 17,
+  sectionTitle: {fontSize: 17,
     fontWeight: '700',
     marginBottom: 4,
   },
@@ -409,38 +395,25 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
     alignItems: 'center',
     padding: 24,
-    backgroundColor: 'rgba(0, 0, 0, 0.45)',
   },
   errorDialog: {
     alignSelf: 'stretch',
     maxWidth: 420,
     padding: 22,
-    gap: 12,
-    backgroundColor: Colors.box.background,
-    borderColor: Colors.box.border,
-    borderWidth: 1,
+    gap: 12, borderWidth: 1,
   },
-  errorTitle: {
-    color: Colors.heading,
-    fontSize: 20,
+  errorTitle: {fontSize: 20,
     fontWeight: '700',
   },
-  errorMessage: {
-    color: Colors.interface.text,
-    fontSize: 16,
+  errorMessage: {fontSize: 16,
     lineHeight: 23,
   },
   errorButton: {
     alignSelf: 'flex-end',
     paddingHorizontal: 18,
-    paddingVertical: 10,
-    backgroundColor: Colors.button.primary.color,
-    borderColor: Colors.button.primary.border,
-    borderWidth: 1,
+    paddingVertical: 10, borderWidth: 1,
   },
-  errorButtonText: {
-    color: Colors.button.primary.label,
-    fontSize: 16,
+  errorButtonText: {fontSize: 16,
     fontWeight: '700',
   },
   preferenceRow: {
@@ -449,9 +422,7 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'space-between',
   },
-  preferenceLabel: {
-    color: Colors.interface.text,
-    fontSize: 16,
+  preferenceLabel: {fontSize: 16,
   },
   actions: {
     alignItems: 'center',

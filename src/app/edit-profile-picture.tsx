@@ -7,11 +7,12 @@ import { BackButtonView } from '@/components/back-button-view';
 import { LoginButton } from '@/components/login-button';
 import { LoginError } from '@/components/other-login-ui';
 import { SafeAreaViewThemed } from '@/components/safe-area-themed';
-import { Colors } from '@/constants/theme';
+import { useTheme } from '@/hooks/use-theme';
 import { useAuth } from '@/context/auth';
 import * as authApi from '@/lib/auth-api';
 
 export default function EditProfilePicture() {
+  const Colors = useTheme();
   const auth = useAuth();
 
   const [profilePicUrl, setProfilePicUrl] = useState('');
@@ -96,13 +97,13 @@ export default function EditProfilePicture() {
       <SafeAreaViewThemed style={styles.container}>
         <BackButtonView />
 
-        <Text style={styles.heading}>Edit profile picture</Text>
+        <Text style={[styles.heading, { color: Colors.heading }]}>Edit profile picture</Text>
 
         <Image
           source={profilePicUrl
             ? { uri: profilePicUrl }
             : require('@/assets/images/placeholder/jet-the-hmmmawk.png')}
-          style={styles.profilePicture}
+          style={[styles.profilePicture, { borderColor: Colors.box.border }]}
         />
 
         {error && <LoginError accessibilityRole="alert">{error}</LoginError>}
@@ -126,14 +127,11 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
   },
   heading: {
-    alignSelf: 'flex-start',
-    color: Colors.heading,
-    fontSize: 24,
+    alignSelf: 'flex-start', fontSize: 24,
   },
   profilePicture: {
     width: 200,
     height: 200,
     borderWidth: 2,
-    borderColor: Colors.box.border,
   },
 });

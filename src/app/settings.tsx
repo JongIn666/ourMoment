@@ -5,11 +5,12 @@ import { SafeAreaProvider } from "react-native-safe-area-context";
 
 import { BackButtonView } from "@/components/back-button-view";
 import { LoginButton } from "@/components/login-button";
-import { Colors } from "@/constants/theme";
+import { useTheme } from '@/hooks/use-theme';
 
 import { useAuth } from "@/context/auth";
 
 export default function Settings() {
+  const Colors = useTheme();
   const auth = useAuth();
   const router = useRouter();
 
@@ -24,7 +25,7 @@ export default function Settings() {
         <BackButtonView />
 
         <ScrollView style={styles.scrollView} contentContainerStyle={styles.content}>
-          <Text style={styles.heading}>Settings</Text>
+          <Text style={[styles.heading, { color: Colors.heading }]}>Settings</Text>
 
           <LoginButton
             text="Edit username"
@@ -78,9 +79,7 @@ const styles = StyleSheet.create({
     paddingBottom: 16,
   },
   heading: {
-    alignSelf: "flex-start",
-    color: Colors.heading,
-    fontSize: 24,
+    alignSelf: "flex-start", fontSize: 24,
   },
   profilePictureLabel: {
     fontSize: 24,

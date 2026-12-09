@@ -1,11 +1,11 @@
 import type { GroupMember } from "@/lib/auth-api";
 import { Modal, Pressable, StyleSheet, Switch, Text, View } from "react-native";
 
-import { Colors } from "@/constants/theme";
+import { useTheme } from '@/hooks/use-theme';
 import { emptyFilters, type PostFilters } from "@/lib/post-filters";
 
 import DateTimePicker, {
-    type DateTimePickerEvent,
+  type DateTimePickerEvent,
 } from "@react-native-community/datetimepicker";
 import { useState } from "react";
 import { Platform } from "react-native";
@@ -28,15 +28,16 @@ type DateButtonProps = {
 };
 
 function DateButton({ label, value, onPress, onClear }: DateButtonProps) {
+  const Colors = useTheme();
   return (
     <View style={styles.dateField}>
       <Pressable
         accessibilityRole="button"
         onPress={onPress}
-        style={styles.dateButton}
+        style={[styles.dateButton, { borderColor: Colors.interface.border, backgroundColor: Colors.box.background }]}
       >
-        <Text style={styles.dateLabel}>{label}</Text>
-        <Text style={styles.dateValue}>
+        <Text style={[styles.dateLabel, { color: Colors.interface.text }]}>{label}</Text>
+        <Text style={[styles.dateValue, { color: Colors.heading }]}>
           {value ? value.toLocaleDateString() : "Any"}
         </Text>
       </Pressable>
@@ -46,7 +47,7 @@ function DateButton({ label, value, onPress, onClear }: DateButtonProps) {
           accessibilityLabel={`Clear ${label} date`}
           onPress={onClear}
         >
-          <Text style={styles.clearDateText}>Clear</Text>
+          <Text style={[styles.clearDateText, { color: Colors.textLink }]}>Clear</Text>
         </Pressable>
       )}
     </View>
@@ -60,6 +61,7 @@ export function PostFilterMenu({
   onChange,
   onClose,
 }: PostFilterMenuProps) {
+  const Colors = useTheme();
   const [editingDate, setEditingDate] = useState<"from" | "to" | null>(null);
 
   function handleDateChange(event: DateTimePickerEvent, selected?: Date) {
@@ -80,13 +82,13 @@ export function PostFilterMenu({
       visible={visible}
       onRequestClose={onClose}
     >
-      <View style={styles.overlay}>
-        <View style={styles.dialog}>
-          <Text style={styles.title}>Filter Posts</Text>
+      <View style={[styles.overlay, { backgroundColor: Colors.modalBG }]}>
+        <View style={[styles.dialog, { backgroundColor: Colors.box.background }]}>
+          <Text style={[styles.title, { color: Colors.heading }]}>Filter Posts</Text>
 
           {members && members.length > 0 && (
             <View style={styles.section}>
-              <Text style={styles.label}>Posted by</Text>
+              <Text style={[styles.label, { color: Colors.interface.text }]}>Posted by</Text>
               <View style={styles.memberList}>
                 {members.map((member) => {
                   const isSelected = filters.authorId === member.id;
@@ -102,14 +104,14 @@ export function PostFilterMenu({
                         })
                       }
                       style={[
-                        styles.memberButton,
-                        isSelected && styles.memberButtonSelected,
+                        [styles.memberButton, { borderColor: Colors.box.border }],
+                        isSelected && [styles.memberButtonSelected, { backgroundColor: Colors.button.primary.color, borderColor: Colors.button.primary.border }],
                       ]}
                     >
                       <Text
                         style={[
-                          styles.memberButtonText,
-                          isSelected && styles.memberButtonTextSelected,
+                          [styles.memberButtonText, { color: Colors.interface.text }],
+                          isSelected && [styles.memberButtonTextSelected, { color: Colors.button.primary.label }],
                         ]}
                       >
                         {member.profile.displayName
@@ -124,7 +126,7 @@ export function PostFilterMenu({
           )}
 
           <View style={styles.section}>
-            <Text style={styles.label}>Date range</Text>
+            <Text style={[styles.label, { color: Colors.interface.text }]}>Date range</Text>
             <View style={styles.dateRow}>
               <DateButton
                 label="From"
@@ -154,7 +156,7 @@ export function PostFilterMenu({
                     onPress={() => setEditingDate(null)}
                     style={styles.actionButton}
                   >
-                    <Text style={styles.clearText}>Done</Text>
+                    <Text style={[styles.clearText, { color: Colors.interface.text }]}>Done</Text>
                   </Pressable>
                 )}
               </View>
@@ -162,7 +164,7 @@ export function PostFilterMenu({
           </View>
 
           <View style={styles.row}>
-            <Text style={styles.label}>Photos and videos only</Text>
+            <Text style={[styles.label, { color: Colors.interface.text }]}>Photos and videos only</Text>
             <Switch
               value={filters.mediaOnly}
               onValueChange={(mediaOnly) => onChange({ ...filters, mediaOnly })}
@@ -170,7 +172,7 @@ export function PostFilterMenu({
           </View>
 
           <View style={styles.section}>
-            <Text style={styles.label}>Weather</Text>
+            <Text style={[styles.label, { color: Colors.interface.text }]}>Weather</Text>
             <View style={styles.memberList}>
               {WEATHER_OPTIONS.filter((option) => option.value !== "").map(
                 (option) => {
@@ -187,14 +189,14 @@ export function PostFilterMenu({
                         })
                       }
                       style={[
-                        styles.memberButton,
-                        isSelected && styles.memberButtonSelected,
+                        [styles.memberButton, { borderColor: Colors.box.border }],
+                        isSelected && [styles.memberButtonSelected, { backgroundColor: Colors.button.primary.color, borderColor: Colors.button.primary.border }],
                       ]}
                     >
                       <Text
                         style={[
-                          styles.memberButtonText,
-                          isSelected && styles.memberButtonTextSelected,
+                          [styles.memberButtonText, { color: Colors.interface.text }],
+                          isSelected && [styles.memberButtonTextSelected, { color: Colors.button.primary.label }],
                         ]}
                       >
                         {option.emoji} {option.label}
@@ -212,14 +214,14 @@ export function PostFilterMenu({
               onPress={() => onChange(emptyFilters)}
               style={styles.actionButton}
             >
-              <Text style={styles.clearText}>Clear</Text>
+              <Text style={[styles.clearText, { color: Colors.interface.text }]}>Clear</Text>
             </Pressable>
             <Pressable
               accessibilityRole="button"
               onPress={onClose}
-              style={styles.doneButton}
+              style={[styles.doneButton, { backgroundColor: Colors.button.primary.color }]}
             >
-              <Text style={styles.doneText}>Done</Text>
+              <Text style={[styles.doneText, { color: Colors.button.primary.label }]}>Done</Text>
             </Pressable>
           </View>
         </View>
@@ -234,7 +236,6 @@ const styles = StyleSheet.create({
     justifyContent: "center",
     alignItems: "center",
     padding: 24,
-    backgroundColor: "rgba(0, 0, 0, 0.45)",
   },
   dialog: {
     width: "100%",
@@ -242,11 +243,8 @@ const styles = StyleSheet.create({
     gap: 16,
     padding: 22,
     borderRadius: 12,
-    backgroundColor: Colors.box.background,
   },
-  title: {
-    color: Colors.heading,
-    fontSize: 20,
+  title: {fontSize: 20,
     fontWeight: "700",
   },
   row: {
@@ -254,9 +252,7 @@ const styles = StyleSheet.create({
     justifyContent: "space-between",
     alignItems: "center",
   },
-  label: {
-    color: Colors.interface.text,
-    fontSize: 16,
+  label: {fontSize: 16,
   },
   actions: {
     flexDirection: "row",
@@ -268,19 +264,14 @@ const styles = StyleSheet.create({
     paddingHorizontal: 10,
     paddingVertical: 8,
   },
-  clearText: {
-    color: Colors.interface.text,
-    fontWeight: "600",
+  clearText: {fontWeight: "600",
   },
   doneButton: {
     paddingHorizontal: 14,
     paddingVertical: 10,
     borderRadius: 6,
-    backgroundColor: Colors.button.primary.color,
   },
-  doneText: {
-    color: Colors.button.primary.label,
-    fontWeight: "700",
+  doneText: {fontWeight: "700",
   },
   section: {
     gap: 8,
@@ -295,18 +286,10 @@ const styles = StyleSheet.create({
     paddingVertical: 6,
     borderWidth: 2,
     borderRadius: 16,
-    borderColor: Colors.box.border,
   },
-  memberButtonSelected: {
-    backgroundColor: Colors.button.primary.color,
-    borderColor: Colors.button.primary.border,
-  },
-  memberButtonText: {
-    color: Colors.interface.text,
-  },
-  memberButtonTextSelected: {
-    color: Colors.button.primary.label,
-    fontWeight: "700",
+  memberButtonSelected: {},
+  memberButtonText: {},
+  memberButtonTextSelected: {fontWeight: "700",
   },
   dateRow: {
     flexDirection: "row",
@@ -320,20 +303,12 @@ const styles = StyleSheet.create({
     paddingHorizontal: 12,
     paddingVertical: 8,
     borderWidth: 1,
-    borderColor: Colors.interface.border,
-    backgroundColor: Colors.box.background,
   },
-  dateLabel: {
-    color: Colors.interface.text,
-    fontSize: 12,
+  dateLabel: {fontSize: 12,
   },
-  dateValue: {
-    color: Colors.heading,
-    fontSize: 16,
+  dateValue: {fontSize: 16,
     fontWeight: "600",
   },
-  clearDateText: {
-    color: Colors.textLink,
-    fontSize: 13,
+  clearDateText: {fontSize: 13,
   },
 });

@@ -1,7 +1,7 @@
-import { SafeAreaViewThemed } from '@/components/safe-area-themed';
 import { BackButtonView } from '@/components/back-button-view';
-import { Colors } from '@/constants/theme';
+import { SafeAreaViewThemed } from '@/components/safe-area-themed';
 import { useAuth } from '@/context/auth';
+import { useTheme } from '@/hooks/use-theme';
 import * as authApi from '@/lib/auth-api';
 import { useFocusEffect, useLocalSearchParams, useRouter } from 'expo-router';
 import { useCallback, useState } from 'react';
@@ -9,6 +9,7 @@ import { ActivityIndicator, Modal, Pressable, ScrollView, StyleSheet, Text, View
 import { SafeAreaProvider } from 'react-native-safe-area-context';
 
 export default function GroupDrafts() {
+  const Colors = useTheme();
   const router = useRouter();
   const { groupId } = useLocalSearchParams<{ groupId?: string }>();
   const { token } = useAuth();
@@ -73,19 +74,19 @@ export default function GroupDrafts() {
     <SafeAreaProvider>
       <SafeAreaViewThemed style={styles.screen}>
         <BackButtonView />
-        <Text style={styles.heading}>Group drafts</Text>
+        <Text style={[styles.heading, { color: Colors.heading }]}>Group drafts</Text>
         {isLoading ? (
           <View style={styles.state}>
             <ActivityIndicator color={Colors.heading} />
           </View>
         ) : error ? (
-          <Text style={styles.message}>{error}</Text>
+          <Text style={[styles.message, { color: Colors.interface.text }]}>{error}</Text>
         ) : drafts.length === 0 ? (
-          <Text style={styles.message}>No drafts for this group yet.</Text>
+          <Text style={[styles.message, { color: Colors.interface.text }]}>No drafts for this group yet.</Text>
         ) : (
           <ScrollView style={styles.scroll} contentContainerStyle={styles.list}>
             {drafts.map((draft) => (
-              <View key={draft.id} style={styles.draftCard}>
+              <View key={draft.id} style={[styles.draftCard, { borderColor: Colors.box.border, backgroundColor: Colors.box.background }]}>
                 <Pressable
                   accessibilityRole="button"
                   accessibilityLabel="Open draft"
@@ -95,10 +96,10 @@ export default function GroupDrafts() {
                   })}
                   style={styles.draftBody}
                 >
-                  <Text numberOfLines={2} style={styles.draftContent}>
+                  <Text numberOfLines={2} style={[styles.draftContent, { color: Colors.interface.text }]}>
                     {draft.content.trim() || draft.link || 'Untitled draft'}
                   </Text>
-                  <Text style={styles.draftDetails}>
+                  <Text style={[styles.draftDetails, { color: Colors.label }]}>
                     {new Date(draft.createdAt).toLocaleString()} · {draft.media.length} attachment{draft.media.length === 1 ? '' : 's'}
                   </Text>
                 </Pressable>
@@ -112,7 +113,7 @@ export default function GroupDrafts() {
                     }}
                     style={styles.actionButton}
                   >
-                    <Text style={styles.deleteText}>Delete</Text>
+                    <Text style={[styles.deleteText, {color: Colors.button.danger.color}]}>Delete</Text>
                   </Pressable>
                 </View>
               </View>
@@ -125,11 +126,11 @@ export default function GroupDrafts() {
           visible={draftToDelete !== null}
           onRequestClose={() => !isDeleting && setDraftToDelete(null)}
         >
-          <View style={styles.confirmationOverlay}>
-            <View accessibilityRole="alert" style={styles.confirmationDialog}>
-              <Text style={styles.confirmationTitle}>Delete this draft?</Text>
-              <Text style={styles.message}>This draft will be permanently deleted.</Text>
-              {deleteError && <Text accessibilityRole="alert" style={styles.deleteError}>{deleteError}</Text>}
+          <View style={[styles.confirmationOverlay, { backgroundColor: Colors.modalBG }]}>
+            <View accessibilityRole="alert" style={[styles.confirmationDialog, { backgroundColor: Colors.box.background }]}>
+              <Text style={[styles.confirmationTitle, { color: Colors.heading }]}>Delete this draft?</Text>
+              <Text style={[styles.message, { color: Colors.interface.text }]}>This draft will be permanently deleted.</Text>
+              {deleteError && <Text accessibilityRole="alert" style={[styles.deleteError, { color: Colors.error.urgent }]}>{deleteError}</Text>}
               <View style={styles.confirmationActions}>
                 <Pressable
                   accessibilityRole="button"
@@ -137,15 +138,15 @@ export default function GroupDrafts() {
                   onPress={() => setDraftToDelete(null)}
                   style={styles.actionButton}
                 >
-                  <Text style={styles.cancelText}>Cancel</Text>
+                  <Text style={[styles.cancelText, { color: Colors.interface.text }]}>Cancel</Text>
                 </Pressable>
                 <Pressable
                   accessibilityRole="button"
                   disabled={isDeleting}
                   onPress={deleteDraft}
-                  style={styles.confirmDeleteButton}
+                  style={[styles.confirmDeleteButton, {backgroundColor: Colors.button.danger.color}]}
                 >
-                  <Text style={styles.confirmDeleteText}>{isDeleting ? 'Deleting…' : 'Delete'}</Text>
+                  <Text style={[styles.confirmDeleteText, {color: Colors.button.danger.color}]}>{isDeleting ? 'Deleting…' : 'Delete'}</Text>
                 </Pressable>
               </View>
             </View>
@@ -161,9 +162,7 @@ const styles = StyleSheet.create({
     alignItems: 'stretch',
     gap: 14,
   },
-  heading: {
-    color: Colors.heading,
-    fontSize: 26,
+  heading: {fontSize: 26,
     fontWeight: '700',
   },
   list: {
@@ -176,8 +175,6 @@ const styles = StyleSheet.create({
   },
   draftCard: {
     borderWidth: 2,
-    borderColor: Colors.box.border,
-    backgroundColor: Colors.box.background,
   },
   draftBody: {
     gap: 8,
@@ -196,7 +193,6 @@ const styles = StyleSheet.create({
     paddingVertical: 5,
   },
   deleteText: {
-    color: '#9B2C2C',
     fontSize: 13,
     fontWeight: '700',
   },
@@ -205,7 +201,6 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
     alignItems: 'center',
     padding: 24,
-    backgroundColor: 'rgba(0, 0, 0, 0.45)',
   },
   confirmationDialog: {
     width: '100%',
@@ -213,11 +208,8 @@ const styles = StyleSheet.create({
     gap: 12,
     padding: 22,
     borderRadius: 12,
-    backgroundColor: Colors.box.background,
   },
-  confirmationTitle: {
-    color: Colors.heading,
-    fontSize: 20,
+  confirmationTitle: {fontSize: 20,
     fontWeight: '700',
   },
   confirmationActions: {
@@ -227,38 +219,27 @@ const styles = StyleSheet.create({
     gap: 10,
     marginTop: 6,
   },
-  cancelText: {
-    color: Colors.interface.text,
-    fontWeight: '600',
+  cancelText: {fontWeight: '600',
   },
   confirmDeleteButton: {
     paddingHorizontal: 14,
     paddingVertical: 10,
-    borderRadius: 6,
-    backgroundColor: '#9B2C2C',
+    borderRadius: 6
   },
   confirmDeleteText: {
-    color: '#FFFFFF',
     fontWeight: '700',
   },
   deleteError: {
-    color: '#9B2C2C',
     fontSize: 14,
   },
-  draftContent: {
-    color: Colors.interface.text,
-    fontSize: 16,
+  draftContent: {fontSize: 16,
     fontWeight: '600',
   },
-  draftDetails: {
-    color: Colors.label,
-    fontSize: 12,
+  draftDetails: {fontSize: 12,
   },
   state: {
     paddingVertical: 20,
   },
-  message: {
-    color: Colors.interface.text,
-    paddingVertical: 12,
+  message: {paddingVertical: 12,
   },
 });

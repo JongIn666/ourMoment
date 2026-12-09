@@ -1,6 +1,6 @@
 import { Pressable, StyleSheet, Text, View } from "react-native";
 
-import { Colors } from "@/constants/theme";
+import { useTheme } from '@/hooks/use-theme';
 import type { Tag } from "@/lib/auth-api";
 
 type TagPickerProps = {
@@ -16,8 +16,9 @@ export function TagPicker({
   onChange,
   disabled,
 }: TagPickerProps) {
+  const Colors = useTheme();
   if (tags.length === 0) {
-    return <Text style={styles.empty}>No tags in this group yet.</Text>;
+    return <Text style={[styles.empty, { color: Colors.interface.text }]}>No tags in this group yet.</Text>;
   }
 
   return (
@@ -38,13 +39,13 @@ export function TagPicker({
               )
             }
             style={[
-              styles.tag,
+              [styles.tag, { borderColor: Colors.box.border }],
               !!tag.color && { borderColor: tag.color },
-              isSelected && styles.tagSelected,
+              isSelected && [styles.tagSelected, { backgroundColor: Colors.button.primary.color, borderColor: Colors.button.primary.border }],
             ]}
           >
             <Text
-              style={[styles.tagText, isSelected && styles.tagTextSelected]}
+              style={[[styles.tagText, { color: Colors.interface.text }], isSelected && [styles.tagTextSelected, { color: Colors.button.primary.label }]]}
             >
               #{tag.name}
             </Text>
@@ -66,20 +67,10 @@ const styles = StyleSheet.create({
     paddingVertical: 6,
     borderWidth: 2,
     borderRadius: 16,
-    borderColor: Colors.box.border,
   },
-  tagSelected: {
-    backgroundColor: Colors.button.primary.color,
-    borderColor: Colors.button.primary.border,
+  tagSelected: {},
+  tagText: {},
+  tagTextSelected: {fontWeight: "700",
   },
-  tagText: {
-    color: Colors.interface.text,
-  },
-  tagTextSelected: {
-    color: Colors.button.primary.label,
-    fontWeight: "700",
-  },
-  empty: {
-    color: Colors.interface.text,
-  },
+  empty: {},
 });

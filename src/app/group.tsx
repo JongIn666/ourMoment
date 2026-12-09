@@ -12,7 +12,7 @@ import {
 } from "react-native";
 import { SafeAreaProvider } from "react-native-safe-area-context";
 
-import { Colors } from "@/constants/theme";
+import { useTheme } from '@/hooks/use-theme';
 import { faCalendar } from "@fortawesome/free-solid-svg-icons/faCalendar";
 import { faFilter } from "@fortawesome/free-solid-svg-icons/faFilter";
 import { faUserGroup } from "@fortawesome/free-solid-svg-icons/faUserGroup";
@@ -57,6 +57,7 @@ function getLocalDateKey(date: Date) {
 }
 
 export default function Group() {
+  const Colors = useTheme();
   const router = useRouter();
   const { groupId } = useLocalSearchParams<{ groupId?: string }>();
   const { token, user } = useAuth();
@@ -268,7 +269,7 @@ export default function Group() {
             <ActivityIndicator color={Colors.heading} />
           </View>
         ) : error ? (
-          <Text style={styles.groupError}>{error}</Text>
+          <Text style={[styles.groupError, { color: Colors.interface.text }]}>{error}</Text>
         ) : group ? (
           <HomeEntry
             imageSrc={require("@/assets/images/placeholder/chao-tales.jpg")}
@@ -422,9 +423,9 @@ export default function Group() {
                   params: { groupId: String(group.id) },
                 })
               }
-              style={styles.draftsButton}
+              style={[styles.draftsButton, { borderColor: Colors.box.border, backgroundColor: Colors.box.background }]}
             >
-              <Text style={styles.draftsButtonText}>Drafts</Text>
+              <Text style={[styles.draftsButtonText, { color: Colors.interface.text }]}>Drafts</Text>
             </Pressable>
             <AddButton
               accessibilityLabel="Create post"
@@ -539,12 +540,8 @@ const styles = StyleSheet.create({
     alignItems: "center",
     paddingHorizontal: 12,
     borderWidth: 2,
-    borderColor: Colors.box.border,
-    backgroundColor: Colors.box.background,
   },
-  draftsButtonText: {
-    color: Colors.interface.text,
-    fontSize: 14,
+  draftsButtonText: {fontSize: 14,
     fontWeight: "600",
   },
   mainContainer: {
@@ -571,9 +568,7 @@ const styles = StyleSheet.create({
     alignItems: "center",
     paddingVertical: 20,
   },
-  postsEmpty: {
-    color: Colors.interface.text,
-    padding: 16,
+  postsEmpty: {padding: 16,
     textAlign: "center",
   },
   groupStatus: {
@@ -581,8 +576,6 @@ const styles = StyleSheet.create({
     paddingVertical: 18,
   },
   groupError: {
-    alignSelf: "stretch",
-    color: Colors.interface.text,
-    textAlign: "center",
+    alignSelf: "stretch", textAlign: "center",
   },
 });

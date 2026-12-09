@@ -20,15 +20,16 @@ import { SafeAreaViewThemed } from "@/components/safe-area-themed";
 import { TagPicker } from "@/components/tag-picker";
 import { TextInputThemed } from "@/components/text-input-themed";
 import { WeatherMenu } from "@/components/weather-menu";
-import { Colors } from "@/constants/theme";
 import { useAuth } from "@/context/auth";
 import { usePostMedia } from "@/hooks/use-post-media";
 import { usePostLocation } from "@/hooks/use-post-location";
+import { useTheme } from '@/hooks/use-theme';
 import * as authApi from "@/lib/auth-api";
 import { parsePostLink } from "@/lib/post-link";
 import { getPostLocation } from "@/lib/post-location";
 
 export default function EditPost() {
+  const Colors = useTheme();
   const router = useRouter();
   const {
     postId,
@@ -167,8 +168,8 @@ export default function EditPost() {
       <SafeAreaViewThemed style={styles.screen}>
         <BackButtonView />
         <View style={styles.heading}>
-          <Text style={styles.eyebrow}>YOUR MOMENT</Text>
-          <Text style={styles.title}>Edit post</Text>
+          <Text style={[styles.eyebrow, { color: Colors.heading }]}>YOUR MOMENT</Text>
+          <Text style={[styles.title, { color: Colors.heading }]}>Edit post</Text>
         </View>
 
         <KeyboardAvoidingView
@@ -189,7 +190,7 @@ export default function EditPost() {
             />
             {!post && !error && <ActivityIndicator color={Colors.heading} />}
             {mediaError && (
-              <Text accessibilityRole="alert" style={styles.error}>
+              <Text accessibilityRole="alert" style={[styles.error, {color: Colors.error.urgent}]}>
                 {mediaError}
               </Text>
             )}
@@ -213,7 +214,7 @@ export default function EditPost() {
               />
             )}
 
-            <Text style={styles.label}>caption</Text>
+            <Text style={[styles.label, { color: Colors.heading }]}>caption</Text>
             <TextInputThemed
               autoFocus
               editable={!!post && !isSaving}
@@ -225,7 +226,7 @@ export default function EditPost() {
               textAlignVertical="top"
               value={content}
             />
-            <Text style={styles.label}>link</Text>
+            <Text style={[styles.label, { color: Colors.heading }]}>link</Text>
             <TextInputThemed
               accessibilityLabel="External link"
               autoCapitalize="none"
@@ -248,7 +249,7 @@ export default function EditPost() {
               disabled={!post || isSaving || isPicking}
             />
             <View style={styles.weatherSection}>
-              <Text style={styles.label}>Weather</Text>
+              <Text style={[styles.label, { color: Colors.heading }]}>Weather</Text>
               <WeatherMenu
                 value={weather}
                 onChange={setWeather}
@@ -258,7 +259,7 @@ export default function EditPost() {
 
             {post?.group ? (
               <View style={styles.tagSection}>
-                <Text style={styles.label}>Tags</Text>
+                <Text style={[styles.label, { color: Colors.heading }]}>Tags</Text>
                 <TagPicker
                   tags={tags}
                   selectedIds={tagIds}
@@ -269,12 +270,12 @@ export default function EditPost() {
             ) : null}
 
             <View style={styles.dateTimeSection}>
-              <Text style={styles.label}>Post time</Text>
+              <Text style={[styles.label, { color: Colors.heading }]}>Post time</Text>
               <DateTimeFields value={postDate} onChange={setPostDate} />
             </View>
 
             {error && (
-              <Text accessibilityRole="alert" style={styles.error}>
+              <Text accessibilityRole="alert" style={[styles.error, {color: Colors.error.urgent}]}>
                 {error}
               </Text>
             )}
@@ -303,14 +304,10 @@ const styles = StyleSheet.create({
     gap: 2,
     paddingBottom: 8,
   },
-  eyebrow: {
-    color: Colors.heading,
-    fontSize: 12,
+  eyebrow: {fontSize: 12,
     fontWeight: "700",
   },
-  title: {
-    color: Colors.heading,
-    fontSize: 28,
+  title: {fontSize: 28,
     fontWeight: "700",
   },
   formArea: {
@@ -320,9 +317,7 @@ const styles = StyleSheet.create({
     gap: 12,
     paddingBottom: 20,
   },
-  label: {
-    color: Colors.heading,
-    fontSize: 16,
+  label: {fontSize: 16,
     fontWeight: "600",
   },
   contentInput: {
@@ -349,7 +344,6 @@ const styles = StyleSheet.create({
     gap: 8,
   },
   error: {
-    color: "#9B2C2C",
     fontSize: 14,
   },
   actions: {

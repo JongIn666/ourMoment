@@ -1,17 +1,16 @@
 import { StyleSheet, View } from 'react-native';
 
-import { Colors } from '@/constants/theme';
+import { useTheme } from '@/hooks/use-theme';
 
 export function Timeline() {
+    const Colors = useTheme();
     return (
-        <View style={styles.timeLine}/>
+        <View style={[styles.timeLine, { backgroundColor: Colors.timeLine }]}/>
     )
 }
 
 const styles = StyleSheet.create({
-  timeLine: {
-    backgroundColor: Colors.timeLine,
-    width: 10,
+  timeLine: {width: 10,
     borderRadius: 50,
     marginLeft: 60,
     marginRight: 10

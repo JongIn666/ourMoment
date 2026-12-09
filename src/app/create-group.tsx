@@ -16,11 +16,12 @@ import { BackButtonView } from '@/components/back-button-view';
 import { LoginButton } from '@/components/login-button';
 import { SafeAreaViewThemed } from '@/components/safe-area-themed';
 import { TextInputThemed } from '@/components/text-input-themed';
-import { Colors } from '@/constants/theme';
 import { useAuth } from '@/context/auth';
+import { useTheme } from '@/hooks/use-theme';
 import * as authApi from '@/lib/auth-api';
 
 export default function CreateGroup() {
+  const Colors = useTheme();
   const router = useRouter();
   const { token } = useAuth();
   const [name, setName] = useState('');
@@ -76,8 +77,8 @@ export default function CreateGroup() {
       <SafeAreaViewThemed style={styles.screen}>
         <BackButtonView />
         <View style={styles.headingBlock}>
-          <Text style={styles.eyebrow}>YOUR GROUPS</Text>
-          <Text style={styles.title}>Create group</Text>
+          <Text style={[styles.eyebrow, { color: Colors.heading }]}>YOUR GROUPS</Text>
+          <Text style={[styles.title, { color: Colors.heading }]}>Create group</Text>
         </View>
 
         <KeyboardAvoidingView
@@ -86,7 +87,7 @@ export default function CreateGroup() {
         >
           <ScrollView contentContainerStyle={styles.form} keyboardShouldPersistTaps="handled">
             <View style={styles.field}>
-              <Text style={styles.label}>Group name</Text>
+              <Text style={[styles.label, { color: Colors.heading }]}>Group name</Text>
               <TextInputThemed
                 autoCapitalize="words"
                 maxLength={50}
@@ -94,11 +95,11 @@ export default function CreateGroup() {
                 placeholder="Name your group"
                 value={name}
               />
-              <Text style={styles.characterCount}>{name.length}/50</Text>
+              <Text style={[styles.characterCount, { color: Colors.interface.text }]}>{name.length}/50</Text>
             </View>
 
             <View style={styles.field}>
-              <Text style={styles.label}>Description</Text>
+              <Text style={[styles.label, { color: Colors.heading }]}>Description</Text>
               <TextInputThemed
                 multiline
                 maxLength={200}
@@ -108,7 +109,7 @@ export default function CreateGroup() {
                 textAlignVertical="top"
                 value={description}
               />
-              <Text style={styles.characterCount}>{description.length}/200</Text>
+              <Text style={[styles.characterCount, { color: Colors.interface.text }]}>{description.length}/200</Text>
             </View>
           </ScrollView>
         </KeyboardAvoidingView>
@@ -129,12 +130,12 @@ export default function CreateGroup() {
         transparent
         visible={errorPopup !== null}
       >
-        <View style={styles.modalBackdrop}>
-          <View accessibilityViewIsModal style={styles.errorDialog}>
-            <Text accessibilityRole="header" style={styles.errorTitle}>{errorPopup?.title}</Text>
-            <Text style={styles.errorMessage}>{errorPopup?.message}</Text>
-            <Pressable onPress={() => setErrorPopup(null)} style={styles.errorButton}>
-              <Text style={styles.errorButtonText}>OK</Text>
+        <View style={[styles.modalBackdrop, { backgroundColor: Colors.modalBG }]}>
+          <View accessibilityViewIsModal style={[styles.errorDialog, { backgroundColor: Colors.box.background, borderColor: Colors.box.border }]}>
+            <Text accessibilityRole="header" style={[styles.errorTitle, { color: Colors.heading }]}>{errorPopup?.title}</Text>
+            <Text style={[styles.errorMessage, { color: Colors.interface.text }]}>{errorPopup?.message}</Text>
+            <Pressable onPress={() => setErrorPopup(null)} style={[styles.errorButton, { backgroundColor: Colors.button.primary.color, borderColor: Colors.button.primary.border }]}>
+              <Text style={[styles.errorButtonText, { color: Colors.button.primary.label }]}>OK</Text>
             </Pressable>
           </View>
         </View>
@@ -152,14 +153,10 @@ const styles = StyleSheet.create({
     gap: 2,
     paddingBottom: 6,
   },
-  eyebrow: {
-    color: Colors.heading,
-    fontSize: 12,
+  eyebrow: {fontSize: 12,
     fontWeight: '700',
   },
-  title: {
-    color: Colors.heading,
-    fontSize: 28,
+  title: {fontSize: 28,
     fontWeight: '700',
   },
   formArea: {
@@ -172,18 +169,14 @@ const styles = StyleSheet.create({
   field: {
     gap: 6,
   },
-  label: {
-    color: Colors.heading,
-    fontSize: 15,
+  label: {fontSize: 15,
     fontWeight: '600',
   },
   descriptionInput: {
     minHeight: 120,
   },
   characterCount: {
-    alignSelf: 'flex-end',
-    color: Colors.interface.text,
-    fontSize: 12,
+    alignSelf: 'flex-end', fontSize: 12,
   },
   actions: {
     alignItems: 'center',
@@ -194,38 +187,25 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
     alignItems: 'center',
     padding: 24,
-    backgroundColor: 'rgba(0, 0, 0, 0.45)',
   },
   errorDialog: {
     alignSelf: 'stretch',
     maxWidth: 420,
     padding: 22,
-    gap: 12,
-    backgroundColor: Colors.box.background,
-    borderColor: Colors.box.border,
-    borderWidth: 1,
+    gap: 12, borderWidth: 1,
   },
-  errorTitle: {
-    color: Colors.heading,
-    fontSize: 20,
+  errorTitle: {fontSize: 20,
     fontWeight: '700',
   },
-  errorMessage: {
-    color: Colors.interface.text,
-    fontSize: 16,
+  errorMessage: {fontSize: 16,
     lineHeight: 23,
   },
   errorButton: {
     alignSelf: 'flex-end',
     paddingHorizontal: 18,
-    paddingVertical: 10,
-    backgroundColor: Colors.button.primary.color,
-    borderColor: Colors.button.primary.border,
-    borderWidth: 1,
+    paddingVertical: 10, borderWidth: 1,
   },
-  errorButtonText: {
-    color: Colors.button.primary.label,
-    fontSize: 16,
+  errorButtonText: {fontSize: 16,
     fontWeight: '700',
   },
 });

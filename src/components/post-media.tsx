@@ -1,11 +1,11 @@
+import { Image as ExpoImage } from 'expo-image';
 import { useVideoPlayer, VideoView, type VideoContentFit, type VideoSource, type VideoThumbnail } from 'expo-video';
 import { useRef, useState } from 'react';
-import { Image, Pressable, ScrollView, StyleSheet, Text, View, type StyleProp, type ViewStyle, Platform } from 'react-native';
-import { Image as ExpoImage } from 'expo-image';
+import { Image, Platform, Pressable, ScrollView, StyleSheet, Text, View, type StyleProp, type ViewStyle } from 'react-native';
 
 import { API_URL } from '@/constants/api';
-import { Colors } from '@/constants/theme';
 import { useAuth } from '@/context/auth';
+import { useTheme } from '@/hooks/use-theme';
 
 type MediaItem = {
   id: string | number;
@@ -14,6 +14,8 @@ type MediaItem = {
 };
 
 export function PostVideo({ source, compact = false, tapToFullscreen = false, contentFit, style }: { source: VideoSource; compact?: boolean; tapToFullscreen?: boolean; contentFit?: VideoContentFit; style?: StyleProp<ViewStyle> }) {
+  const Colors = useTheme();
+
   const player = useVideoPlayer(source);
   const videoView = useRef<VideoView | null>(null);
   const thumbnailRequested = useRef(false);
@@ -77,7 +79,7 @@ export function PostVideo({ source, compact = false, tapToFullscreen = false, co
         />
       )}
       <View pointerEvents="none" style={styles.fullscreenPlayOverlay}>
-        <Text style={styles.fullscreenPlayIcon}>▶</Text>
+        <Text style={[styles.fullscreenPlayIcon, {color: Colors.icon.white}]}>▶</Text>
       </View>
     </Pressable>
   );
@@ -88,6 +90,7 @@ export function PostMedia({ media, onRemove, compact = false }: {
   onRemove?: (id: string | number) => void;
   compact?: boolean;
 }) {
+  const Colors = useTheme();
   const { token } = useAuth();
 
   const items = media.map((item) => {
@@ -107,7 +110,7 @@ export function PostMedia({ media, onRemove, compact = false }: {
         )}
         {onRemove && (
           <Pressable accessibilityLabel="Remove attachment" onPress={() => onRemove(item.id)}>
-            <Text style={styles.remove}>Remove</Text>
+            <Text style={[styles.remove, { color: Colors.textLink }]}>Remove</Text>
           </Pressable>
         )}
       </View>
@@ -173,12 +176,9 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
   },
   fullscreenPlayIcon: {
-    color: '#FFFFFF',
     fontSize: 42,
   },
   remove: {
-    alignSelf: 'flex-end',
-    color: Colors.textLink,
-    padding: 6,
+    alignSelf: 'flex-end', padding: 6,
   },
 });

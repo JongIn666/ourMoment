@@ -1,9 +1,9 @@
 import { PostVideo } from "@/components/post-media";
 import { API_URL } from "@/constants/api";
-import { Colors } from "@/constants/theme";
 import { useAuth } from "@/context/auth";
 import type { GroupMember, UserPost } from "@/lib/auth-api";
 import { getGroupHolidays, getHolidaysOn } from "@/lib/holidays";
+import { useTheme } from '@/hooks/use-theme';
 import { Image, Pressable, StyleSheet, Text, View } from "react-native";
 
 export function MonthlyMedia({
@@ -15,6 +15,7 @@ export function MonthlyMedia({
   onPostPress: (postId: number) => void;
   members?: GroupMember[];
 }) {
+  const Colors = useTheme();
   const { token } = useAuth();
   const months = new Map<
     string,
@@ -44,21 +45,21 @@ export function MonthlyMedia({
   }
 
   if (months.size === 0) {
-    return <Text style={styles.empty}>No images or videos to display.</Text>;
+    return <Text style={[styles.empty, { color: Colors.interface.text }]}>No images or videos to display.</Text>;
   }
 
   return (
     <View style={styles.months}>
       {Array.from(months, ([key, month]) => (
         <View key={key} style={styles.month}>
-          <Text accessibilityRole="header" style={styles.heading}>
+          <Text accessibilityRole="header" style={[styles.heading, { color: Colors.heading }]}>
             {month.label}
           </Text>
           {getGroupHolidays(members, month.year)
             .filter((holiday) => holiday.month === month.month)
             .sort((a, b) => a.day - b.day)
             .map((holiday) => (
-              <Text key={holiday.id} style={styles.holidayLine}>
+              <Text key={holiday.id} style={[styles.holidayLine, { color: Colors.interface.text }]}>
                 {holiday.emoji} {holiday.name} · {month.label.split(" ")[0]}{" "}
                 {holiday.day}
               </Text>
@@ -83,7 +84,7 @@ export function MonthlyMedia({
                 };
 
                 return media.type === "video" ? (
-                  <View key={media.id} style={styles.tile}>
+                  <View key={media.id} style={[styles.tile, { backgroundColor: Colors.mediaTile }]}>
                     <PostVideo
                       source={source}
                       tapToFullscreen
@@ -99,7 +100,7 @@ export function MonthlyMedia({
                     accessibilityRole="button"
                     accessibilityLabel="Open photo post"
                     onPress={() => onPostPress(post.id)}
-                    style={styles.tile}
+                    style={[styles.tile, { backgroundColor: Colors.mediaTile }]}
                   >
                     <Image
                       source={source}
@@ -127,9 +128,7 @@ const styles = StyleSheet.create({
   month: {
     gap: 10,
   },
-  heading: {
-    color: Colors.heading,
-    fontSize: 20,
+  heading: {fontSize: 20,
     fontWeight: "700",
   },
   holidayLine: {
@@ -146,7 +145,6 @@ const styles = StyleSheet.create({
     width: "32%",
     aspectRatio: 1,
     overflow: "hidden",
-    backgroundColor: "#202020",
   },
   image: {
     width: "100%",
@@ -162,7 +160,6 @@ const styles = StyleSheet.create({
     backgroundColor: "rgba(255, 255, 255, 0.85)",
   },
   empty: {
-    color: Colors.interface.text,
     padding: 16,
     textAlign: "center",
   },
