@@ -1,6 +1,6 @@
 import { SafeAreaViewThemed } from "@/components/safe-area-themed";
 import { useFocusEffect, useLocalSearchParams, useRouter } from "expo-router";
-import { useCallback, useState } from "react";
+import { useCallback, useRef, useState } from "react";
 import {
   ActivityIndicator,
   Alert,
@@ -22,7 +22,7 @@ import { AddButton } from "@/components/add-button";
 import { BackButtonView } from "@/components/back-button-view";
 import { CreatePostModal } from "@/components/create-post-modal";
 import { HomeEntry } from "@/components/home-entry";
-import { MonthlyMedia } from "@/components/monthly-media";
+import { GroupCalendar } from "@/components/group-calendar";
 import { PostsMap } from "@/components/posts-map";
 import { Timeline } from "@/components/timeline";
 import { TimelinePost } from "@/components/timeline-post";
@@ -52,6 +52,10 @@ import { HolidayMenu } from "@/components/holiday-menu";
 import { getHolidaysOn } from "@/lib/holidays";
 import { faGift } from "@fortawesome/free-solid-svg-icons/faGift";
 
+function getLocalDateKey(date: Date) {
+  return `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, "0")}-${String(date.getDate()).padStart(2, "0")}`;
+}
+
 export default function Group() {
   const router = useRouter();
   const { groupId } = useLocalSearchParams<{ groupId?: string }>();
@@ -70,6 +74,8 @@ export default function Group() {
   const isCalendarView = view === "calendar";
   const [isSavingView, setIsSavingView] = useState(false);
   const [isHolidaysOpen, setIsHolidaysOpen] = useState(false);
+  const timelineScrollRef = useRef<ScrollView | null>(null);
+  const pendingTimelineDate = useRef<string | null>(null);
 
   useFocusEffect(
     useCallback(() => {
@@ -128,10 +134,25 @@ export default function Group() {
       await setStoredGroupView(user.id, group.id, nextView);
       setView(nextView);
     } catch {
+      pendingTimelineDate.current = null;
       Alert.alert("Could not save view", "Please try again.");
     } finally {
       setIsSavingView(false);
     }
+  }
+
+  function openTimelineDate(dateKey: string) {
+    pendingTimelineDate.current = dateKey;
+    void changeView("timeline");
+  }
+
+  function recordTimelineDateLayout(dateKey: string, y: number) {
+    if (pendingTimelineDate.current !== dateKey) return;
+
+    pendingTimelineDate.current = null;
+    requestAnimationFrame(() => {
+      timelineScrollRef.current?.scrollTo({ y: Math.max(0, y - 8), animated: true });
+    });
   }
 
   return (
@@ -271,6 +292,7 @@ export default function Group() {
         ) : (
           <ScrollView
             key={isCalendarView ? "calendar" : "timeline"}
+            ref={timelineScrollRef}
             contentContainerStyle={[
               styles.mainContainer,
               isCalendarView && styles.calendarContainer,
@@ -286,23 +308,19 @@ export default function Group() {
                 </View>
               ) : error ? (
                 <Text style={styles.postsEmpty}>{error}</Text>
+              ) : isCalendarView ? (
+                <GroupCalendar
+                  posts={visiblePosts}
+                  members={group?.members ?? []}
+                  disabled={isSavingView}
+                  onSelectDate={openTimelineDate}
+                />
               ) : posts.length === 0 ? (
                 <Text style={styles.postsEmpty}>No posts in this group yet.</Text>
               ) : visiblePosts.length === 0 ? (
                 <Text style={styles.postsEmpty}>
                   No posts match these filters.
                 </Text>
-              ) : isCalendarView ? (
-                <MonthlyMedia
-                  posts={visiblePosts}
-                  members={group?.members ?? []}
-                  onPostPress={(postId) =>
-                    router.push({
-                      pathname: "/post/[postId]",
-                      params: { postId: String(postId) },
-                    })
-                  }
-                />
               ) : (
                 visiblePosts.map((post, index) => {
                   const postDate = new Date(post.createdAt);
@@ -313,73 +331,81 @@ export default function Group() {
                   const startsNewDate =
                     !previousDate ||
                     postDate.toDateString() !== previousDate.toDateString();
+                  const postDateKey = getLocalDateKey(postDate);
 
                   return (
-                    <TimelinePost
+                    <View
                       key={post.id}
-                      date={postDate}
-                      startOfDate={startsNewDate}
-                      userIcon={
-                        post.author.profilePicUrl
-                          ? { uri: post.author.profilePicUrl }
-                          : require("@/assets/images/placeholder/jet-the-hmmmawk.png")
-                      }
-                      excerpt={`${post.author.displayName || post.author.username}\n${post.content}`}
-                      media={post.media}
-                      link={post.link}
-                      weather={post.weather}
-                      location={post.location}
-                      holidays={group ? getHolidaysOn(postDate, group.members) : []}
-                      tags={post.tags ?? []}
-                      emojiReacts={[]}
-                      reactionEmojis={group?.reactionEmojis ?? []}
-                      reactionCounts={post.reactionCounts ?? {}}
-                      myReactions={post.myReactions ?? []}
-                      commentNum={0}
-                      onOpenPress={() =>
-                        router.push({
-                          pathname: "/post/[postId]",
-                          params: { postId: String(post.id) },
-                        })
-                      }
-                      isOwnPost={post.author.id === user?.id}
-                      onReact={async (emoji) => {
-                        if (!token)
-                          throw new Error("Please sign in again to react.");
-                        const updatedPost = await authApi.setPostReaction(
-                          token,
-                          post.id,
-                          emoji,
-                          !post.myReactions.includes(emoji),
-                        );
-                        setPosts((currentPosts) =>
-                          currentPosts.map((item) =>
-                            item.id === updatedPost.id ? updatedPost : item,
-                          ),
-                        );
-                      }}
-                      onDelete={async () => {
-                        if (!token)
-                          throw new Error(
-                            "Please sign in again to delete this post.",
+                      onLayout={startsNewDate
+                        ? (event) => recordTimelineDateLayout(postDateKey, event.nativeEvent.layout.y)
+                        : undefined}
+                      style={styles.timelinePostEntry}
+                    >
+                      <TimelinePost
+                        date={postDate}
+                        startOfDate={startsNewDate}
+                        userIcon={
+                          post.author.profilePicUrl
+                            ? { uri: post.author.profilePicUrl }
+                            : require("@/assets/images/placeholder/jet-the-hmmmawk.png")
+                        }
+                        excerpt={`${post.author.displayName || post.author.username}\n${post.content}`}
+                        media={post.media}
+                        link={post.link}
+                        weather={post.weather}
+                        location={post.location}
+                        holidays={group ? getHolidaysOn(postDate, group.members) : []}
+                        tags={post.tags ?? []}
+                        emojiReacts={[]}
+                        reactionEmojis={group?.reactionEmojis ?? []}
+                        reactionCounts={post.reactionCounts ?? {}}
+                        myReactions={post.myReactions ?? []}
+                        commentNum={0}
+                        onOpenPress={() =>
+                          router.push({
+                            pathname: "/post/[postId]",
+                            params: { postId: String(post.id) },
+                          })
+                        }
+                        isOwnPost={post.author.id === user?.id}
+                        onReact={async (emoji) => {
+                          if (!token)
+                            throw new Error("Please sign in again to react.");
+                          const updatedPost = await authApi.setPostReaction(
+                            token,
+                            post.id,
+                            emoji,
+                            !post.myReactions.includes(emoji),
                           );
-                        await authApi.deletePost(token, post.id);
-                        setPosts((currentPosts) =>
-                          currentPosts.filter(({ id }) => id !== post.id),
-                        );
-                      }}
-                      onEditPress={() => {
-                        router.push({
-                          pathname: "/edit-post",
-                          params: {
-                            postId: String(post.id),
-                            groupId: String(post.group),
-                            content: post.content,
-                            createdAt: post.createdAt,
-                          },
-                        });
-                      }}
-                    />
+                          setPosts((currentPosts) =>
+                            currentPosts.map((item) =>
+                              item.id === updatedPost.id ? updatedPost : item,
+                            ),
+                          );
+                        }}
+                        onDelete={async () => {
+                          if (!token)
+                            throw new Error(
+                              "Please sign in again to delete this post.",
+                            );
+                          await authApi.deletePost(token, post.id);
+                          setPosts((currentPosts) =>
+                            currentPosts.filter(({ id }) => id !== post.id),
+                          );
+                        }}
+                        onEditPress={() => {
+                          router.push({
+                            pathname: "/edit-post",
+                            params: {
+                              postId: String(post.id),
+                              groupId: String(post.group),
+                              content: post.content,
+                              createdAt: post.createdAt,
+                            },
+                          });
+                        }}
+                      />
+                    </View>
                   );
                 })
               )}
@@ -455,9 +481,28 @@ export default function Group() {
             closeFunction={() => setCreatingPost(false)}
             groupId={group.id}
             tags={tags}
-            onCreated={(createdPost, isDraft) => {
-              if (!isDraft)
-                setPosts((currentPosts) => [createdPost, ...currentPosts]);
+            onCreated={async (createdPost, isDraft) => {
+              if (isDraft || !token) return;
+              try {
+                const refreshedPosts = await authApi.getGroupPosts(
+                  token,
+                  group.id,
+                );
+                setPosts(refreshedPosts);
+              } catch {
+                setPosts((currentPosts) =>
+                  [...currentPosts.filter(({ id }) => id !== createdPost.id), createdPost].sort(
+                    (a, b) =>
+                      new Date(b.createdAt).getTime() -
+                        new Date(a.createdAt).getTime() ||
+                      b.id - a.id,
+                  ),
+                );
+                Alert.alert(
+                  "Post published",
+                  "The timeline could not refresh, so the new post was added in date order.",
+                );
+              }
             }}
           />
         )}
@@ -518,6 +563,9 @@ const styles = StyleSheet.create({
   postsContain: {
     flexGrow: 1,
     flexShrink: 1,
+  },
+  timelinePostEntry: {
+    width: "100%",
   },
   postsState: {
     alignItems: "center",

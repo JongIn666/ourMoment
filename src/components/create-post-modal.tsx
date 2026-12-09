@@ -31,7 +31,10 @@ export type CreatePostModalProps = {
   closeFunction: () => void;
   groupId: number;
   tags: authApi.Tag[];
-  onCreated: (post: authApi.UserPost, isDraft: boolean) => void;
+  onCreated: (
+    post: authApi.UserPost,
+    isDraft: boolean,
+  ) => void | Promise<void>;
 };
 
 export function CreatePostModal({
@@ -79,7 +82,7 @@ export function CreatePostModal({
         tagIds,
         postLocation.location,
       );
-      onCreated(createdPost, isDraft);
+      await onCreated(createdPost, isDraft);
       setContent("");
       setLink("");
       setWeather("");
