@@ -17,6 +17,7 @@ from rest_framework.response import Response
 
 from ..models.profile import Profile
 from ..models.notification import PushToken
+from ..models.auth_session import AuthSession
 from ..serializers.auth import (
     ChangeEmailSerializer,
     ChangePasswordSerializer,
@@ -34,7 +35,7 @@ GOOGLE_TOKEN_URL = 'https://oauth2.googleapis.com/token'
 
 
 def auth_response(user, response_status=status.HTTP_200_OK):
-    token, _ = Token.objects.get_or_create(user=user)
+    token = AuthSession.objects.create(user=user)
     return Response(
         {
             'token': token.key,
@@ -209,8 +210,11 @@ def google_login(request):
 @api_view(['POST'])
 @permission_classes([IsAuthenticated])
 def logout(request):
-    PushToken.objects.filter(user=request.user).delete()
-    Token.objects.filter(user=request.user).delete()
+    if isinstance(request.auth, AuthSession):
+        request.auth.delete()
+    else:
+        PushToken.objects.filter(user=request.user, session__isnull=True).delete()
+        Token.objects.filter(user=request.user).delete()
     return Response(status=status.HTTP_204_NO_CONTENT)
 
 

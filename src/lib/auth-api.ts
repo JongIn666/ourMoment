@@ -3,6 +3,7 @@ import type { GroupThemeName } from "@/constants/theme";
 import { File } from "expo-file-system";
 import type { ImagePickerAsset } from "expo-image-picker";
 import { emptyLocation, type PostLocation } from "@/lib/post-location";
+import { ApiError, invalidateSession, isSessionInvalidated } from "@/lib/auth-session";
 
 export type Profile = {
   username: string;
@@ -126,6 +127,9 @@ async function apiFetch<T>(
   options: RequestInit = {},
   token?: string,
 ): Promise<T> {
+  if (token && isSessionInvalidated(token)) {
+    throw new ApiError("Your session has expired. Please log in again.", 401);
+  }
   const controller = new AbortController();
   const abort = () => controller.abort();
   const isFormData = options.body instanceof FormData;
@@ -161,6 +165,11 @@ async function apiFetch<T>(
       );
     }
 
+    if (response.status === 401 && token) {
+      invalidateSession(token);
+      throw new ApiError("Your session has expired. Please log in again.", 401);
+    }
+
     if (response.status === 204) {
       return undefined as T;
     }
@@ -172,7 +181,7 @@ async function apiFetch<T>(
     }
 
     if (!response.ok) {
-      throw new Error(readApiError(data));
+      throw new ApiError(readApiError(data), response.status);
     }
 
     return data as T;

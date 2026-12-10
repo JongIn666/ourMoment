@@ -67,6 +67,7 @@ function apiClient() {
     "@/constants/api": { API_URL: "https://example.test" },
     "expo-file-system": { File: class {} },
     "@/lib/post-location": location,
+    "@/lib/auth-session": loadModule("src/lib/auth-session.ts"),
   }, { fetch: async (url, options) => {
     requests.push({ url, ...options });
     return { ok: true, status: 200, json: async () => ({ id: 1 }) };

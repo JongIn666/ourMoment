@@ -5,6 +5,7 @@ from rest_framework.permissions import IsAuthenticated
 from rest_framework.response import Response
 
 from ..models.group import GroupMember
+from ..models.auth_session import AuthSession
 from ..models.notification import JoinNotification, PushToken
 from ..serializers.notification import (
     GroupNotificationsSerializer,
@@ -21,7 +22,10 @@ def push_token(request):
     serializer.is_valid(raise_exception=True)
     PushToken.objects.update_or_create(
         token=serializer.validated_data['token'],
-        defaults={'user': request.user},
+        defaults={
+            'user': request.user,
+            'session': request.auth if isinstance(request.auth, AuthSession) else None,
+        },
     )
     return Response(status=status.HTTP_204_NO_CONTENT)
 

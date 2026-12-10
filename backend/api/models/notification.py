@@ -5,6 +5,7 @@ from django.db import models
 class PushToken(models.Model):
     user = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.CASCADE)
     token = models.CharField(max_length=255, unique=True)
+    session = models.ForeignKey('api.AuthSession', on_delete=models.CASCADE, null=True, blank=True)
 
     class Meta:
         db_table = 'push_token'

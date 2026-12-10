@@ -3,11 +3,14 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 import { AppState } from 'react-native';
 
 import * as authApi from '@/lib/auth-api';
+import { isUnauthorizedError } from '@/lib/auth-session';
+import { createJoinDeviceNotifications } from '@/lib/join-device-notifications';
 
 type Session = {
   active: boolean;
   pending: boolean;
   controller: AbortController | null;
+  stop: () => void;
 };
 
 export function useJoinNotifications(token: string | null) {
@@ -18,13 +21,20 @@ export function useJoinNotifications(token: string | null) {
   useEffect(() => {
     if (!token || Constants.expoConfig?.extra?.pushNotificationsEnabled === true) return;
 
-    const session: Session = { active: true, pending: false, controller: null };
+    const session: Session = { active: true, pending: false, controller: null, stop: () => {} };
     sessionRef.current = session;
-    setQueue({ token, items: [] });
     let foreground = AppState.currentState !== 'background' && AppState.currentState !== 'inactive';
     let cursor: number | undefined;
     let generation = 0;
     let timer: ReturnType<typeof setTimeout> | undefined;
+    const deviceNotifications = createJoinDeviceNotifications(() => session.active && foreground);
+
+    session.stop = () => {
+      session.active = false;
+      session.controller?.abort();
+      clearTimeout(timer);
+      deviceNotifications.stop();
+    };
 
     async function poll() {
       if (!session.active || !foreground || session.pending) return;
@@ -35,13 +45,19 @@ export function useJoinNotifications(token: string | null) {
         const feed = await authApi.getJoinNotifications(token!, cursor, session.controller.signal);
         if (!session.active || !foreground || requestGeneration !== generation) return;
         cursor = feed.cursor;
-        if (feed.notifications.length) {
-          setQueue((current) => ({
-            token,
-            items: [...(current.token === token ? current.items : []), ...feed.notifications],
-          }));
+        for (const item of feed.notifications) {
+          const isCurrent = () => session.active && foreground && requestGeneration === generation;
+          if (!isCurrent()) return;
+          const shown = await deviceNotifications.show(item, isCurrent);
+          if (!shown && isCurrent()) {
+            setQueue((current) => ({
+              token,
+              items: [...(current.token === token ? current.items : []), item],
+            }));
+          }
         }
-      } catch {
+      } catch (error) {
+        if (isUnauthorizedError(error)) session.stop();
         if (!session.active) return;
       } finally {
         session.pending = false;
@@ -53,6 +69,7 @@ export function useJoinNotifications(token: string | null) {
       }
     }
 
+    if (foreground) void deviceNotifications.prepare();
     void poll();
     const subscription = AppState.addEventListener('change', (state) => {
       const nextForeground = state === 'active';
@@ -62,14 +79,16 @@ export function useJoinNotifications(token: string | null) {
       cursor = undefined;
       clearTimeout(timer);
       session.controller?.abort();
+      deviceNotifications.clear();
       setQueue({ token, items: [] });
-      if (foreground) void poll();
+      if (foreground) {
+        void deviceNotifications.prepare();
+        void poll();
+      }
     });
 
     return () => {
-      session.active = false;
-      session.controller?.abort();
-      clearTimeout(timer);
+      session.stop();
       subscription.remove();
     };
   }, [token]);
@@ -85,10 +104,7 @@ export function useJoinNotifications(token: string | null) {
   }, [notification, dismissNotification]);
 
   const stopJoinNotifications = useCallback(() => {
-    if (sessionRef.current) {
-      sessionRef.current.active = false;
-      sessionRef.current.controller?.abort();
-    }
+    sessionRef.current?.stop();
     setQueue({ token: null, items: [] });
   }, []);
 
