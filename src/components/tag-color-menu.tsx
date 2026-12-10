@@ -94,7 +94,7 @@ export function TagColorMenu({
 
                   {editingTagId === tag.id && (
                     <View style={styles.palette}>
-                      {TAG_Colors.mintyMemories.map((color) => (
+                      {TAG_COLORS.map((color) => (
                         <Pressable
                           key={color}
                           accessibilityRole="button"
