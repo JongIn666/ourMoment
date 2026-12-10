@@ -132,7 +132,6 @@ const styles = StyleSheet.create({
     fontWeight: "700",
   },
   holidayLine: {
-    color: Colors.interface.text,
     fontSize: 14,
   },
   grid: {

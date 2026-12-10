@@ -68,6 +68,7 @@ function apiClient() {
     "expo-file-system": { File: class {} },
     "@/lib/post-location": location,
     "@/lib/auth-session": loadModule("src/lib/auth-session.ts"),
+    "@/lib/group-theme-store": loadModule("src/lib/group-theme-store.ts"),
   }, { fetch: async (url, options) => {
     requests.push({ url, ...options });
     return { ok: true, status: 200, json: async () => ({ id: 1 }) };

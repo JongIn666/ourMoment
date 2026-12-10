@@ -1,10 +1,10 @@
-import { useState } from "react";
+import { useMemo, useState } from "react";
 import { Keyboard, KeyboardAvoidingView, Modal, Platform, Pressable, StyleSheet, Text, View } from "react-native";
 import { SafeAreaProvider, SafeAreaView } from "react-native-safe-area-context";
 
 import { LocationMap } from "@/components/location-map";
 import { TextInputThemed } from "@/components/text-input-themed";
-import { Colors } from "@/constants/theme";
+import { useTheme } from "@/hooks/use-theme";
 import { emptyLocation, hasCoordinates, type Coordinate, type PostLocation } from "@/lib/post-location";
 
 type Props = {
@@ -17,6 +17,8 @@ type Props = {
 };
 
 export function PostLocationField({ value, onChange, onUseCurrent, isLocating, error, disabled }: Props) {
+  const Colors = useTheme();
+  const styles = useMemo(() => createStyles(Colors), [Colors]);
   const [isOpen, setIsOpen] = useState(false);
   const [coordinate, setCoordinate] = useState<Coordinate | null>(null);
   const [name, setName] = useState("");
@@ -100,7 +102,7 @@ export function PostLocationField({ value, onChange, onUseCurrent, isLocating, e
   );
 }
 
-const styles = StyleSheet.create({
+const createStyles = (Colors: ReturnType<typeof useTheme>) => StyleSheet.create({
   section: { gap: 7 },
   label: { color: Colors.heading, fontSize: 15, fontWeight: "600" },
   actions: { flexDirection: "row", flexWrap: "wrap", gap: 12 },

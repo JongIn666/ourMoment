@@ -1,11 +1,13 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { StyleSheet, Switch, Text, View } from 'react-native';
 
-import { Colors } from '@/constants/theme';
+import { useTheme } from '@/hooks/use-theme';
 import { useAuth } from '@/context/auth';
 import * as authApi from '@/lib/auth-api';
 
 export function GroupNotifications({ groupId }: { groupId: number }) {
+  const Colors = useTheme();
+  const styles = useMemo(() => createStyles(Colors), [Colors]);
   const { token } = useAuth();
   const [notificationsEnabled, setNotificationsEnabled] = useState<boolean | null>(null);
   const [isSaving, setIsSaving] = useState(false);
@@ -59,7 +61,7 @@ export function GroupNotifications({ groupId }: { groupId: number }) {
   );
 }
 
-const styles = StyleSheet.create({
+const createStyles = (Colors: ReturnType<typeof useTheme>) => StyleSheet.create({
   section: {
     gap: 6,
   },
@@ -74,7 +76,7 @@ const styles = StyleSheet.create({
     fontWeight: '600',
   },
   error: {
-    color: Colors.error,
+    color: Colors.error.urgent,
     fontSize: 14,
   },
 });

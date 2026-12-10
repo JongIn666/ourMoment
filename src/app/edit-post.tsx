@@ -25,6 +25,7 @@ import { usePostMedia } from "@/hooks/use-post-media";
 import { usePostLocation } from "@/hooks/use-post-location";
 import { GroupThemeProvider } from '@/context/group-theme';
 import { getGroupThemeColors } from '@/constants/theme';
+import { useSavedGroupTheme } from '@/hooks/use-saved-group-theme';
 import * as authApi from "@/lib/auth-api";
 import { parsePostLink } from "@/lib/post-link";
 import { getPostLocation } from "@/lib/post-location";
@@ -33,11 +34,13 @@ export default function EditPost() {
   const router = useRouter();
   const {
     postId,
+    groupId,
     content: initialContent,
     createdAt,
     theme: initialTheme,
   } = useLocalSearchParams<{
     postId?: string;
+    groupId?: string;
     content?: string;
     createdAt?: string;
     theme?: string;
@@ -62,9 +65,9 @@ export default function EditPost() {
   const [tagIds, setTagIds] = useState<number[]>([]);
   const [isSaving, setIsSaving] = useState(false);
   const [error, setError] = useState<string | null>(null);
-  const [groupTheme, setGroupTheme] = useState(initialTheme ?? 'mintyMemories');
-  const Colors = getGroupThemeColors(groupTheme);
   const post = loadedPost?.id === Number(postId) ? loadedPost : null;
+  const groupTheme = useSavedGroupTheme(post ? post.group : groupId, initialTheme);
+  const Colors = getGroupThemeColors(groupTheme);
 
   useEffect(() => {
     let isActive = true;
@@ -75,12 +78,8 @@ export default function EditPost() {
       .then((currentPost) => {
         if (isActive) {
           setPost(currentPost);
-          if (currentPost.group && !initialTheme) {
-            authApi.getGroup(token, currentPost.group)
-              .then((currentGroup) => {
-                if (isActive) setGroupTheme(currentGroup.theme);
-              })
-              .catch(() => {});
+          if (currentPost.group) {
+            void authApi.getGroup(token, currentPost.group).catch(() => {});
           }
           setContent(currentPost.content);
           setLink(currentPost.link);
@@ -114,7 +113,7 @@ export default function EditPost() {
     return () => {
       isActive = false;
     };
-  }, [postId, token, setMedia, setLocation, initialTheme]);
+  }, [postId, token, setMedia, setLocation]);
 
   const attachments = [
     ...(post?.media ?? []).filter((item) => !removedMedia.includes(item.id)),

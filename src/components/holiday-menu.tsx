@@ -1,3 +1,4 @@
+import { useMemo } from 'react';
 import {
     Modal,
     Pressable,
@@ -7,7 +8,7 @@ import {
     View,
 } from "react-native";
 
-import { Colors } from "@/constants/theme";
+import { useTheme } from "@/hooks/use-theme";
 import type { GroupMember } from "@/lib/auth-api";
 import { getUpcomingHolidays } from "@/lib/holidays";
 
@@ -28,6 +29,8 @@ function daysUntil(date: Date) {
 }
 
 export function HolidayMenu({ visible, members, onClose }: HolidayMenuProps) {
+  const Colors = useTheme();
+  const styles = useMemo(() => createStyles(Colors), [Colors]);
   const holidays = getUpcomingHolidays(members);
 
   return (
@@ -82,13 +85,13 @@ export function HolidayMenu({ visible, members, onClose }: HolidayMenuProps) {
   );
 }
 
-const styles = StyleSheet.create({
+const createStyles = (Colors: ReturnType<typeof useTheme>) => StyleSheet.create({
   overlay: {
     flex: 1,
     justifyContent: "center",
     alignItems: "center",
     padding: 24,
-    backgroundColor: "rgba(0, 0, 0, 0.45)",
+    backgroundColor: Colors.modalBG,
   },
   dialog: {
     width: "100%",

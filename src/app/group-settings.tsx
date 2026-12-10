@@ -15,12 +15,14 @@ import { SafeAreaProvider } from "react-native-safe-area-context";
 
 import { BackButtonView } from "@/components/back-button-view";
 import { CustomEmojisSetting } from "@/components/custom-emojis-setting";
+import { GroupThemePicker } from "@/components/group-theme-picker";
 import { MemberPermissionsSetting } from "@/components/member-permissions-setting";
 import { SafeAreaViewThemed } from "@/components/safe-area-themed";
 import { TransferOwnershipSetting } from "@/components/transfer-ownership-setting";
-import { Colors, GROUP_THEMES, getGroupThemeColors, type GroupThemeName } from "@/constants/theme";
+import { Colors, getGroupThemeColors } from "@/constants/theme";
 import { GroupThemeProvider } from "@/context/group-theme";
 import { useTheme } from "@/hooks/use-theme";
+import { useSavedGroupTheme } from "@/hooks/use-saved-group-theme";
 import { useAuth } from "@/context/auth";
 import * as authApi from "@/lib/auth-api";
 
@@ -53,7 +55,8 @@ export default function GroupSettings() {
   const [isLoading, setIsLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
   const [isSavingTheme, setIsSavingTheme] = useState(false);
-  const themeColors = getGroupThemeColors(group?.theme ?? initialTheme);
+  const groupTheme = useSavedGroupTheme(groupId, group?.id === Number(groupId) ? group.theme : initialTheme);
+  const themeColors = getGroupThemeColors(groupTheme);
 
   useFocusEffect(
     useCallback(() => {
@@ -105,14 +108,11 @@ export default function GroupSettings() {
     !!group && (group.myPermissions ?? []).includes("manage_emojis");
 
   return (
-    <GroupThemeProvider theme={group?.theme ?? initialTheme}>
+    <GroupThemeProvider theme={groupTheme}>
     <SafeAreaProvider>
       <SafeAreaViewThemed style={styles.screen}>
         <BackButtonView />
         <View style={styles.headingBlock}>
-          <Text style={[styles.eyebrow, { color: themeColors.heading }]}>
-            {group ? group.name.toUpperCase() : "GROUP"}
-          </Text>
           <Text style={[styles.title, { color: themeColors.heading }]}>Group settings</Text>
         </View>
 
@@ -132,49 +132,29 @@ export default function GroupSettings() {
               onPress={() =>
                 router.push({
                   pathname: "/edit-group",
-                  params: { groupId: String(group.id), theme: group.theme },
+                  params: { groupId: String(group.id), theme: groupTheme },
                 })
               }
             />
 
             {isOwner && (
               <View style={[styles.themeSection, { borderColor: themeColors.box.border }]}>
-                <Text style={[styles.themeHeading, { color: themeColors.heading }]}>Group color theme</Text>
-                <Text style={[styles.themeDescription, { color: themeColors.interface.text }]}>Choose the colors everyone sees in this group.</Text>
-                <View style={styles.themeOptions}>
-                  {(Object.entries(GROUP_THEMES) as [GroupThemeName, (typeof GROUP_THEMES)[GroupThemeName]][]).map(([themeName, option]) => {
-                    const selected = group.theme === themeName;
-                    return (
-                      <Pressable
-                        key={themeName}
-                        accessibilityRole="button"
-                        accessibilityState={{ selected, disabled: isSavingTheme }}
-                        disabled={isSavingTheme}
-                        onPress={async () => {
-                          if (!token || !isOwner || selected) return;
-                          setIsSavingTheme(true);
-                          try {
-                            const updated = await authApi.updateGroup(token, group.id, { theme: themeName });
-                            setGroup(updated);
-                          } catch (caughtError) {
-                            Alert.alert("Could not update theme", caughtError instanceof Error ? caughtError.message : "Please try again.");
-                          } finally {
-                            setIsSavingTheme(false);
-                          }
-                        }}
-                        style={[styles.themeOption, { backgroundColor: option.colors.background, borderColor: selected ? option.colors.heading : themeColors.box.border }, selected && styles.themeOptionSelected]}
-                      >
-                        <View style={styles.themeSwatches}>
-                          <View style={[styles.themeSwatch, { backgroundColor: option.colors.background }]} />
-                          <View style={[styles.themeSwatch, { backgroundColor: option.colors.button.primary.color }]} />
-                          <View style={[styles.themeSwatch, { backgroundColor: option.colors.box.background }]} />
-                        </View>
-                        <Text style={[styles.themeOptionLabel, { color: option.colors.heading }]}>{option.label}</Text>
-                        {selected && <Text style={[styles.themeSelected, { color: option.colors.heading }]}>Selected</Text>}
-                      </Pressable>
-                    );
-                  })}
-                </View>
+                <GroupThemePicker
+                  value={groupTheme}
+                  disabled={isSavingTheme}
+                  onChange={async (theme) => {
+                    if (!token || !isOwner) return;
+                    setIsSavingTheme(true);
+                    try {
+                      const updated = await authApi.updateGroup(token, group.id, { theme });
+                      setGroup(updated);
+                    } catch (caughtError) {
+                      Alert.alert("Could not update theme", caughtError instanceof Error ? caughtError.message : "Please try again.");
+                    } finally {
+                      setIsSavingTheme(false);
+                    }
+                  }}
+                />
                 {isSavingTheme && <ActivityIndicator color={themeColors.heading} />}
               </View>
             )}
@@ -262,11 +242,6 @@ const styles = StyleSheet.create({
     gap: 2,
     paddingBottom: 6,
   },
-  eyebrow: {
-    color: Colors.dwellingDarkness.heading,
-    fontSize: 12,
-    fontWeight: "700",
-  },
   title: {
     color: Colors.dwellingDarkness.heading,
     fontSize: 28,
@@ -298,51 +273,5 @@ const styles = StyleSheet.create({
     paddingVertical: 16,
     gap: 6,
     borderBottomWidth: 1,
-  },
-  themeHeading: {
-    fontSize: 17,
-    fontWeight: "700",
-  },
-  themeDescription: {
-    fontSize: 13,
-    marginBottom: 6,
-  },
-  themeOptions: {
-    flexDirection: "row",
-    flexWrap: "wrap",
-    gap: 8,
-  },
-  themeOption: {
-    width: "47%",
-    minHeight: 78,
-    padding: 9,
-    borderWidth: 2,
-    justifyContent: "center",
-    gap: 4,
-  },
-  themeOptionSelected: {
-    borderWidth: 3,
-  },
-  themeSwatches: {
-    flexDirection: "row",
-    gap: 5,
-  },
-  themeSwatch: {
-    height: 16,
-    width: 16,
-    borderRadius: 8,
-    borderWidth: 1,
-    borderColor: "rgba(0,0,0,0.15)",
-  },
-  themeOptionLabel: {
-    fontSize: 14,
-    fontWeight: "700",
-  },
-  themeSelected: {
-    position: "absolute",
-    right: 7,
-    bottom: 7,
-    fontSize: 10,
-    fontWeight: "700",
   },
 });

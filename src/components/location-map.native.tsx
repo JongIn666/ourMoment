@@ -1,11 +1,13 @@
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { StyleSheet, Text, View } from "react-native";
 import MapView, { Marker } from "react-native-maps";
 
-import { Colors } from "@/constants/theme";
+import { useTheme } from "@/hooks/use-theme";
 import type { LocationMapProps } from "./location-map.types";
 
 export function LocationMap({ points, selectedId, onSelect, onChoose }: LocationMapProps) {
+  const Colors = useTheme();
+  const styles = useMemo(() => createStyles(Colors), [Colors]);
   const map = useRef<MapView>(null);
   const [ready, setReady] = useState(false);
   const coordinates = JSON.stringify(points.map((point) => point.coordinate));
@@ -56,7 +58,7 @@ export function LocationMap({ points, selectedId, onSelect, onChoose }: Location
   );
 }
 
-const styles = StyleSheet.create({
+const createStyles = (Colors: ReturnType<typeof useTheme>) => StyleSheet.create({
   map: { flex: 1, width: "100%" },
   marker: { alignItems: "center", padding: 3 },
   blurb: { width: 154, padding: 8, gap: 3, backgroundColor: Colors.box.background, borderColor: Colors.box.border, borderWidth: 2, borderRadius: 6 },

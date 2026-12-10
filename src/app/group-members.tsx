@@ -11,6 +11,7 @@ import { SafeAreaViewThemed } from '@/components/safe-area-themed';
 import { WhiteBox } from '@/components/white-box';
 import { GroupThemeProvider } from '@/context/group-theme';
 import { getGroupThemeColors } from '@/constants/theme';
+import { useSavedGroupTheme } from '@/hooks/use-saved-group-theme';
 import { useAuth } from '@/context/auth';
 import * as authApi from '@/lib/auth-api';
 
@@ -18,7 +19,8 @@ export default function GroupMembers() {
   const { groupId, theme: initialTheme } = useLocalSearchParams<{ groupId?: string; theme?: string }>();
   const { token, user } = useAuth();
   const [group, setGroup] = useState<authApi.UserGroup | null>(null);
-  const Colors = getGroupThemeColors(group?.theme ?? initialTheme);
+  const groupTheme = useSavedGroupTheme(groupId, group?.id === Number(groupId) ? group.theme : initialTheme);
+  const Colors = getGroupThemeColors(groupTheme);
   const [isLoading, setIsLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
   const [memberToRemove, setMemberToRemove] = useState<authApi.GroupMember | null>(null);
@@ -82,7 +84,7 @@ export default function GroupMembers() {
   }
 
   return (
-    <GroupThemeProvider theme={group?.theme ?? initialTheme}>
+    <GroupThemeProvider theme={groupTheme}>
     <SafeAreaProvider>
       <SafeAreaViewThemed style={styles.screen}>
         <BackButtonView />

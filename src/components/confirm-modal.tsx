@@ -1,9 +1,10 @@
+import { useMemo } from 'react';
 import { Modal, StyleSheet, Text } from 'react-native';
 
 import { DangerButton, LoginButton } from '@/components/login-button';
 import { ModalView } from '@/components/modal-view';
 import { WhiteBox } from '@/components/white-box';
-import { Colors } from '@/constants/theme';
+import { useTheme } from '@/hooks/use-theme';
 
 export type props = {
   visibleBoolean: boolean,
@@ -18,6 +19,8 @@ export type props = {
 };
 
 export function ConfirmModal({visibleBoolean, closeFunction, label, danger, yesLabel, noLabel, confirmFunction, isConfirming = false, error}: props) {
+    const Colors = useTheme();
+    const styles = useMemo(() => createStyles(Colors), [Colors]);
     return (
         <Modal
             visible={visibleBoolean}
@@ -70,7 +73,7 @@ export function ConfirmModal({visibleBoolean, closeFunction, label, danger, yesL
     )
 }
 
-const styles = StyleSheet.create({
+const createStyles = (Colors: ReturnType<typeof useTheme>) => StyleSheet.create({
     confirmModal: {
         gap: 18
     },

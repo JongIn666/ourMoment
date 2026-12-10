@@ -1,8 +1,8 @@
-import { useState } from "react";
+import { useMemo, useState } from "react";
 import { Alert, Pressable, StyleSheet, Text, View } from "react-native";
 
 import { TextInputThemed } from "@/components/text-input-themed";
-import { Colors } from "@/constants/theme";
+import { useTheme } from "@/hooks/use-theme";
 
 type CustomEmojisSettingProps = {
   emojis: string[];
@@ -15,6 +15,8 @@ export function CustomEmojisSetting({
   canManage,
   onChange,
 }: CustomEmojisSettingProps) {
+  const Colors = useTheme();
+  const styles = useMemo(() => createStyles(Colors), [Colors]);
   const [newEmoji, setNewEmoji] = useState("");
   const [isSaving, setIsSaving] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -137,7 +139,7 @@ export function CustomEmojisSetting({
   );
 }
 
-const styles = StyleSheet.create({
+const createStyles = (Colors: ReturnType<typeof useTheme>) => StyleSheet.create({
   section: {
     gap: 10,
     paddingHorizontal: 4,
@@ -183,7 +185,7 @@ const styles = StyleSheet.create({
     height: 25,
   },
   deleteText: {
-    color: "#A12E2E",
+    color: Colors.button.danger.color,
     fontSize: 21,
   },
   addRow: {
@@ -210,7 +212,7 @@ const styles = StyleSheet.create({
     opacity: 0.45,
   },
   error: {
-    color: "#A12E2E",
+    color: Colors.error.urgent,
     fontSize: 14,
   },
 });

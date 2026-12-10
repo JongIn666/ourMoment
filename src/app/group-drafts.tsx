@@ -3,6 +3,7 @@ import { SafeAreaViewThemed } from '@/components/safe-area-themed';
 import { useAuth } from '@/context/auth';
 import { GroupThemeProvider } from '@/context/group-theme';
 import { getGroupThemeColors } from '@/constants/theme';
+import { useSavedGroupTheme } from '@/hooks/use-saved-group-theme';
 import * as authApi from '@/lib/auth-api';
 import { useFocusEffect, useLocalSearchParams, useRouter } from 'expo-router';
 import { useCallback, useState } from 'react';
@@ -11,7 +12,8 @@ import { SafeAreaProvider } from 'react-native-safe-area-context';
 
 export default function GroupDrafts() {
   const router = useRouter();
-  const { groupId, theme } = useLocalSearchParams<{ groupId?: string; theme?: string }>();
+  const { groupId, theme: initialTheme } = useLocalSearchParams<{ groupId?: string; theme?: string }>();
+  const theme = useSavedGroupTheme(groupId, initialTheme);
   const Colors = getGroupThemeColors(theme);
   const { token } = useAuth();
   const [drafts, setDrafts] = useState<authApi.UserPost[]>([]);

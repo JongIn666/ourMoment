@@ -15,25 +15,27 @@ import { SafeAreaProvider } from 'react-native-safe-area-context';
 
 import { BackButtonView } from '@/components/back-button-view';
 import { GroupNotifications } from '@/components/group-notifications';
+import { GroupThemePicker } from '@/components/group-theme-picker';
 import { LoginButton } from '@/components/login-button';
 import { SafeAreaViewThemed } from '@/components/safe-area-themed';
 import { TextInputThemed } from '@/components/text-input-themed';
 import { useAuth } from '@/context/auth';
 import { GroupThemeProvider } from '@/context/group-theme';
-import { getGroupThemeColors, GROUP_THEMES, type GroupThemeName } from '@/constants/theme';
+import { getGroupThemeColors, type GroupThemeName } from '@/constants/theme';
+import { useSavedGroupTheme } from '@/hooks/use-saved-group-theme';
 import * as authApi from '@/lib/auth-api';
 
 export default function EditGroup() {
   const router = useRouter();
   const { groupId, theme: initialTheme } = useLocalSearchParams<{ groupId?: string; theme?: string }>();
-  const { token } = useAuth();
+  const { token, user } = useAuth();
+  const [ownerId, setOwnerId] = useState<number | null>(null);
   const [name, setName] = useState('');
   const [description, setDescription] = useState('');
-  const [groupTheme, setGroupTheme] = useState<GroupThemeName>(() =>
-    initialTheme && initialTheme in GROUP_THEMES
-      ? initialTheme as GroupThemeName
-      : 'mintyMemories',
-  );
+  const [loadedTheme, setLoadedTheme] = useState<{ groupId: number; theme: GroupThemeName } | null>(null);
+  const [themeSelection, setThemeSelection] = useState<{ groupId: number; theme: GroupThemeName } | null>(null);
+  const savedTheme = useSavedGroupTheme(groupId, loadedTheme?.groupId === Number(groupId) ? loadedTheme.theme : initialTheme);
+  const groupTheme = themeSelection?.groupId === Number(groupId) ? themeSelection.theme : savedTheme;
   const [reactionEmojis, setReactionEmojis] = useState<string[]>([]);
   const [newReactionEmoji, setNewReactionEmoji] = useState('');
   const [isLoading, setIsLoading] = useState(true);
@@ -44,6 +46,7 @@ export default function EditGroup() {
   const [showLeaveConfirmation, setShowLeaveConfirmation] = useState(false);
   const [errorPopup, setErrorPopup] = useState<{ title: string; message: string } | null>(null);
   const Colors = getGroupThemeColors(groupTheme);
+  const canChangeTheme = ownerId !== null && ownerId === user?.id;
 
   useEffect(() => {
     let isActive = true;
@@ -59,7 +62,8 @@ export default function EditGroup() {
         if (!isActive) return;
         setName(group.name);
         setDescription(group.description);
-        setGroupTheme(group.theme);
+        setLoadedTheme({ groupId: group.id, theme: group.theme });
+        setOwnerId(group.owner);
         setReactionEmojis(group.reactionEmojis);
       })
       .catch((caughtError: unknown) => {
@@ -111,6 +115,7 @@ export default function EditGroup() {
       await authApi.updateGroup(token, id, {
         name: trimmedName,
         description: description.trim(),
+        ...(canChangeTheme ? { theme: groupTheme } : {}),
       });
       try {
         await authApi.updateGroupReactionEmojis(token, id, reactionEmojis);
@@ -251,6 +256,14 @@ export default function EditGroup() {
                 </View>
 
                 <GroupNotifications groupId={Number(groupId)} />
+
+                {canChangeTheme && (
+                  <GroupThemePicker
+                    value={groupTheme}
+                    onChange={(theme) => setThemeSelection({ groupId: Number(groupId), theme })}
+                    disabled={isSaving || isDeleting || isLeaving}
+                  />
+                )}
 
                 <View style={styles.reactionSection}>
                   <View style={styles.reactionHeading}>

@@ -5,6 +5,7 @@ import { API_URL } from "@/constants/api";
 import { useAuth } from "@/context/auth";
 import { GroupThemeProvider } from '@/context/group-theme';
 import { getGroupThemeColors } from '@/constants/theme';
+import { useSavedGroupTheme } from '@/hooks/use-saved-group-theme';
 import * as authApi from "@/lib/auth-api";
 import { getWeatherOption } from "@/lib/weather";
 import { useFocusEffect, useLocalSearchParams } from "expo-router";
@@ -38,14 +39,14 @@ function getMediaSource(media: authApi.Media, token: string | null) {
 }
 
 export default function PostDetail() {
-  const { postId, theme: initialTheme } = useLocalSearchParams<{ postId?: string; theme?: string }>();
+  const { postId, groupId, theme: initialTheme } = useLocalSearchParams<{ postId?: string; groupId?: string; theme?: string }>();
   const { token } = useAuth();
   const { width, height } = useWindowDimensions();
   const [post, setPost] = useState<authApi.UserPost | null>(null);
   const [isLoading, setIsLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
   const [activeMedia, setActiveMedia] = useState<authApi.Media | null>(null);
-  const [groupTheme, setGroupTheme] = useState(initialTheme ?? 'mintyMemories');
+  const groupTheme = useSavedGroupTheme(post?.id === Number(postId) ? post.group : groupId, initialTheme);
   const Colors = getGroupThemeColors(groupTheme);
 
   useFocusEffect(
@@ -67,12 +68,8 @@ export default function PostDetail() {
         .then((currentPost) => {
           if (isActive) {
             setPost(currentPost);
-            if (currentPost.group && !initialTheme) {
-              authApi.getGroup(token, currentPost.group)
-                .then((currentGroup) => {
-                  if (isActive) setGroupTheme(currentGroup.theme);
-                })
-                .catch(() => {});
+            if (currentPost.group) {
+              void authApi.getGroup(token, currentPost.group).catch(() => {});
             }
           }
         })
@@ -92,7 +89,7 @@ export default function PostDetail() {
       return () => {
         isActive = false;
       };
-    }, [postId, token, initialTheme]),
+    }, [postId, token]),
   );
 
   const postDate = post ? new Date(post.createdAt) : null;

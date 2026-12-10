@@ -83,6 +83,7 @@ function apiClient(fetch) {
   const api = loadModule('src/lib/auth-api.ts', {
     '@/constants/api': { API_URL: 'https://example.test' },
     '@/lib/auth-session': sessions,
+    '@/lib/group-theme-store': loadModule('src/lib/group-theme-store.ts'),
     '@/lib/post-location': {},
     'expo-file-system': { File: class {} },
   }, { fetch });

@@ -4,6 +4,7 @@ import { File } from "expo-file-system";
 import type { ImagePickerAsset } from "expo-image-picker";
 import { emptyLocation, type PostLocation } from "@/lib/post-location";
 import { ApiError, invalidateSession, isSessionInvalidated } from "@/lib/auth-session";
+import { getGroupThemeRevision, rememberGroupTheme } from "@/lib/group-theme-store";
 
 export type Profile = {
   username: string;
@@ -263,7 +264,9 @@ export function getProfile(token: string) {
 }
 
 export function getGroups(token: string) {
-  return apiFetch<UserGroup[]>("/api/groups/", {}, token);
+  const revision = getGroupThemeRevision();
+  return apiFetch<UserGroup[]>("/api/groups/", {}, token)
+    .then((groups) => groups.map((group) => rememberGroupTheme(group, revision)));
 }
 
 export function createGroup(
@@ -277,14 +280,17 @@ export function createGroup(
       body: JSON.stringify(group),
     },
     token,
-  );
+  ).then((group) => rememberGroupTheme(group));
 }
 
 export function getGroup(token: string, groupId: number) {
-  return apiFetch<UserGroup>(`/api/groups/${groupId}/`, {}, token);
+  const revision = getGroupThemeRevision();
+  return apiFetch<UserGroup>(`/api/groups/${groupId}/`, {}, token)
+    .then((group) => rememberGroupTheme(group, revision));
 }
 
 export function joinGroup(token: string, inviteCode: string) {
+  const revision = getGroupThemeRevision();
   return apiFetch<UserGroup>(
     "/api/groups/join/",
     {
@@ -292,7 +298,7 @@ export function joinGroup(token: string, inviteCode: string) {
       body: JSON.stringify({ inviteCode }),
     },
     token,
-  );
+  ).then((group) => rememberGroupTheme(group, revision));
 }
 
 export function getGroupPosts(token: string, groupId: number) {
@@ -440,6 +446,7 @@ export function updateGroup(
   groupId: number,
   updates: Partial<Pick<UserGroup, "name" | "description" | "theme">>,
 ) {
+  const revision = getGroupThemeRevision();
   return apiFetch<UserGroup>(
     `/api/groups/${groupId}/`,
     {
@@ -447,7 +454,7 @@ export function updateGroup(
       body: JSON.stringify(updates),
     },
     token,
-  );
+  ).then((group) => rememberGroupTheme(group, updates.theme ? undefined : revision));
 }
 
 export function updateGroupReactionEmojis(
@@ -548,11 +555,12 @@ export function transferGroupOwnership(
   groupId: number,
   userId: number,
 ) {
+  const revision = getGroupThemeRevision();
   return apiFetch<UserGroup>(
     `/api/groups/${groupId}/owner/`,
     { method: "POST", body: JSON.stringify({ userId }) },
     token,
-  );
+  ).then((group) => rememberGroupTheme(group, revision));
 }
 
 export type GroupPermissions = {

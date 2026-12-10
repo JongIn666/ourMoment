@@ -14,6 +14,7 @@ import { SafeAreaProvider } from "react-native-safe-area-context";
 
 import { GroupThemeProvider } from '@/context/group-theme';
 import { getGroupThemeColors } from '@/constants/theme';
+import { useSavedGroupTheme } from '@/hooks/use-saved-group-theme';
 import { faCalendar } from "@fortawesome/free-solid-svg-icons/faCalendar";
 import { faFilter } from "@fortawesome/free-solid-svg-icons/faFilter";
 import { faUserGroup } from "@fortawesome/free-solid-svg-icons/faUserGroup";
@@ -77,7 +78,8 @@ export default function Group() {
   const [isHolidaysOpen, setIsHolidaysOpen] = useState(false);
   const timelineScrollRef = useRef<ScrollView | null>(null);
   const pendingTimelineDate = useRef<string | null>(null);
-  const Colors = getGroupThemeColors(group?.theme ?? initialTheme);
+  const groupTheme = useSavedGroupTheme(groupId, group?.id === Number(groupId) ? group.theme : initialTheme);
+  const Colors = getGroupThemeColors(groupTheme);
 
   useFocusEffect(
     useCallback(() => {
@@ -158,7 +160,7 @@ export default function Group() {
   }
 
   return (
-    <GroupThemeProvider theme={group?.theme ?? initialTheme}>
+    <GroupThemeProvider theme={groupTheme}>
     <SafeAreaProvider>
       <SafeAreaViewThemed style={styles.container}>
         <View style={styles.buttonHeader}>
@@ -253,7 +255,7 @@ export default function Group() {
                 group &&
                 router.push({
                   pathname: "/group-members",
-                  params: { groupId: String(group.id), theme: group.theme },
+                  params: { groupId: String(group.id), theme: groupTheme },
                 })
               }
             >
@@ -281,7 +283,7 @@ export default function Group() {
             onSettingPress={() =>
               router.push({
                 pathname: "/group-settings",
-                params: { groupId: String(group.id), theme: group.theme },
+                params: { groupId: String(group.id), theme: groupTheme },
               })
             }
           />
@@ -290,7 +292,7 @@ export default function Group() {
         {view === "map" && group && !isLoading && !error ? (
           <PostsMap
             posts={visiblePosts}
-            onPostPress={(postId) => router.push({ pathname: "/post/[postId]", params: { postId: String(postId), theme: group.theme } })}
+            onPostPress={(postId) => router.push({ pathname: "/post/[postId]", params: { postId: String(postId), groupId: String(group.id), theme: groupTheme } })}
           />
         ) : (
           <ScrollView
@@ -367,7 +369,7 @@ export default function Group() {
                         onOpenPress={() =>
                           router.push({
                             pathname: "/post/[postId]",
-                            params: { postId: String(post.id), theme: group?.theme ?? "mintyMemories" },
+                            params: { postId: String(post.id), groupId: String(post.group), theme: groupTheme },
                           })
                         }
                         isOwnPost={post.author.id === user?.id}
@@ -402,7 +404,7 @@ export default function Group() {
                             params: {
                               postId: String(post.id),
                               groupId: String(post.group),
-                              theme: group?.theme ?? "mintyMemories",
+                              theme: groupTheme,
                               content: post.content,
                               createdAt: post.createdAt,
                             },
@@ -423,7 +425,7 @@ export default function Group() {
               onPress={() =>
                 router.push({
                   pathname: "/group-drafts",
-                  params: { groupId: String(group.id), theme: group.theme },
+                  params: { groupId: String(group.id), theme: groupTheme },
                 })
               }
               style={[styles.draftsButton, { borderColor: Colors.box.border, backgroundColor: Colors.box.background }]}

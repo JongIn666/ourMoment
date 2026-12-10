@@ -25,17 +25,19 @@ import { usePostMedia } from "@/hooks/use-post-media";
 import { usePostLocation } from "@/hooks/use-post-location";
 import { GroupThemeProvider } from '@/context/group-theme';
 import { getGroupThemeColors } from '@/constants/theme';
+import { useSavedGroupTheme } from '@/hooks/use-saved-group-theme';
 import * as authApi from "@/lib/auth-api";
 import { parsePostLink } from "@/lib/post-link";
 import { getPostLocation } from "@/lib/post-location";
 
 export default function CreatePost() {
   const router = useRouter();
-  const { groupId, draftId, theme } = useLocalSearchParams<{
+  const { groupId, draftId, theme: initialTheme } = useLocalSearchParams<{
     groupId?: string;
     draftId?: string;
     theme?: string;
   }>();
+  const theme = useSavedGroupTheme(groupId, initialTheme);
   const Colors = getGroupThemeColors(theme);
   const { token } = useAuth();
   const postLocation = usePostLocation(!draftId);

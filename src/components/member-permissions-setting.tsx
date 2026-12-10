@@ -1,10 +1,10 @@
 import { faChevronDown } from "@fortawesome/free-solid-svg-icons/faChevronDown";
 import { faChevronRight } from "@fortawesome/free-solid-svg-icons/faChevronRight";
 import { FontAwesomeIcon } from "@fortawesome/react-native-fontawesome";
-import { useState } from "react";
+import { useMemo, useState } from "react";
 import { Pressable, StyleSheet, Switch, Text, View } from "react-native";
 
-import { Colors } from "@/constants/theme";
+import { useTheme } from "@/hooks/use-theme";
 import type { GroupMember, GroupPermissions } from "@/lib/auth-api";
 
 type MemberPermissionsSettingProps = {
@@ -24,6 +24,8 @@ export function MemberPermissionsSetting({
   permissions,
   onChange,
 }: MemberPermissionsSettingProps) {
+  const Colors = useTheme();
+  const styles = useMemo(() => createStyles(Colors), [Colors]);
   const [isOpen, setIsOpen] = useState(false);
   const [savingUserId, setSavingUserId] = useState<number | null>(null);
   const [error, setError] = useState<string | null>(null);
@@ -87,6 +89,7 @@ export function MemberPermissionsSetting({
                     <View key={key} style={styles.permissionRow}>
                       <Text style={styles.permissionLabel}>{label}</Text>
                       <Switch
+                        trackColor={{ true: Colors.button.primary.color }}
                         disabled={savingUserId === userId}
                         value={granted.includes(key)}
                         onValueChange={(enabled) =>
@@ -110,7 +113,7 @@ export function MemberPermissionsSetting({
   );
 }
 
-const styles = StyleSheet.create({
+const createStyles = (Colors: ReturnType<typeof useTheme>) => StyleSheet.create({
   section: {
     borderBottomWidth: 1,
     borderColor: Colors.box.border,
@@ -154,7 +157,7 @@ const styles = StyleSheet.create({
     fontSize: 15,
   },
   error: {
-    color: "#A12E2E",
+    color: Colors.error.urgent,
     fontSize: 14,
   },
 });

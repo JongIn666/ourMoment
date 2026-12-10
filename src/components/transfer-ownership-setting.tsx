@@ -1,10 +1,10 @@
 import { faChevronDown } from "@fortawesome/free-solid-svg-icons/faChevronDown";
 import { faChevronRight } from "@fortawesome/free-solid-svg-icons/faChevronRight";
 import { FontAwesomeIcon } from "@fortawesome/react-native-fontawesome";
-import { useState } from "react";
+import { useMemo, useState } from "react";
 import { Alert, Pressable, StyleSheet, Text, View } from "react-native";
 
-import { Colors } from "@/constants/theme";
+import { useTheme } from "@/hooks/use-theme";
 import type { GroupMember } from "@/lib/auth-api";
 
 type TransferOwnershipSettingProps = {
@@ -24,6 +24,8 @@ export function TransferOwnershipSetting({
   currentUserId,
   onTransfer,
 }: TransferOwnershipSettingProps) {
+  const Colors = useTheme();
+  const styles = useMemo(() => createStyles(Colors), [Colors]);
   const [isOpen, setIsOpen] = useState(false);
   const [isPickerOpen, setIsPickerOpen] = useState(false);
   const [selectedId, setSelectedId] = useState<number | null>(null);
@@ -163,7 +165,7 @@ export function TransferOwnershipSetting({
   );
 }
 
-const styles = StyleSheet.create({
+const createStyles = (Colors: ReturnType<typeof useTheme>) => StyleSheet.create({
   section: {
     borderBottomWidth: 1,
     borderColor: Colors.box.border,
@@ -225,7 +227,7 @@ const styles = StyleSheet.create({
     backgroundColor: Colors.button.primary.color,
   },
   error: {
-    color: "#A12E2E",
+    color: Colors.error.urgent,
     fontSize: 14,
   },
   confirmButton: {
@@ -233,10 +235,10 @@ const styles = StyleSheet.create({
     minHeight: 44,
     justifyContent: "center",
     paddingHorizontal: 18,
-    backgroundColor: "#A12E2E",
+    backgroundColor: Colors.button.danger.color,
   },
   confirmText: {
-    color: "#FFFFFF",
+    color: Colors.button.danger.label,
     fontSize: 16,
     fontWeight: "700",
   },
